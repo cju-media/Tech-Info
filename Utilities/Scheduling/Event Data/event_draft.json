@@ -1,8 +1,8 @@
 {
-  "generated": "2026-10-28T16:18:08+00:00",
+  "generated": "2026-11-28T17:49:34+00:00",
   "window": {
-    "start": "2026-10-28",
-    "end": "2027-01-28"
+    "start": "2026-11-28",
+    "end": "2027-02-28"
   },
   "columns": [
     "Date",
@@ -21,6 +21,159 @@
     {
       "kind": "divider",
       "cells": [
+        "FEBRUARY",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        "",
+        ""
+      ],
+      "note": ""
+    },
+    {
+      "kind": "event",
+      "cells": [
+        "SU 2/28/2027",
+        "Worship Service",
+        "Sanctuary",
+        "8:45am-12:30pm",
+        "Worship Service",
+        "2",
+        "",
+        "(Live) \n(Stream)",
+        "",
+        "",
+        "Leave Blank"
+      ],
+      "note": "weekly worship service (not on the Outlook calendar)"
+    },
+    {
+      "kind": "event",
+      "cells": [
+        "SA 2/27/2027",
+        "Nicholas Johnson & Brittany Barksdale Wedding",
+        "Forecourt/Sanctuary",
+        "12:00pm-1:00pm",
+        "Wedding",
+        "1",
+        "",
+        "",
+        "12:00pm Sound Check\n12:30pm Invite Time\n12:45pm Prelude\n1:00pm Actual",
+        "",
+        "Weddings"
+      ],
+      "note": "from calendar: Ceremony: Nicholas Johnson & Brittany Barksdale Wedding"
+    },
+    {
+      "kind": "event",
+      "cells": [
+        "TH 2/25/2027",
+        "VOX Femina Youth Choir Festival",
+        "Sanctuary/Forecourt/Shatto",
+        "8:00am-2:30pm",
+        "Festival",
+        "1",
+        "",
+        "",
+        "8 am: Load-in/VOX arrival\n8:30-9:00: Arrival of TBD buses (TBD there will be a 7th group arriving on foot from the metro)\nTBD: Performances/Clinics in Sanctuary\nTBD: Lunch Break (Forecourt)\nTBD: Performances/Clinics in Sanctuary\n2:30: Off campus",
+        "",
+        ""
+      ],
+      "note": "from calendar: VOX Femina Youth Choir Festival"
+    },
+    {
+      "kind": "event",
+      "cells": [
+        "SU 2/21/2027",
+        "Resonance Collective Concert",
+        "Shatto",
+        "4:00pm-10:00pm",
+        "Concert",
+        "2",
+        "",
+        "",
+        "4:00PM Load in\n7:00PM Concert\n8:30PM Reception\n10:00PM Off campus",
+        "",
+        ""
+      ],
+      "note": "from calendar: Resonance Collective Concert"
+    },
+    {
+      "kind": "event",
+      "cells": [
+        "SU 2/21/2027",
+        "Worship Service",
+        "Sanctuary",
+        "8:45am-12:30pm",
+        "Worship Service",
+        "2",
+        "",
+        "(Live) \n(Stream)",
+        "",
+        "",
+        "Leave Blank"
+      ],
+      "note": "weekly worship service (not on the Outlook calendar)"
+    },
+    {
+      "kind": "event",
+      "cells": [
+        "SU 2/14/2027",
+        "Worship Service",
+        "Sanctuary",
+        "8:45am-12:30pm",
+        "Worship Service",
+        "2",
+        "",
+        "(Live) \n(Stream)",
+        "",
+        "",
+        "Leave Blank"
+      ],
+      "note": "weekly worship service (not on the Outlook calendar)"
+    },
+    {
+      "kind": "event",
+      "cells": [
+        "SU 2/7/2027",
+        "Worship Service",
+        "Sanctuary",
+        "8:45am-12:30pm",
+        "Worship Service",
+        "2",
+        "",
+        "(Live) \n(Stream)",
+        "",
+        "",
+        "Leave Blank"
+      ],
+      "note": "weekly worship service (not on the Outlook calendar)"
+    },
+    {
+      "kind": "event",
+      "cells": [
+        "SA 2/6/2027",
+        "Jianqiang Li & Meiru Qu Wedding",
+        "Forecourt/Sanctuary",
+        "3:00pm-6:00pm",
+        "Wedding",
+        "1",
+        "",
+        "",
+        "3:00pm Vendors Access to Ceremony Area (Main Sanctuary)/ Wedding Party Arrival / Pre-Ceremony Prep & Photos\n3:45pm Invite Time / Guests Begin to Arrive\n4:00pm Organ Prelude\n4:15pm Processional and Actual Ceremony\n5:00pm Post-Ceremony Photos",
+        "",
+        "Weddings"
+      ],
+      "note": "from calendar: Ceremony: Jianqiang Li & Meiru Qu"
+    },
+    {
+      "kind": "divider",
+      "cells": [
         "JANUARY",
         "",
         "",
@@ -34,6 +187,23 @@
         ""
       ],
       "note": ""
+    },
+    {
+      "kind": "event",
+      "cells": [
+        "SU 1/31/2027",
+        "Worship Service",
+        "Sanctuary",
+        "8:45am-12:30pm",
+        "Worship Service",
+        "2",
+        "",
+        "(Live) \n(Stream)",
+        "",
+        "",
+        "Leave Blank"
+      ],
+      "note": "weekly worship service (not on the Outlook calendar)"
     },
     {
       "kind": "event",
@@ -68,6 +238,23 @@
         "Leave Blank"
       ],
       "note": "weekly worship service (not on the Outlook calendar)"
+    },
+    {
+      "kind": "event",
+      "cells": [
+        "SA 1/16/2027",
+        "Wei-Chuan Wang & Yanting Li Wedding",
+        "Forecourt/Sanctuary",
+        "11:00am-2:00pm",
+        "Wedding",
+        "1",
+        "",
+        "",
+        "11:00am Vendors Access to Ceremony Area (Main Sanctuary)/ Wedding Party Arrival\n11:45am Invite Time / Guests Begin to Arrive\n12:00pm Organ Prelude\n12:15pm Processional and Actual Ceremony\n1:00pm Post-Ceremony Photos\n2:00pm Departure",
+        "",
+        "Weddings"
+      ],
+      "note": "from calendar: Ceremony: Wei-Chuan Wang & Yanting Li Wedding"
     },
     {
       "kind": "event",
@@ -123,24 +310,24 @@
     {
       "kind": "event",
       "cells": [
-        "MO 12/21/2026",
-        "Kenneth & Maggie Hsu Wedding",
-        "Sanctuary",
-        "11:00am-2:00pm",
-        "Wedding",
-        "1",
+        "SU 12/27/2026",
+        "Good Neighborhood Church",
+        "Barnum",
+        "10:30am-11:30am",
+        "Worship Service",
+        "2",
         "",
         "",
-        "11:00am Vendors Access to Ceremony Area / Pre-Ceremony Prep & Photos\n11:45am Invite Time / Guests Begin to Arrive\n12:00pm Organ Prelude\n12:15pm Processional and Actual Ceremony\n1:00pm Post-Ceremony Photos\n2:00pm Departure",
         "",
-        "Weddings"
+        "",
+        ""
       ],
-      "note": "from calendar: Ceremony Kenneth & Maggie Hsu"
+      "note": "from calendar: Good Neighborhood Church"
     }
   ],
   "counts": {
-    "events": 5,
-    "worship": 4,
-    "from_calendar": 1
+    "events": 15,
+    "worship": 9,
+    "from_calendar": 6
   }
 }

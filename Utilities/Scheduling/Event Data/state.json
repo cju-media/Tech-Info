@@ -1,35 +1,43 @@
 {
     "assignments": {
         "Cameron": [
-            "we-11-11-2026-vox-dress-rehearsal",
-            "su-12-6-2026-worship-service"
+            "su-12-6-2026-worship-service",
+            "th-12-24-2026-christmas-eve-8pm-service"
         ],
         "Danny": [
-            "sa-10-31-2026-wedding-ceremony",
-            "su-11-01-2026-worship-service",
-            "su-11-22-2026-worship-service"
+            "su-12-6-2026-veronica-bell-concert",
+            "tu-12-22-2026-christmas-eve-8pm-rehearsal",
+            "th-12-24-2026-christmas-eve-11pm-service"
         ],
         "Jaffe": [
-            "su-11-8-2026-worship-service",
-            "mo-11-16-2026-boy-meets-world-podcast",
-            "su-11-22-2026-worship-service"
+            "su-11-29-2026-advent-fest",
+            "sa-12-5-2026-elizabeth-bernal-izett-barnett-wedding",
+            "su-12-13-2026-worship-service",
+            "su-12-20-2026-worship-service",
+            "mo-12-21-2026-kenneth-maggie-hsu-wedding",
+            "th-12-24-2026-christmas-eve-11pm-service",
+            "th-12-24-2026-christmas-eve-8pm-service",
+            "th-12-24-2026-christmas-eve-fkf-service"
         ],
         "Kaspar": [],
         "Marc": [
-            "su-11-01-2026-wedding-ceremony",
-            "su-11-8-2026-worship-service",
-            "sa-11-14-2026-vox-femina-concert",
-            "su-11-15-2026-worship-service",
-            "fr-11-27-2026-emma-johnson-jarrett-cox-wedding",
-            "su-11-29-2026-worship-service"
-        ],
-        "Saad": [
-            "fr-10-30-2026-candlelight-concert-the-magic-of-ennio-morricone",
-            "su-11-01-2026-worship-service",
-            "su-11-15-2026-worship-service",
             "su-11-29-2026-worship-service",
             "fr-12-4-2026-yamandu-costa-concert",
-            "su-12-6-2026-worship-service"
+            "su-12-13-2026-resonance-collective-concert",
+            "su-12-13-2026-worship-service",
+            "su-12-20-2026-worship-service",
+            "su-12-27-2026-worship-service"
+        ],
+        "Saad": [
+            "su-11-29-2026-worship-service",
+            "su-12-6-2026-holadays-synesthesia-sinfonietta-concert",
+            "su-12-6-2026-worship-service",
+            "su-12-13-2026-resonance-collective-concert",
+            "su-12-13-2026-wedding-ceremony",
+            "sa-12-19-2026-shuai-zhang-xuan-wu-wedding",
+            "su-12-20-2026-pageant-dress-rehearsal",
+            "th-12-24-2026-christmas-eve-fkf-service",
+            "su-12-27-2026-worship-service"
         ]
     },
     "event_details": {
@@ -53,6 +61,16 @@
             "name": "Christmas Eve FKF Service",
             "call_time": "2:00pm-6:00pm"
         },
+        "tu-12-22-2026-christmas-eve-8pm-rehearsal": {
+            "date": "2026-12-22",
+            "name": "Christmas Eve 8pm Rehearsal",
+            "call_time": "7:30pm-9:30pm"
+        },
+        "mo-12-21-2026-kenneth-maggie-hsu-wedding": {
+            "date": "2026-12-21",
+            "name": "Kenneth & Maggie Hsu Wedding",
+            "call_time": "11:00am-2:00pm"
+        },
         "su-12-20-2026-pageant-dress-rehearsal": {
             "date": "2026-12-20",
             "name": "Pageant Dress Rehearsal",
@@ -63,20 +81,50 @@
             "name": "Worship Service",
             "call_time": "8:45am-12:30pm"
         },
+        "sa-12-19-2026-shuai-zhang-xuan-wu-wedding": {
+            "date": "2026-12-19",
+            "name": "Shuai Zhang & Xuan Wu Wedding",
+            "call_time": "2:00pm-5:00pm"
+        },
+        "fr-12-18-2026-winter-sing": {
+            "date": "2026-12-18",
+            "name": "Winter Sing",
+            "call_time": "7:00am-11:00am"
+        },
         "su-12-13-2026-resonance-collective-concert": {
             "date": "2026-12-13",
             "name": "Resonance Collective Concert",
             "call_time": "4:00pm-10:00pm"
+        },
+        "su-12-13-2026-wedding-ceremony": {
+            "date": "2026-12-13",
+            "name": "Wedding Ceremony",
+            "call_time": "3:00pm-7:00pm"
         },
         "su-12-13-2026-worship-service": {
             "date": "2026-12-13",
             "name": "Worship Service",
             "call_time": "8:45am-12:30pm"
         },
+        "sa-12-12-2026-gloria-kang-daniel-kim-wedding": {
+            "date": "2026-12-12",
+            "name": "Gloria Kang & Daniel Kim Wedding",
+            "call_time": "1:00pm-4:00pm"
+        },
+        "mo-12-7-2026-idonna-jean-olsen-memorial-service": {
+            "date": "2026-12-07",
+            "name": "Idonna Jean Olsen Memorial Service",
+            "call_time": "10:00am-12:30pm"
+        },
         "su-12-6-2026-holadays-synesthesia-sinfonietta-concert": {
             "date": "2026-12-06",
             "name": "HoLAdays Synesthesia Sinfonietta Concert",
             "call_time": "2:00pm-10:00pm"
+        },
+        "su-12-6-2026-veronica-bell-concert": {
+            "date": "2026-12-06",
+            "name": "\"Veronica Bell\" Concert",
+            "call_time": "2:00pm-7:30pm"
         },
         "su-12-6-2026-worship-service": {
             "date": "2026-12-06",
@@ -93,65 +141,15 @@
             "name": "\"Yamandu Costa\" Concert",
             "call_time": "5:30pm-9:30pm"
         },
+        "su-11-29-2026-advent-fest": {
+            "date": "2026-11-29",
+            "name": "Advent Fest",
+            "call_time": "10:00am-2:00pm"
+        },
         "su-11-29-2026-worship-service": {
             "date": "2026-11-29",
             "name": "Worship Service",
             "call_time": "8:45am-12:30pm"
-        },
-        "fr-11-27-2026-emma-johnson-jarrett-cox-wedding": {
-            "date": "2026-11-27",
-            "name": "Emma Johnson & Jarrett Cox Wedding",
-            "call_time": "3:30pm-6:30pm"
-        },
-        "su-11-22-2026-worship-service": {
-            "date": "2026-11-22",
-            "name": "Worship Service",
-            "call_time": "8:45am-12:30pm"
-        },
-        "mo-11-16-2026-boy-meets-world-podcast": {
-            "date": "2026-11-16",
-            "name": "Boy Meets World Podcast",
-            "call_time": "5:00pm-9:00pm"
-        },
-        "su-11-15-2026-worship-service": {
-            "date": "2026-11-15",
-            "name": "Worship Service",
-            "call_time": "8:45am-12:30pm"
-        },
-        "sa-11-14-2026-vox-femina-concert": {
-            "date": "2026-11-14",
-            "name": "VOX Femina Concert",
-            "call_time": "4:00pm-10:00pm"
-        },
-        "we-11-11-2026-vox-dress-rehearsal": {
-            "date": "2026-11-11",
-            "name": "VOX Dress Rehearsal",
-            "call_time": "5:00pm-10:00pm"
-        },
-        "su-11-8-2026-worship-service": {
-            "date": "2026-11-08",
-            "name": "Worship Service",
-            "call_time": "8:45am-12:30pm"
-        },
-        "su-11-01-2026-wedding-ceremony": {
-            "date": "2026-11-01",
-            "name": "Wedding Ceremony",
-            "call_time": "3:00pm-6:00pm"
-        },
-        "su-11-01-2026-worship-service": {
-            "date": "2026-11-01",
-            "name": "Worship Service",
-            "call_time": "8:45am-12:30pm"
-        },
-        "sa-10-31-2026-wedding-ceremony": {
-            "date": "2026-10-31",
-            "name": "Wedding Ceremony",
-            "call_time": "2:30pm-5:30pm"
-        },
-        "fr-10-30-2026-candlelight-concert-the-magic-of-ennio-morricone": {
-            "date": "2026-10-30",
-            "name": "Candlelight Concert: The Magic of Ennio Morricone",
-            "call_time": "5:00pm-10:00pm"
         }
     }
 }

@@ -1,7 +1,7 @@
 import os
 import json
 import re
-from datetime import datetime
+from datetime import datetime, timedelta
 from googleapiclient.discovery import build
 import dateutil.parser
 import pypdf
@@ -64,9 +64,21 @@ def list_files_recursive(service, folder_id):
             print(f"Error accessing folder {folder_id}: {e}")
             break
     return files
+# Services named for a day rather than a date ("Christmas Eve 2026- 8pm").
+HOLIDAY_DATES = [
+    (r'\bchristmas\s+eve\b', 12, 24),
+    (r'\bchristmas\s+day\b', 12, 25),
+]
+
+
 def extract_date(text):
     if not text:
         return None
+    for pattern, month, day in HOLIDAY_DATES:
+        if re.search(pattern, text, re.IGNORECASE):
+            year_match = re.search(r'\b(20\d{2})\b', text)
+            year = int(year_match.group(1)) if year_match else datetime.now().year
+            return datetime(year, month, day).strftime('%Y-%m-%d')
     patterns = [
         r'\b\d{4}-\d{1,2}-\d{1,2}\b', # YYYY-MM-DD
         r'\b\d{1,2}-\d{1,2}-\d{2,4}\b', # MM-DD-YY or MM-DD-YYYY
@@ -80,6 +92,9 @@ def extract_date(text):
         if match:
             date_str = match.group(0)
             date_str = re.sub(r'(\d+)(st|nd|rd|th)', r'\1', date_str)
+            # Tolerate misspelled month names ("Decmber 20, 2026"): the pattern
+            # only needs the first three letters, so parse on those.
+            date_str = re.sub(r'^([A-Za-z]{3})[a-z]*\.?', r'\1', date_str)
             try:
                 dt = dateutil.parser.parse(date_str)
                 if dt.year == 1900 or dt.year < 2000:
@@ -93,7 +108,7 @@ def extract_date(text):
 def script_key(name):
     """The worship_scripts.json key for a script doc: its date ("2026-12-27"),
     plus the time when the name has one ("2026-12-24 8pm", "2026-12-24 5:30pm"),
-    so Christmas Eve's three scripts don't overwrite each other. The time is
+    so Christmas Eve's scripts don't overwrite each other. The time is
     read the same way service_keys.py reads an OW's."""
     date_str = extract_date(name)
     if not date_str:
@@ -242,6 +257,91 @@ def extract_pdf_info(pdf_path, date_str):
         print(f"Error reading PDF {pdf_path}: {e}")
     return is_communion, coffee_hour_room, speaker_info
 
+def easter_date(year):
+    """Gregorian Easter Sunday (anonymous Gregorian / Meeus algorithm)."""
+    a = year % 19
+    b, c = divmod(year, 100)
+    d, e = divmod(b, 4)
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = divmod(c, 4)
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    month, day = divmod(h + l - 7 * m + 114, 31)
+    return datetime(year, month, day + 1)
+
+
+def advent_sunday(year):
+    """First Sunday of Advent: the fourth Sunday before Christmas Day."""
+    christmas = datetime(year, 12, 25)
+    # Sunday on or before Dec 24, then back three more weeks.
+    last_sunday = christmas - timedelta(days=(christmas.weekday() + 1) % 7 or 7)
+    return last_sunday - timedelta(weeks=3)
+
+
+def season_range(season, year):
+    """(start, end) of a liturgical season named for `year`, or None."""
+    easter = easter_date(year)
+    if season == 'advent':
+        return advent_sunday(year), datetime(year, 12, 24)
+    if season == 'christmas':
+        return datetime(year, 12, 24), datetime(year + 1, 1, 5)
+    if season == 'epiphany':
+        return datetime(year, 1, 6), easter - timedelta(days=47)   # through Shrove Tuesday
+    if season == 'lent':
+        return easter - timedelta(days=46), easter - timedelta(days=1)  # Ash Wed - Holy Saturday
+    if season == 'holy week':
+        return easter - timedelta(days=7), easter - timedelta(days=1)
+    if season == 'easter':
+        return easter, easter + timedelta(days=48)
+    if season == 'pentecost':
+        # Pentecost Sunday itself, matching how series folders have been named
+        # (e.g. "Eastertide and Pentecost 2026 (April 12-May 24)").
+        pentecost = easter + timedelta(days=49)
+        return pentecost, pentecost
+    return None
+
+
+# Order matters: "holy week" before anything else that might share words.
+SEASON_PATTERNS = [
+    ('advent', r'\badvent'),
+    ('christmas', r'\bchristmas'),          # Christmas, Christmastide
+    ('epiphany', r'\bepiphany'),
+    ('lent', r'\blent(?:en)?\b'),
+    ('holy week', r'\bholy\s+week\b'),
+    ('easter', r'\beaster'),                # Easter, Eastertide
+    ('pentecost', r'\bpentecost'),
+]
+
+
+def infer_season_range(text):
+    """Work out a series folder's dates from liturgical season names and a year,
+    e.g. "Advent-Christmastide 2026" -> (2026-11-29, 2027-01-05).
+
+    Returns (None, None) unless the name has both a 4-digit year and at least one
+    recognised season. Several seasons in one name span from the earliest start
+    to the latest end.
+    """
+    if not text:
+        return None, None
+    year_match = re.search(r'\b(20\d{2})\b', text)
+    if not year_match:
+        return None, None
+    year = int(year_match.group(1))
+    lowered = text.lower()
+    seasons = [season for season, pattern in SEASON_PATTERNS if re.search(pattern, lowered)]
+    # The year names the series' start: in "Christmas-Epiphany 2026" the
+    # Epiphany part falls in January 2027.
+    rolls_over = 'advent' in seasons or 'christmas' in seasons
+    ranges = [season_range(season, year + 1 if rolls_over and season not in ('advent', 'christmas') else year)
+              for season in seasons]
+    ranges = [r for r in ranges if r]
+    if not ranges:
+        return None, None
+    return min(r[0] for r in ranges), max(r[1] for r in ranges)
+
+
 def parse_date_range(text):
     # Try to find (Start Date - End Date)
     match = re.search(r'\((.*?)-(.*?)\)', text)
@@ -274,6 +374,11 @@ def parse_date_range(text):
 
     if len(dates) >= 2:
         return min(dates), max(dates)
+
+    # No explicit dates: fall back to season names ("Advent-Christmastide 2026").
+    start_dt, end_dt = infer_season_range(text)
+    if start_dt and end_dt:
+        return start_dt, end_dt
 
     return None, None
 def get_files_in_folder(service, folder_id):
@@ -352,8 +457,11 @@ def main():
             start_dt, end_dt = parse_date_range(folder['name'])
             if start_dt and end_dt:
                 if now.date() <= end_dt.date(): # Only filter out old series folders, allow future ones
-                    print(f"Found active folder: {folder['name']}")
+                    print(f"Found active folder: {folder['name']} "
+                          f"({start_dt.date()} to {end_dt.date()})")
                     active_folders.append(folder)
+            else:
+                print(f"Skipping folder with no dates or season+year in its name: {folder['name']}")
 
 
     worship_scripts = {}

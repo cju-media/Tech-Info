@@ -1,56 +1,164 @@
 [
   {
-    "name": "CIRCUS VARGAS - WEEK 3",
-    "date": "2026-11-06",
-    "location": "6100 N Topanga Canyon 91367",
+    "name": "TIME WARP 2026",
+    "date": "2026-11-27",
+    "location": "516 S Mission Rd, Los Angeles, CA 90033",
     "type": "Street Closure / Festival (LA City Permit)",
-    "distance_mi": null,
-    "permit": "264109000001542",
+    "distance_mi": 3.78,
+    "permit": "264109000001856",
     "source": "https://data.lacity.org/resource/8spw-3fhx"
   },
   {
-    "name": "CIRCUS VARGAS - WEEK 4",
-    "date": "2026-11-13",
-    "location": "6100 N Topanga Canyon 91367",
-    "type": "Street Closure / Festival (LA City Permit)",
-    "distance_mi": null,
-    "permit": "264109000001543",
-    "source": "https://data.lacity.org/resource/8spw-3fhx"
-  },
-  {
-    "name": "FRANK MAZA MUSICAL SHOWCASE",
+    "name": "HARBOR GLOW NIGHTS",
     "date": "2026-11-20",
-    "location": "The event will be held in our own parking lot which will have no cars that day. 3375 N BARHAM BLVD 90068",
+    "location": "1332 S Harbor Blvd, San Pedro CA 90731",
     "type": "Street Closure / Festival (LA City Permit)",
-    "distance_mi": 5.78,
-    "permit": "264109000001069",
+    "distance_mi": 22.7,
+    "permit": "264109000001861",
     "source": "https://data.lacity.org/resource/8spw-3fhx"
   },
   {
-    "name": "CIRCUS VARGAS -WEEK 2",
-    "date": "2026-10-30",
-    "location": "6100 N Topanga Canyon 91367",
+    "name": "LA AUTO SHOW",
+    "date": "2026-11-20",
+    "location": "SouthHall & Gilbert lindsey 1201 S FIGUEROA ST 90015",
     "type": "Street Closure / Festival (LA City Permit)",
-    "distance_mi": null,
-    "permit": "264109000001541",
+    "distance_mi": 1.89,
+    "permit": "264109000001826",
     "source": "https://data.lacity.org/resource/8spw-3fhx"
   },
   {
-    "name": "26th Annual MSCP Dia de Los Muertos Fest",
-    "date": "2026-11-01",
-    "location": "21609 Sherman Way from Topanga to Canoga & on Owensmouth from Wyandotte to Alley",
+    "name": "CAMERA TENTS",
+    "date": "2026-11-21",
+    "location": "West end of stadium 3911 S FIGUEROA ST 90037",
     "type": "Street Closure / Festival (LA City Permit)",
-    "distance_mi": null,
-    "permit": "264101000001491",
+    "distance_mi": 3.52,
+    "permit": "264109000001831",
     "source": "https://data.lacity.org/resource/8spw-3fhx"
   },
   {
-    "name": "SPECS",
-    "date": "2026-10-15",
-    "location": "Atrium 10250 W SANTA MONICA BLVD 90067",
+    "name": "LAIAS 2026",
+    "date": "2026-11-26",
+    "location": "South Hall Booth S270/S271 1201 S FIGUEROA ST 90015",
     "type": "Street Closure / Festival (LA City Permit)",
-    "distance_mi": 7.73,
-    "permit": "264109000001598",
+    "distance_mi": 1.89,
+    "permit": "264109000001709",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "TUNNEL TENT",
+    "date": "2026-11-20",
+    "location": "Players tunnel 3911 S FIGUEROA ST 90037",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 3.52,
+    "permit": "264109000001830",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "CHEVY WALLS",
+    "date": "2026-11-25",
+    "location": "LACC South Hall 1301 S FIGUEROA ST 90015",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 1.92,
+    "permit": "264109000001706",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "NISSAN BOOTH S-260 LOS ANGELES AUTO SHOW",
+    "date": "2026-11-25",
+    "location": "South Hall - Booth S-260 connected to permit app 2180730 1301 S FIGUEROA ST 90015",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 1.92,
+    "permit": "264109000001682",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "LA AUTO SHOW",
+    "date": "2026-11-27",
+    "location": "1201 S FIGUEROA ST 90015",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 1.89,
+    "permit": "264109000001865",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "FORD - EWI LA AUTO SHOW",
+    "date": "2026-11-26",
+    "location": "1301 S FIGUEROA ST 90015",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 1.92,
+    "permit": "264109000001810",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "STELLANTIS 2026 LOS ANGELES AUTO SHOW",
+    "date": "2026-11-25",
+    "location": "Stellantis booth S360 LA Convention Center 1301 S FIGUEROA ST 90015",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 1.92,
+    "permit": "264109000001611",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "HOLLYWOOD CHRISTMAS PARADE",
+    "date": "2026-11-29",
+    "location": "Hollywood Christmas Parade Structures. 6925 W HOLLYWOOD BLVD 90028",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 4.09,
+    "permit": "264109000001784",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "LA AUTO SHOW 2026",
+    "date": "2026-11-27",
+    "location": "1301 S FIGUEROA ST 90015",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 1.92,
+    "permit": "264109000001313",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "VW/GPJ BOOTH",
+    "date": "2026-11-26",
+    "location": "1301 S FIGUEROA ST 90015",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 1.92,
+    "permit": "264109000001675",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "LA AUTO SHOW 2026",
+    "date": "2026-11-20",
+    "location": "For questions, please call Rebecca 619-453-7573 1301 S FIGUEROA ST 90015",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 1.92,
+    "permit": "264109000001314",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "LA AUTO SHOW 26",
+    "date": "2026-11-20",
+    "location": "Booth S120 1201 S FIGUEROA ST 90015",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 1.89,
+    "permit": "264109000001502",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "LA AUTO SHOW",
+    "date": "2026-11-20",
+    "location": "1201 S FIGUEROA ST 90015",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 1.89,
+    "permit": "264109000001866",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "HOLIDAY ICE",
+    "date": "2026-11-27",
+    "location": "Peacock plaza 777 W CHICK HEARN CT 90015",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 1.77,
+    "permit": "264109000001840",
     "source": "https://data.lacity.org/resource/8spw-3fhx"
   },
   {
@@ -60,60 +168,6 @@
     "type": "Street Closure / Festival (LA City Permit)",
     "distance_mi": 9.21,
     "permit": "264109000000967",
-    "source": "https://data.lacity.org/resource/8spw-3fhx"
-  },
-  {
-    "name": "53rd Dia de Los Muertos Celebration",
-    "date": "2026-11-07",
-    "location": "1300 e 1st ST, 90033",
-    "type": "Street Closure / Festival (LA City Permit)",
-    "distance_mi": 3.57,
-    "permit": "264101000001634",
-    "source": "https://data.lacity.org/resource/8spw-3fhx"
-  },
-  {
-    "name": "HAUNTED HAYRIDE",
-    "date": "2026-10-16",
-    "location": "Picnic Area 4730 N CRYSTAL SPRINGS DR 90027",
-    "type": "Street Closure / Festival (LA City Permit)",
-    "distance_mi": 5.02,
-    "permit": "264109000001587",
-    "source": "https://data.lacity.org/resource/8spw-3fhx"
-  },
-  {
-    "name": "CIRCUS VARGAS WEEK 1",
-    "date": "2026-10-23",
-    "location": "6100 N Topanga Canyon 91367",
-    "type": "Street Closure / Festival (LA City Permit)",
-    "distance_mi": null,
-    "permit": "264109000001540",
-    "source": "https://data.lacity.org/resource/8spw-3fhx"
-  },
-  {
-    "name": "CARNIVAL",
-    "date": "2026-10-23",
-    "location": "1130 S. Vermont Ave., Los Angeles, CA 90006",
-    "type": "Street Closure / Festival (LA City Permit)",
-    "distance_mi": 1.05,
-    "permit": "264109000001333",
-    "source": "https://data.lacity.org/resource/8spw-3fhx"
-  },
-  {
-    "name": "USC SUITES",
-    "date": "2026-10-18",
-    "location": "Gate 19 & field 3911 S FIGUEROA ST 90037",
-    "type": "Street Closure / Festival (LA City Permit)",
-    "distance_mi": 3.52,
-    "permit": "264109000001608",
-    "source": "https://data.lacity.org/resource/8spw-3fhx"
-  },
-  {
-    "name": "CHECK IN TENTS",
-    "date": "2026-10-19",
-    "location": "USC campus",
-    "type": "Street Closure / Festival (LA City Permit)",
-    "distance_mi": null,
-    "permit": "264109000001624",
     "source": "https://data.lacity.org/resource/8spw-3fhx"
   }
 ]

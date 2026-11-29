@@ -1,7 +1,15 @@
 {
+ "1000 vin scully avenue, los angeles 90012": [
+  34.072378875106,
+  -118.24802154238
+ ],
  "1130 s. vermont ave., los angeles, ca 90006": [
   34.050241383908,
   -118.291536260657
+ ],
+ "11955 w. sunset bl. los angeles, ca 90049": [
+  34.062229489817,
+  -118.47368975824
  ],
  "1201 s figueroa st 90015": [
   34.041917023823,
@@ -15,6 +23,10 @@
   34.047008913831,
   -118.300013926674
  ],
+ "1332 s harbor blvd, san pedro ca 90731": [
+  33.915004953853,
+  -117.932863625064
+ ],
  "13360 valley heart dr, sherman oaks ca,91423": [
   34.151618696255,
   -118.424086351811
@@ -27,7 +39,16 @@
   34.055261293277,
   -118.437693677261
  ],
+ "1800 ocean front walk 90291": null,
+ "2025 avenue of the stars, los angeles, ca 90067": [
+  34.057897227826,
+  -118.415351046271
+ ],
  "21609 sherman way from topanga to canoga & on owensmouth from wyandotte to alley": null,
+ "2400 laurel canyon blvd": [
+  34.114804332774,
+  -118.374104164824
+ ],
  "2800 casitas ave 90039": [
   34.110659304095,
   -118.246407711529
@@ -52,6 +73,10 @@
   34.046505436497,
   -118.342640006174
  ],
+ "516 s mission rd, los angeles, ca 90033": [
+  34.040140405188,
+  -118.226594442454
+ ],
  "532 s olive st inside park": [
   34.048953015264,
   -118.253240154686
@@ -61,6 +86,10 @@
  "625 s lafayette park place between wilshire and 6th 625 s la fayette park pl 90057": [
   34.062493481876,
   -118.282614373567
+ ],
+ "625 s. st andrew place, los angeles 9005": [
+  34.062604786842,
+  -118.311643277509
  ],
  "6301 hollywood blvd": [
   34.101678863712,
@@ -75,6 +104,14 @@
  "booth 339 of convention center 1201 s figueroa st 90015": [
   34.041917023823,
   -118.266929170157
+ ],
+ "booth s120 1201 s figueroa st 90015": [
+  34.04191352538,
+  -118.266929936324
+ ],
+ "booth s240 1201 s figueroa st 90015": [
+  34.04191352538,
+  -118.266929936324
  ],
  "griffith park picnic area 4730 n crystal springs dr 90027": [
   34.137190114156,
@@ -115,6 +152,18 @@
  "soul international park 3250 w san marino st 90006": [
   34.054418018259,
   -118.301827770198
+ ],
+ "south hall booth s270/s271 1201 s figueroa st 90015": [
+  34.04191352538,
+  -118.266929936324
+ ],
+ "south hall lacc booth s270 and s271 1201 s figueroa st 90015": [
+  34.04191352538,
+  -118.266929936324
+ ],
+ "southhall & gilbert lindsey 1201 s figueroa st 90015": [
+  34.04191352538,
+  -118.266929936324
  ],
  "west hall a 1201 s figueroa st 90015": [
   34.041917023823,

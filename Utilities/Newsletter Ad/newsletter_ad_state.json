@@ -1,59 +1,64 @@
 {
-  "issue_fingerprint": "8b868071960c5f563851340e11d782780e598e4e2c7f9a80d65781ffbaae4598",
-  "issue_title": "The Meetinghouse This Week - October 8th, 2026",
-  "issue_url": "https://conta.cc/4zks6Kg",
+  "issue_fingerprint": "000410565d748102dbd7c0effe7d4d57c30732088447369256cd94c1359ae92e",
+  "issue_title": "The Meetinghouse This Week - November 19th, 2026",
+  "issue_url": "https://conta.cc/4AIdODY",
   "items": [
     {
-      "blurb": "Help maintain the campus urban farm during a monthly workday.",
-      "date": "2026-10-17",
-      "title": "Garden Saturday Workday",
-      "when": "Saturday, Oct 17"
+      "blurb": "Children decorate Advent candles and prepare for the upcoming holiday season.",
+      "date": "2026-11-22",
+      "title": "Kids Advent Candle Crafting",
+      "when": "Sunday, Nov 22 | 11am"
     },
     {
-      "blurb": "Join the garden team to gather fresh produce for neighbors.",
-      "date": "2026-10-18",
-      "title": "Harvesting Sundays",
-      "when": "Sunday, Oct 18 | 8:30am"
+      "blurb": "Join us for a fried chicken and macaroni salad lunch in the Barnum Room.",
+      "date": "2026-11-22",
+      "title": "Collaboratives Friendsgiving Lunch",
+      "when": "Sunday, Nov 22 | 12:30pm"
     },
     {
-      "blurb": "Discover the magic of campus food growing on a guided sensory walk.",
-      "date": "2026-10-18",
-      "title": "Gardens and Farm Tour",
-      "when": "Sunday, Oct 18 | 12:30pm"
+      "blurb": "Explore Celtic spirituality and natural rhythms in a weekly Zoom group.",
+      "date": "2026-11-24",
+      "title": "Book Conversations With Rev. Michael",
+      "when": "Tuesdays | 7pm"
     },
     {
-      "blurb": "Join the community for crafts, games, a costume contest, and pie raffle.",
-      "date": "2026-10-25",
-      "title": "Fall Festival and Chili Cook-Off",
-      "when": "Sunday, Oct 25 | 12:30pm"
+      "blurb": "Enjoy craft stations, hot cocoa, carols, and cookies for all ages.",
+      "date": "2026-11-29",
+      "title": "Advent Festival & Fair Trade Market",
+      "when": "Sunday, Nov 29 | 12pm"
     },
     {
-      "blurb": "Water crops weekly or host the produce table during coffee hour.",
-      "date": "",
-      "title": "Garden and Farm Volunteer Call",
-      "when": ""
+      "blurb": "Join a guided walk at Ascot Hills Park with silence, prayer, and reflection.",
+      "date": "2026-12-12",
+      "title": "Advent Creation Walk",
+      "when": "Saturday, Dec 12 | 9am"
     },
     {
-      "blurb": "Help provide urgent financial support to community members in need.",
-      "date": "",
-      "title": "Emergency Assistance Fund Drive",
-      "when": ""
+      "blurb": "Children and youth are invited to sign up for roles in the holiday pageant.",
+      "date": "2026-12-24",
+      "title": "Christmas Eve Pageant Signups",
+      "when": "Thursday, Dec 24"
     }
   ],
   "published": {
-    "at": "2026-10-28",
+    "at": "2026-11-29",
     "items": [
       {
-        "date": "",
-        "title": "Garden and Farm Volunteer Call",
-        "when": ""
+        "date": "2026-11-29",
+        "title": "Advent Festival & Fair Trade Market",
+        "when": "Sunday, Nov 29 | 12pm"
       },
       {
-        "date": "",
-        "title": "Emergency Assistance Fund Drive",
-        "when": ""
+        "date": "2026-12-12",
+        "title": "Advent Creation Walk",
+        "when": "Saturday, Dec 12 | 9am"
+      },
+      {
+        "date": "2026-12-24",
+        "title": "Christmas Eve Pageant Signups",
+        "when": "Thursday, Dec 24"
       }
     ],
-    "md5": "3da16c42f387d82ea04bf1ce494dce23"
+    "md5": "11a83981efa0e220433b871e88438e76"
   }
 }

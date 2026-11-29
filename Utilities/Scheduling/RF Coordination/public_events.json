@@ -1,14 +1,5 @@
 [
   {
-    "name": "CARNIVAL",
-    "date": "2026-10-23",
-    "location": "1130 S. Vermont Ave., Los Angeles, CA 90006",
-    "type": "Street Closure / Festival (LA City Permit)",
-    "distance_mi": 1.05,
-    "permit": "264109000001333",
-    "source": "https://data.lacity.org/resource/8spw-3fhx"
-  },
-  {
     "name": "THE STREAMER AWARDS",
     "date": "2026-12-05",
     "location": "Inside main room 3790 W WILSHIRE BLVD 90010",

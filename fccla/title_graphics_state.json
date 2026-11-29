@@ -1,79 +1,85 @@
 {
   "build": {
-    "id": "11-1-26_1028-1056",
-    "week": "11-1-26",
-    "dateText": "November 1, 2026",
+    "id": "11-29-26_1125-1723",
+    "week": "11-29-26",
+    "dateText": "November 29, 2026",
     "fields": {
       "heading": [
-        "All Saints Day",
-        "Sacred Earth, Sacred Soul",
-        "Sacred Remembrance"
+        "Advent 1",
+        "Through the Advent Door",
+        "The Door of Hope"
       ],
-      "dateText": "November 1, 2026",
+      "dateText": "November 29, 2026",
       "preacher": "Rev. Lehman",
-      "title": "Sacred Remembrance"
+      "title": "The Door of Hope"
     },
     "ow": {
-      "name": "11.1.26_OW_Draft.pdf",
-      "sha": "d00eaca0b31fed0d0d160c5a9d597d8ff1f58dde"
+      "name": "11.29.26_OW_FINAL.pdf",
+      "sha": "4831df20ca190507a5886f0fa0a30ae42d8d62d0"
     },
-    "built_at": "2026-10-28T10:56:50-07:00",
+    "built_at": "2026-11-25T17:23:38-08:00",
     "notes": [],
     "options": [
       {
         "n": 1,
-        "hex": "#EC6F02",
-        "label": "orange, 57% of the photo's color",
-        "problems": [
-          "photo shift limited to 0,0 so the photo still fills its frame",
-          "photo shift limited to 0,0 so the photo still fills its frame"
-        ],
-        "service": "fccla/status/11-1-26_1028-1056/1-service.jpg",
-        "sermon": "fccla/status/11-1-26_1028-1056/1-sermon.jpg"
+        "hex": "#AF4712",
+        "label": "orange, 62% of the photo's color",
+        "problems": [],
+        "service": "fccla/status/11-29-26_1125-1723/1-service.jpg",
+        "sermon": "fccla/status/11-29-26_1125-1723/1-sermon.jpg"
       },
       {
         "n": 2,
-        "hex": "#0D5F98",
-        "label": "blue, 10% of the photo's color",
-        "problems": [
-          "photo shift limited to 0,0 so the photo still fills its frame",
-          "photo shift limited to 0,0 so the photo still fills its frame"
-        ],
-        "service": "fccla/status/11-1-26_1028-1056/2-service.jpg",
-        "sermon": "fccla/status/11-1-26_1028-1056/2-sermon.jpg"
+        "hex": "#0A234C",
+        "label": "blue, 9% of the photo's color",
+        "problems": [],
+        "service": "fccla/status/11-29-26_1125-1723/2-service.jpg",
+        "sermon": "fccla/status/11-29-26_1125-1723/2-sermon.jpg"
       },
       {
         "n": 3,
-        "hex": "#AD1F59",
-        "label": "pink, 6% of the photo's color",
-        "problems": [
-          "photo shift limited to 0,0 so the photo still fills its frame",
-          "photo shift limited to 0,0 so the photo still fills its frame"
-        ],
-        "service": "fccla/status/11-1-26_1028-1056/3-service.jpg",
-        "sermon": "fccla/status/11-1-26_1028-1056/3-sermon.jpg"
+        "hex": "#2C5A13",
+        "label": "green, 6% of the photo's color",
+        "problems": [],
+        "service": "fccla/status/11-29-26_1125-1723/3-service.jpg",
+        "sermon": "fccla/status/11-29-26_1125-1723/3-sermon.jpg"
+      },
+      {
+        "n": 4,
+        "hex": "#D5811C",
+        "label": "your earlier pick",
+        "problems": [],
+        "service": "fccla/status/11-29-26_1125-1723/4-service.jpg",
+        "sermon": "fccla/status/11-29-26_1125-1723/4-sermon.jpg"
       }
     ],
     "pick": {
       "n": 1,
-      "hex": "#EC6F02",
-      "label": "orange, 57% of the photo's color",
-      "at": "2026-10-28T11:02:15-07:00",
+      "hex": "#AF4712",
+      "label": "orange, 62% of the photo's color",
+      "at": "2026-11-25T17:26:35-08:00",
       "drive": "sent"
     },
     "heading": [
-      "All Saints Day",
-      "Sacred Earth, Sacred Soul",
-      "Sacred Remembrance"
+      "Advent 1",
+      "Through the Advent Door",
+      "The Door of Hope"
     ],
-    "title": "Sacred Remembrance",
+    "title": "The Door of Hope",
     "preacher": "Rev. Lehman",
-    "cover": "fccla/status/11-1-26_1028-1056/cover.jpg"
+    "previous_pick": {
+      "n": 1,
+      "hex": "#D5811C",
+      "label": "orange, 50% of the photo's color",
+      "at": "2026-11-25T13:48:50-08:00",
+      "drive": "sent"
+    },
+    "cover": "fccla/status/11-29-26_1125-1723/cover.jpg"
   },
   "last_run": {
-    "at": "2026-10-28T11:02:15-07:00",
+    "at": "2026-11-25T17:26:35-08:00",
     "trigger": "pick",
     "status": "picked",
-    "message": "Using #EC6F02 (orange) for Sunday, November 1. Saved to iCloud (11-1-26). Sent to Drive (Worship Service + Sermon Series). The livestream gets it as soon as this week's title and description are ready (the description needs the worship script)."
+    "message": "Using #AF4712 (orange) for Sunday, November 29. Saved to iCloud (11-29-26). Sent to Drive (Worship Service + Sermon Series). The livestream gets it as soon as this week's title and description are ready (the description needs the worship script)."
   }
 }

@@ -5,7 +5,9 @@
     "Book Soup: Devon Rodriguez presents \"Work in Progress: A Memoir\"|2026-09-30T19:00:00-07:00",
     "Min Jin Lee discusses \"American Hagwon\"|2026-10-13T19:00:00-07:00",
     "Music in the Gardens|2026-09-26T16:00:00-07:00",
+    "Soundscapes|2026-12-06T17:00:00-08:00",
     "Susan Orlean discusses and signs \"Joyride: A Memoir\"|2026-10-26T19:00:00-07:00",
+    "Synesthesia Sinfonietta presents \"Memories of Christmas\"|2026-12-06T19:00:00-08:00",
     "The Music of Ennio Morricone: A Candlelit Piano and Strings Experience|2026-10-30T19:30:00-07:00",
     "The Resonance Collective presents Lithic Breathing with Julia Edith Rigby|2026-09-27T19:00:00-07:00",
     "The Resonance Collective presents Mayab\u2019: Live Folktr\u00f3nica with Aurora Nohemi|2026-10-25T19:00:00-07:00",
@@ -15,31 +17,23 @@
   ],
   "card_events": [
     {
-      "name": "The Music of Ennio Morricone: A Candlelit Piano and Strings Experience",
-      "start": "2026-10-30T19:30:00-07:00"
-    },
-    {
-      "name": "All Saints Day - Becoming Earth",
-      "start": "2026-11-01T10:30:00-08:00"
-    },
-    {
-      "name": "Vox Femina - IN HER ELEMENT: A Story of Mother Earth",
-      "start": "2026-11-14T19:00:00-08:00"
-    },
-    {
-      "name": "Book Soup: \"Book Meets World: The Definitive Inside Story of the Hit Sitcom Boy Meets World\"",
-      "start": "2026-11-16T19:00:00-08:00"
-    },
-    {
       "name": "Yamandu Costa: The Brazilian Guitar",
       "start": "2026-12-04T19:30:00-08:00"
+    },
+    {
+      "name": "Soundscapes",
+      "start": "2026-12-06T17:00:00-08:00"
+    },
+    {
+      "name": "Synesthesia Sinfonietta presents \"Memories of Christmas\"",
+      "start": "2026-12-06T19:00:00-08:00"
     },
     {
       "name": "The Resonance Collective presents Rumi\u2019s Wedding Night with Yuval Ron Ensemble",
       "start": "2026-12-13T19:00:00-08:00"
     }
   ],
-  "card_fingerprint": "5c2a861f6b02b62a99bf71363c65c9fbc58924a44e088379907945cec00ca68f",
+  "card_fingerprint": "a763c719f32e2f0573df1daad2c2d656b1c9fd242f5e46e04a80dcdd4ed8b024",
   "classified": {
     "All Saints Day - Becoming Earth|2026-11-01T10:30:00-08:00": {
       "category": "HOLIDAY",
@@ -70,6 +64,10 @@
       "recurring": false
     },
     "Music in the Gardens|2026-09-26T16:00:00-07:00": {
+      "category": "CONCERT",
+      "recurring": false
+    },
+    "Soundscapes|2026-12-06T17:00:00-08:00": {
       "category": "CONCERT",
       "recurring": false
     },
@@ -233,12 +231,36 @@
       "category": "WORSHIP",
       "recurring": true
     },
+    "Sunday Worship Service|2027-02-28T10:30:00-08:00": {
+      "category": "WORSHIP",
+      "recurring": true
+    },
+    "Sunday Worship Service|2027-03-07T10:30:00-08:00": {
+      "category": "WORSHIP",
+      "recurring": true
+    },
+    "Sunday Worship Service|2027-03-14T10:30:00-07:00": {
+      "category": "WORSHIP",
+      "recurring": true
+    },
+    "Sunday Worship Service|2027-03-21T10:30:00-07:00": {
+      "category": "WORSHIP",
+      "recurring": true
+    },
+    "Sunday Worship Service|2027-03-28T10:30:00-07:00": {
+      "category": "WORSHIP",
+      "recurring": true
+    },
     "Susan Orlean discusses and signs \"Joyride: A Memoir\"|2026-10-26T19:00:00-07:00": {
       "category": "AUTHOR TALK",
       "recurring": false
     },
     "Susan Orlean discusses and signs \"Joyride: A Memoir\"|2026-10-27T02:00:00+00:00": {
       "category": "AUTHOR TALK",
+      "recurring": false
+    },
+    "Synesthesia Sinfonietta presents \"Memories of Christmas\"|2026-12-06T19:00:00-08:00": {
+      "category": "CONCERT",
       "recurring": false
     },
     "The Music of Ennio Morricone: A Candlelit Piano and Strings Experience|2026-10-30T19:30:00-07:00": {
@@ -286,6 +308,6 @@
       "recurring": false
     }
   },
-  "page_fingerprint": "db26b390e518773041fbb446500b84cdf5c066f3044b4ee2bd41652fab997dc4",
-  "updated_at": "2026-10-26T19:47:22-07:00"
+  "page_fingerprint": "1694e5972429bb3d26b4088a2b8e93e424519ba20d60c698dd7c63f641ed019d",
+  "updated_at": "2026-11-18T12:47:27-08:00"
 }
