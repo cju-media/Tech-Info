@@ -1,1 +1,30 @@
-{}
+{
+  "2026-11-29": {
+    "path": "service-scripts/2026-11-29.pdf",
+    "modifiedTime": "2026-11-29T17:27:32.909Z",
+    "isCommunion": false,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 5 Lavs total</strong>\nLAV1: Rev. Laura Vance Fry\nLAV2: Rev. Michael Livingston\nLAV3: Sarah Fuhrmeister\nLAV4: Claire Kelly\nLAV5: Emily Kang"
+  },
+  "2026-12-13": {
+    "path": "service-scripts/2026-12-13.pdf",
+    "modifiedTime": "2026-11-24T19:55:38.763Z",
+    "isCommunion": false,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael"
+  },
+  "2026-12-06": {
+    "path": "service-scripts/2026-12-06.pdf",
+    "modifiedTime": "2026-11-24T19:53:37.933Z",
+    "isCommunion": false,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Shalonda Martin"
+  },
+  "2026-12-27": {
+    "path": "service-scripts/2026-12-27.pdf",
+    "modifiedTime": "2026-11-18T19:31:00.764Z",
+    "isCommunion": true,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV2: Rev. Michael Lehman\nLAV3: Brandon Harris"
+  }
+}
