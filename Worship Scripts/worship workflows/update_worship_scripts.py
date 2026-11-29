@@ -64,9 +64,21 @@ def list_files_recursive(service, folder_id):
             print(f"Error accessing folder {folder_id}: {e}")
             break
     return files
+# Services named for a day rather than a date ("Christmas Eve 2026- 8pm").
+HOLIDAY_DATES = [
+    (r'\bchristmas\s+eve\b', 12, 24),
+    (r'\bchristmas\s+day\b', 12, 25),
+]
+
+
 def extract_date(text):
     if not text:
         return None
+    for pattern, month, day in HOLIDAY_DATES:
+        if re.search(pattern, text, re.IGNORECASE):
+            year_match = re.search(r'\b(20\d{2})\b', text)
+            year = int(year_match.group(1)) if year_match else datetime.now().year
+            return datetime(year, month, day).strftime('%Y-%m-%d')
     patterns = [
         r'\b\d{4}-\d{1,2}-\d{1,2}\b', # YYYY-MM-DD
         r'\b\d{1,2}-\d{1,2}-\d{2,4}\b', # MM-DD-YY or MM-DD-YYYY
@@ -80,6 +92,9 @@ def extract_date(text):
         if match:
             date_str = match.group(0)
             date_str = re.sub(r'(\d+)(st|nd|rd|th)', r'\1', date_str)
+            # Tolerate misspelled month names ("Decmber 20, 2026"): the pattern
+            # only needs the first three letters, so parse on those.
+            date_str = re.sub(r'^([A-Za-z]{3})[a-z]*\.?', r'\1', date_str)
             try:
                 dt = dateutil.parser.parse(date_str)
                 if dt.year == 1900 or dt.year < 2000:
@@ -88,6 +103,21 @@ def extract_date(text):
             except:
                 pass
     return None
+
+
+def script_key(name):
+    """The worship_scripts.json key for a script doc: its date ("2026-12-27"),
+    plus the time when the name has one ("2026-12-24 8pm", "2026-12-24 5:30pm"),
+    so Christmas Eve's scripts don't overwrite each other. The time is
+    read the same way service_keys.py reads an OW's."""
+    date_str = extract_date(name)
+    if not date_str:
+        return None
+    m = re.search(r'(\d{1,2})(?::?(\d{2}))?\s*(am|pm)\b', name, re.IGNORECASE)
+    if not m or not (1 <= int(m.group(1)) <= 12):
+        return date_str
+    minutes = m.group(2) if m.group(2) and m.group(2) != '00' else ''
+    return f"{date_str} {int(m.group(1))}{':' + minutes if minutes else ''}{m.group(3).lower()}"
 
 
 def get_speaker_info(text, date_str):
@@ -482,11 +512,11 @@ def main():
             if doc['mimeType'] != 'application/vnd.google-apps.document':
                 print(f"  [Skip] '{doc['name']}': not a Google Doc ({doc['mimeType']})")
                 continue
-            date_str = extract_date(doc['name'])
+            date_str = script_key(doc['name'])
             if not date_str:
                 print(f"  [Skip] '{doc['name']}': no parseable date in name")
                 continue
-            if dateutil.parser.parse(date_str).date() < now.date():
+            if dateutil.parser.parse(date_str.split(' ')[0]).date() < now.date():
                 print(f"  [Skip] '{doc['name']}': date {date_str} is in the past")
                 continue
 

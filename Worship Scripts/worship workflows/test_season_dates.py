@@ -6,7 +6,8 @@ import unittest
 from datetime import date
 
 from update_worship_scripts import (
-    advent_sunday, easter_date, infer_season_range, parse_date_range,
+    advent_sunday, easter_date, extract_date, infer_season_range,
+    parse_date_range, script_key,
 )
 
 
@@ -71,6 +72,26 @@ class TestParseDateRange(unittest.TestCase):
 
     def test_unrelated_folder(self):
         self.assertEqual(parse_date_range('Monday Meeting Agendas'), (None, None))
+
+
+class TestScriptKey(unittest.TestCase):
+    def test_christmas_eve_services_get_separate_keys(self):
+        self.assertEqual(script_key('Christmas Eve 2026- 8pm'), '2026-12-24 8pm')
+        self.assertEqual(script_key('Christmas Eve 2026- 11pm'), '2026-12-24 11pm')
+        self.assertEqual(script_key('Christmas Eve 2026 5:30pm'), '2026-12-24 5:30pm')
+
+    def test_ordinary_sunday_is_date_only(self):
+        self.assertEqual(script_key('December 27, 2026'), '2026-12-27')
+        self.assertEqual(script_key('12.13.26 Worship'), '2026-12-13')
+
+    def test_misspelled_month(self):
+        self.assertEqual(extract_date('Decmber 20, 2026'), '2026-12-20')
+
+    def test_series_overview_has_no_date(self):
+        self.assertIsNone(script_key('Advent/Christmas 2026 Series Overview'))
+
+    def test_christmas_day(self):
+        self.assertEqual(extract_date('Christmas Day 2026'), '2026-12-25')
 
 
 if __name__ == '__main__':
