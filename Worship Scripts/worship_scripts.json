@@ -6,6 +6,13 @@
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 5 Lavs total</strong>\nLAV1: Rev. Laura Vance Fry\nLAV2: Rev. Michael Livingston\nLAV3: Sarah Fuhrmeister\nLAV4: Claire Kelly\nLAV5: Emily Kang"
   },
+  "2026-12-20": {
+    "path": "service-scripts/2026-12-20.pdf",
+    "modifiedTime": "2026-11-24T19:56:17.903Z",
+    "isCommunion": true,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 4 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Emma\nLAV4: Michael S."
+  },
   "2026-12-13": {
     "path": "service-scripts/2026-12-13.pdf",
     "modifiedTime": "2026-11-24T19:55:38.763Z",
@@ -26,5 +33,26 @@
     "isCommunion": true,
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV2: Rev. Michael Lehman\nLAV3: Brandon Harris"
+  },
+  "2026-12-24 11pm": {
+    "path": "service-scripts/2026-12-24 11pm.pdf",
+    "modifiedTime": "2026-11-09T22:54:11.076Z",
+    "isCommunion": true,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 7 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLAV3: Dr. Christoph Bull\nLAV4: Dr. Ianthe Marini\nLAV5: Tiffany Ho\nLAV6: Christin Byrdsong\nLAV7: Scott Graff"
+  },
+  "2026-12-24 8pm": {
+    "path": "service-scripts/2026-12-24 8pm.pdf",
+    "modifiedTime": "2026-11-09T22:49:11.146Z",
+    "isCommunion": false,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV1: Rev. Dr. Laura Vance Fregin\nLAV2: Rev. Michael Lehman"
+  },
+  "2026-12-24 5pm": {
+    "path": "service-scripts/2026-12-24 5pm.pdf",
+    "modifiedTime": "2026-11-05T22:17:14.873Z",
+    "isCommunion": false,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Ivan Jmaya"
   }
 }
