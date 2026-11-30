@@ -41,13 +41,8 @@
     }
   ],
   "published": {
-    "at": "2026-11-29",
+    "at": "2026-11-30",
     "items": [
-      {
-        "date": "2026-11-29",
-        "title": "Advent Festival & Fair Trade Market",
-        "when": "Sunday, Nov 29 | 12pm"
-      },
       {
         "date": "2026-12-12",
         "title": "Advent Creation Walk",
@@ -59,6 +54,6 @@
         "when": "Thursday, Dec 24"
       }
     ],
-    "md5": "11a83981efa0e220433b871e88438e76"
+    "md5": "c81d2c784deaf211a4f73583f3ec0e66"
   }
 }
