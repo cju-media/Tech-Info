@@ -1,17 +1,17 @@
 {
+  "2026-12-13": {
+    "path": "service-scripts/2026-12-13.pdf",
+    "modifiedTime": "2026-11-30T23:31:33.093Z",
+    "isCommunion": false,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Claire Kelly"
+  },
   "2026-12-06": {
     "path": "service-scripts/2026-12-06.pdf",
     "modifiedTime": "2026-11-30T20:46:00.801Z",
     "isCommunion": false,
     "coffeeHourRoom": "Mayflower Courtyard",
     "speakerInfo": "<strong>Speakers - 4 Lavs total</strong>\nLAV1: Rev. Laura Vasquez Fregoso\nLAV2: Rev. Michael Lehman\nLAV3: Shalonda Martin\nLAV4: Claire Kelly"
-  },
-  "2026-12-13": {
-    "path": "service-scripts/2026-12-13.pdf",
-    "modifiedTime": "2026-11-30T04:02:29.232Z",
-    "isCommunion": false,
-    "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Claire Kelly"
   },
   "2026-12-20": {
     "path": "service-scripts/2026-12-20.pdf",
