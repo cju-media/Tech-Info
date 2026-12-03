@@ -1,49 +1,63 @@
 {
-  "2026-12-13": {
-    "path": "service-scripts/2026-12-13.pdf",
-    "modifiedTime": "2026-11-30T23:31:33.093Z",
+  "2027-01-03": {
+    "path": "service-scripts/2027-01-03.pdf",
+    "modifiedTime": "2026-12-01T23:30:30.953Z",
     "isCommunion": false,
     "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Claire Kelly"
+    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael"
+  },
+  "2027-02-07": {
+    "path": "service-scripts/2027-02-07.pdf",
+    "modifiedTime": "2026-12-01T21:09:47.064Z",
+    "isCommunion": false,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 1 Lavs total</strong>\nLAV2: Michael"
   },
   "2026-12-06": {
     "path": "service-scripts/2026-12-06.pdf",
-    "modifiedTime": "2026-11-30T20:46:00.801Z",
+    "modifiedTime": "2026-12-02T22:33:12.519Z",
     "isCommunion": false,
     "coffeeHourRoom": "Mayflower Courtyard",
-    "speakerInfo": "<strong>Speakers - 4 Lavs total</strong>\nLAV1: Rev. Laura Vasquez Fregoso\nLAV2: Rev. Michael Lehman\nLAV3: Shalonda Martin\nLAV4: Claire Kelly"
+    "speakerInfo": "<strong>Speakers - 5 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Shalonda Martin\nLAV4: Claire Kelly\nLAV5: Esme Gregoropoulos"
   },
-  "2026-12-20": {
-    "path": "service-scripts/2026-12-20.pdf",
-    "modifiedTime": "2026-11-30T03:57:32.725Z",
-    "isCommunion": true,
+  "2026-12-13": {
+    "path": "service-scripts/2026-12-13.pdf",
+    "modifiedTime": "2026-12-02T19:40:08.416Z",
+    "isCommunion": false,
     "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Michael S."
+    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Rev. Laura Fregin\nLAV2: Rev. Michael Lehman\nLAV3: Claire Kelly"
   },
   "2026-12-27": {
     "path": "service-scripts/2026-12-27.pdf",
-    "modifiedTime": "2026-11-18T19:31:00.764Z",
+    "modifiedTime": "2026-12-02T19:34:58.037Z",
     "isCommunion": true,
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV2: Rev. Michael Lehman\nLAV3: Brandon Harris"
   },
   "2026-12-24 11pm": {
     "path": "service-scripts/2026-12-24 11pm.pdf",
-    "modifiedTime": "2026-11-09T22:54:11.076Z",
+    "modifiedTime": "2026-12-02T19:32:05.996Z",
     "isCommunion": true,
     "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 7 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLAV3: Dr. Christoph Bull\nLAV4: Dr. Ianthe Marini\nLAV5: Tiffany Ho\nLAV6: Christin Byrdsong\nLAV7: Scott Graff"
+    "speakerInfo": "<strong>Speakers - 8 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLAV3: Dr. Christoph Bull\nLAV4: Dr. Ianthe Marini\nLAV5: Tiffany Ho\nLAV6: Molly Pease\nLAV7: Frank Hobbs\nLAV8: Scott Graff"
   },
   "2026-12-24 8pm": {
     "path": "service-scripts/2026-12-24 8pm.pdf",
-    "modifiedTime": "2026-11-09T22:49:11.146Z",
+    "modifiedTime": "2026-12-02T19:30:38.379Z",
     "isCommunion": false,
     "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV1: Rev. Dr. Laura Vance Fregin\nLAV2: Rev. Michael Lehman"
+    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV1: Rev. Dr. Laura Vail Fregin\nLAV2: Rev. Michael Lehman"
+  },
+  "2026-12-20": {
+    "path": "service-scripts/2026-12-20.pdf",
+    "modifiedTime": "2026-12-02T19:27:54.728Z",
+    "isCommunion": false,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 4 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Michael S.\nLAV4: Emma"
   },
   "2026-12-24 5pm": {
     "path": "service-scripts/2026-12-24 5pm.pdf",
-    "modifiedTime": "2026-11-05T22:17:14.873Z",
+    "modifiedTime": "2026-12-01T23:21:58.350Z",
     "isCommunion": false,
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Ivan Jmaya"
