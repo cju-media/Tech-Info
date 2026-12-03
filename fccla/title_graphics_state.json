@@ -45,7 +45,13 @@
         "sermon": "fccla/status/12-6-26_1203-1150/3-sermon.jpg"
       }
     ],
-    "pick": null,
+    "pick": {
+      "n": 3,
+      "hex": "#8A0A00",
+      "label": "lighter red",
+      "at": "2026-12-03T11:53:34-08:00",
+      "drive": "sent"
+    },
     "heading": [
       "Advent 2",
       "Through the Advent Door",
@@ -56,9 +62,9 @@
     "cover": "fccla/status/12-6-26_1203-1150/cover.jpg"
   },
   "last_run": {
-    "at": "2026-12-03T11:50:08-08:00",
-    "trigger": "upload",
-    "status": "built",
-    "message": "Title graphics for Sunday, December 6 are ready to pick (link below).\n1 red #6A0800 \u00b7 2 deeper red #4A0600 \u00b7 3 lighter red #8A0A00"
+    "at": "2026-12-03T11:53:34-08:00",
+    "trigger": "pick",
+    "status": "picked",
+    "message": "Using #8A0A00 (lighter red) for Sunday, December 6. Saved to iCloud (12-6-26). Sent to Drive (Worship Service + Sermon Series). The livestream gets it as soon as this week's title and description are ready (the description needs the worship script)."
   }
 }
