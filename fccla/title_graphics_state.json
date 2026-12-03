@@ -1,85 +1,64 @@
 {
   "build": {
-    "id": "11-29-26_1125-1723",
-    "week": "11-29-26",
-    "dateText": "November 29, 2026",
+    "id": "12-6-26_1203-1150",
+    "week": "12-6-26",
+    "dateText": "December 6, 2026",
     "fields": {
       "heading": [
-        "Advent 1",
+        "Advent 2",
         "Through the Advent Door",
-        "The Door of Hope"
+        "The Door of Peace"
       ],
-      "dateText": "November 29, 2026",
+      "dateText": "December 6, 2026",
       "preacher": "Rev. Lehman",
-      "title": "The Door of Hope"
+      "title": "The Door of Peace"
     },
     "ow": {
-      "name": "11.29.26_OW_FINAL.pdf",
-      "sha": "4831df20ca190507a5886f0fa0a30ae42d8d62d0"
+      "name": "12.6.26_OW_Draft.pdf",
+      "sha": "052d7bc9d690776aeaf648d4997a16f1fc7e65bc"
     },
-    "built_at": "2026-11-25T17:23:38-08:00",
+    "built_at": "2026-12-03T11:50:08-08:00",
     "notes": [],
     "options": [
       {
         "n": 1,
-        "hex": "#AF4712",
-        "label": "orange, 62% of the photo's color",
+        "hex": "#6A0800",
+        "label": "red, 76% of the photo's color",
         "problems": [],
-        "service": "fccla/status/11-29-26_1125-1723/1-service.jpg",
-        "sermon": "fccla/status/11-29-26_1125-1723/1-sermon.jpg"
+        "service": "fccla/status/12-6-26_1203-1150/1-service.jpg",
+        "sermon": "fccla/status/12-6-26_1203-1150/1-sermon.jpg"
       },
       {
         "n": 2,
-        "hex": "#0A234C",
-        "label": "blue, 9% of the photo's color",
+        "hex": "#4A0600",
+        "label": "deeper red",
         "problems": [],
-        "service": "fccla/status/11-29-26_1125-1723/2-service.jpg",
-        "sermon": "fccla/status/11-29-26_1125-1723/2-sermon.jpg"
+        "service": "fccla/status/12-6-26_1203-1150/2-service.jpg",
+        "sermon": "fccla/status/12-6-26_1203-1150/2-sermon.jpg"
       },
       {
         "n": 3,
-        "hex": "#2C5A13",
-        "label": "green, 6% of the photo's color",
+        "hex": "#8A0A00",
+        "label": "lighter red",
         "problems": [],
-        "service": "fccla/status/11-29-26_1125-1723/3-service.jpg",
-        "sermon": "fccla/status/11-29-26_1125-1723/3-sermon.jpg"
-      },
-      {
-        "n": 4,
-        "hex": "#D5811C",
-        "label": "your earlier pick",
-        "problems": [],
-        "service": "fccla/status/11-29-26_1125-1723/4-service.jpg",
-        "sermon": "fccla/status/11-29-26_1125-1723/4-sermon.jpg"
+        "service": "fccla/status/12-6-26_1203-1150/3-service.jpg",
+        "sermon": "fccla/status/12-6-26_1203-1150/3-sermon.jpg"
       }
     ],
-    "pick": {
-      "n": 1,
-      "hex": "#AF4712",
-      "label": "orange, 62% of the photo's color",
-      "at": "2026-11-25T17:26:35-08:00",
-      "drive": "sent"
-    },
+    "pick": null,
     "heading": [
-      "Advent 1",
+      "Advent 2",
       "Through the Advent Door",
-      "The Door of Hope"
+      "The Door of Peace"
     ],
-    "title": "The Door of Hope",
+    "title": "The Door of Peace",
     "preacher": "Rev. Lehman",
-    "previous_pick": {
-      "n": 1,
-      "hex": "#D5811C",
-      "label": "orange, 50% of the photo's color",
-      "at": "2026-11-25T13:48:50-08:00",
-      "drive": "sent"
-    },
-    "cover": "fccla/status/11-29-26_1125-1723/cover.jpg"
+    "cover": "fccla/status/12-6-26_1203-1150/cover.jpg"
   },
   "last_run": {
-    "at": "2026-11-25T17:26:35-08:00",
-    "trigger": "pick",
-    "status": "picked",
-    "message": "Using #AF4712 (orange) for Sunday, November 29. Saved to iCloud (11-29-26). Sent to Drive (Worship Service + Sermon Series). The livestream gets it as soon as this week's title and description are ready (the description needs the worship script)."
+    "at": "2026-12-03T11:50:08-08:00",
+    "trigger": "upload",
+    "status": "built",
+    "message": "Title graphics for Sunday, December 6 are ready to pick (link below).\n1 red #6A0800 \u00b7 2 deeper red #4A0600 \u00b7 3 lighter red #8A0A00"
   }
 }
