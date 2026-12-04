@@ -1,5 +1,13 @@
 {
   "drafted": {
+    "040000008200E00074C5B7101A82E0080000000000BFE257D3C6DC01000000000000000010000000C5C72BD2C860D149B378F1FB3074B4BE::2027-03-06": {
+      "call_times": "4:00pm-10:00pm",
+      "count": 2,
+      "name": "\"VOX Femina\" Concert",
+      "schedule": "4pm Load in\n5:30pm Sound Check/Run Through\n6:30pm Doors Open\n7:00pm Concert\n10:00pm Out",
+      "type": "Concert",
+      "venue": "Sanctuary/Shatto/Forecourt"
+    },
     "040000008200E00074C5B7101A82E0080000000013D2935AD3C6DC010000000000000000100000008CDEAE4F2141B64B80F1F2A28E75B9DA::2027-03-03": {
       "call_times": "6:00pm-10:00pm",
       "count": 1,
@@ -8,21 +16,29 @@
       "type": "Rehearsal",
       "venue": "Sanctuary"
     },
+    "040000008200E00074C5B7101A82E0080000000036FA95A95E83DD0100000000000000001000000047D5AEC657A0DA4FBF41F759F7444AB0::2026-12-21": {
+      "call_times": "5:30pm-8:30pm",
+      "count": 1,
+      "name": "Sound Bath Meditation",
+      "schedule": "5:30pm Campus Access and Load-in\n6:00pm Doors\n6:30-7:30pm Event\n8:30pm Off Campus",
+      "type": "Special Event",
+      "venue": "Shatto"
+    },
     "040000008200E00074C5B7101A82E008000000004CA20C4BDC51DD01000000000000000010000000A4686F0BA551F3408F4979122E83171C::2027-01-16": {
       "call_times": "11:00am-2:00pm",
       "count": 1,
       "name": "Wei-Chuan Wang & Yanting Li Wedding",
       "schedule": "11:00am Vendors Access to Ceremony Area / Wedding Party Arrival\n11:45am Invite Time / Guests Begin to Arrive\n12:00pm Organ Prelude\n12:15pm Processional and Actual Ceremony\n1:00pm Post-Ceremony Photos\n2:00pm Departure",
       "type": "Wedding",
-      "venue": "Forecourt/Sanctuary"
+      "venue": "Sanctuary/Forecourt"
     },
     "040000008200E00074C5B7101A82E00800000000641D7F98A7B8DC0100000000000000001000000016C7AEA8BC8DE64BB7E76A69AD0021F2::2027-02-27": {
-      "call_times": "12:00pm-2:00pm",
+      "call_times": "12:00pm-3:00pm",
       "count": 1,
       "name": "Nicholas Johnson & Brittany Barksdale Wedding",
       "schedule": "12:00pm Sound Check\n12:30pm Invite Time\n12:45pm Prelude\n1:00pm Actual",
       "type": "Wedding",
-      "venue": "Forecourt/Sanctuary"
+      "venue": "Sanctuary/Forecourt"
     },
     "040000008200E00074C5B7101A82E008000000009803D5F9C676DD0100000000000000001000000033190C29E1D91D4D82D08D09E69CFEEB::2027-02-06": {
       "call_times": "3:00pm-6:00pm",
@@ -30,33 +46,33 @@
       "name": "Jianqiang Li & Meiru Qu Wedding",
       "schedule": "3:00pm Vendors Access to Ceremony Area / Wedding Party Arrival / Pre-Ceremony Prep & Photos\n3:45pm Invite Time / Guests Begin to Arrive\n4:00pm Organ Prelude\n4:15pm Processional and Actual Ceremony\n5:00pm Post-Ceremony Photos",
       "type": "Wedding",
-      "venue": "Forecourt/Sanctuary"
+      "venue": "Sanctuary/Forecourt"
     },
     "040000008200E00074C5B7101A82E00800000000A8E0BE91625FDD010000000000000000100000003C5A47E27589344A8041A59928E932DE::2027-02-25": {
       "call_times": "8:00am-2:30pm",
       "count": 1,
       "name": "VOX Femina Youth Choir Festival",
-      "schedule": "8 am Load-in/VOX arrival\n2:30 Off campus",
+      "schedule": "8:00am Load-in/VOX arrival\n2:30pm Off campus",
       "type": "Festival",
       "venue": "Sanctuary/Forecourt/Shatto"
     },
     "040000008200E00074C5B7101A82E00800000000D7145D46D817DD0100000000000000001000000081AC3D05E487EE42A6F761DB4D79E822::2027-02-21": {
       "call_times": "4:00pm-10:00pm",
       "count": 2,
-      "name": "Resonance Collective Concert",
-      "schedule": "4:00PM Load in\n7:00PM Concert\n8:30PM Reception\n10:00PM Off campus",
+      "name": "\"Resonance Collective\" Concert",
+      "schedule": "4:00pm Load in\n7:00pm Concert\n8:30pm Reception\n10:00pm Off campus",
       "type": "Concert",
       "venue": "Shatto"
     },
     "040000008200E00074C5B7101A82E00800000000F9E579BB2905DD01000000000000000010000000B9F067A43FF19040AB62D5B33C6CC988::2026-12-27": {
       "call_times": "10:30am-11:30am",
       "count": 2,
-      "name": "Good Neighborhood Church Korean Worship Service",
+      "name": "Good Neighborhood Church",
       "schedule": "",
       "type": "Worship Service",
       "venue": "Barnum"
     }
   },
-  "fingerprint": "e27b4804e2238f64f6af58d896d1ac043921b7ac7d571ec8296ad37ffadc165f",
-  "gemini_at": "2026-12-03T12:05:15+00:00"
+  "fingerprint": "a266441f7db0ebc08ec05a20f2a7fb7b7e4a36ab2ee40bf16be11f5e9dfc8f27",
+  "gemini_at": "2026-12-04T18:26:01+00:00"
 }

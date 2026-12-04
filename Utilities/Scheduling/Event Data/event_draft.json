@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-03T12:05:15+00:00",
+  "generated": "2026-12-04T18:26:01+00:00",
   "window": {
-    "start": "2026-12-03",
-    "end": "2027-03-05"
+    "start": "2026-12-04",
+    "end": "2027-03-06"
   },
   "columns": [
     "Date",
@@ -34,6 +34,23 @@
         ""
       ],
       "note": ""
+    },
+    {
+      "kind": "event",
+      "cells": [
+        "SA 3/6/2027",
+        "\"VOX Femina\" Concert",
+        "Sanctuary/Shatto/Forecourt",
+        "4:00pm-10:00pm",
+        "Concert",
+        "2",
+        "",
+        "",
+        "4pm Load in\n5:30pm Sound Check/Run Through\n6:30pm Doors Open\n7:00pm Concert\n10:00pm Out",
+        "",
+        ""
+      ],
+      "note": "from calendar: VOX Femina concert: Her City. Her\u00a0Song."
     },
     {
       "kind": "event",
@@ -91,8 +108,8 @@
       "cells": [
         "SA 2/27/2027",
         "Nicholas Johnson & Brittany Barksdale Wedding",
-        "Forecourt/Sanctuary",
-        "12:00pm-2:00pm",
+        "Sanctuary/Forecourt",
+        "12:00pm-3:00pm",
         "Wedding",
         "1",
         "",
@@ -114,7 +131,7 @@
         "1",
         "",
         "",
-        "8 am Load-in/VOX arrival\n2:30 Off campus",
+        "8:00am Load-in/VOX arrival\n2:30pm Off campus",
         "",
         ""
       ],
@@ -124,14 +141,14 @@
       "kind": "event",
       "cells": [
         "SU 2/21/2027",
-        "Resonance Collective Concert",
+        "\"Resonance Collective\" Concert",
         "Shatto",
         "4:00pm-10:00pm",
         "Concert",
         "2",
         "",
         "",
-        "4:00PM Load in\n7:00PM Concert\n8:30PM Reception\n10:00PM Off campus",
+        "4:00pm Load in\n7:00pm Concert\n8:30pm Reception\n10:00pm Off campus",
         "",
         ""
       ],
@@ -193,7 +210,7 @@
       "cells": [
         "SA 2/6/2027",
         "Jianqiang Li & Meiru Qu Wedding",
-        "Forecourt/Sanctuary",
+        "Sanctuary/Forecourt",
         "3:00pm-6:00pm",
         "Wedding",
         "1",
@@ -278,7 +295,7 @@
       "cells": [
         "SA 1/16/2027",
         "Wei-Chuan Wang & Yanting Li Wedding",
-        "Forecourt/Sanctuary",
+        "Sanctuary/Forecourt",
         "11:00am-2:00pm",
         "Wedding",
         "1",
@@ -345,7 +362,7 @@
       "kind": "event",
       "cells": [
         "SU 12/27/2026",
-        "Good Neighborhood Church Korean Worship Service",
+        "Good Neighborhood Church",
         "Barnum",
         "10:30am-11:30am",
         "Worship Service",
@@ -357,11 +374,28 @@
         ""
       ],
       "note": "from calendar: Good Neighborhood Church"
+    },
+    {
+      "kind": "event",
+      "cells": [
+        "MO 12/21/2026",
+        "Sound Bath Meditation",
+        "Shatto",
+        "5:30pm-8:30pm",
+        "Special Event",
+        "1",
+        "",
+        "",
+        "5:30pm Campus Access and Load-in\n6:00pm Doors\n6:30-7:30pm Event\n8:30pm Off Campus",
+        "",
+        ""
+      ],
+      "note": "from calendar: Adrienne Bawa Presents Sound Bath Meditation"
     }
   ],
   "counts": {
-    "events": 16,
+    "events": 18,
     "worship": 9,
-    "from_calendar": 7
+    "from_calendar": 9
   }
 }
