@@ -17,10 +17,6 @@
   ],
   "card_events": [
     {
-      "name": "Yamandu Costa: The Brazilian Guitar",
-      "start": "2026-12-04T19:30:00-08:00"
-    },
-    {
       "name": "Soundscapes",
       "start": "2026-12-06T17:00:00-08:00"
     },
@@ -33,7 +29,7 @@
       "start": "2026-12-13T19:00:00-08:00"
     }
   ],
-  "card_fingerprint": "a763c719f32e2f0573df1daad2c2d656b1c9fd242f5e46e04a80dcdd4ed8b024",
+  "card_fingerprint": "12acd5628315ebc08fc2ec23e80e7c5fb83e311f789a6debca9b6c14e5d5473c",
   "classified": {
     "All Saints Day - Becoming Earth|2026-11-01T10:30:00-08:00": {
       "category": "HOLIDAY",
@@ -308,6 +304,6 @@
       "recurring": false
     }
   },
-  "page_fingerprint": "99b37c589f73a55de754939f48fdff6031381c0bd8a6a3cc39aaa1e93d75dd89",
-  "updated_at": "2026-11-18T12:47:27-08:00"
+  "page_fingerprint": "d854caec96627b28b4645cb10b5eee2e86d94495cb8f955ac9df16750d8b1e9b",
+  "updated_at": "2026-12-04T19:47:36-08:00"
 }
