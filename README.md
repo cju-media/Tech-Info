@@ -114,8 +114,6 @@ live service. See `Youtube Processing/README.md`.
   sections, and manual next/prev controls.
 - Configurable timing offset (default 7s) to compensate for encoder / ingest /
   transcode lag; config saved to `osc_config.json`.
-- **OBS WebSocket integration** — auto-starts / stops OBS recording when the
-  service enters / leaves the "Sermon" segment.
 - Reads the live stream's title and start time from the YouTube Data API;
   when it detects the stream has ended it pushes `timings.txt` back to the repo
   (only on Sundays, as a safeguard).
@@ -781,7 +779,6 @@ that keeps hourly jobs idempotent and quiet.
   — drives the on-screen content and the RTMP feed the display Pis render; its
   control server is one of the four monitored by the server-health monitor.
 - **SMTP** — outgoing email for all notification workflows.
-- **OBS WebSocket** — recording control from the OSC server.
 
 **Runners**
 
@@ -807,7 +804,7 @@ optional GitHub PAT from `localStorage.GITHUB_PAT` to lift the API rate limit.
 covers the PDF-generation subset.
 
 **Node dependencies** (`Youtube Processing/package.json`): `express`,
-`socket.io`, `osc`, `obs-websocket-js`, `googleapis`, `node-fetch`.
+`socket.io`, `osc`, `googleapis`, `node-fetch`.
 
 ## Tests
 

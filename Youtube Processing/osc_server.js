@@ -7,23 +7,6 @@ const fetch = require("node-fetch");
 const fs = require("fs");
 const { google } = require("googleapis");
 const child_process = require("child_process");
-const { OBSWebSocket } = require("obs-websocket-js");
-
-const obs = new OBSWebSocket();
-let obsConnected = false;
-
-obs.on('ConnectionOpened', () => {
-    console.log(`OBS WebSocket connected to ws://${obsHost}:${obsPort}`);
-    obsConnected = true;
-});
-obs.on('ConnectionClosed', () => {
-    console.log("OBS WebSocket connection closed.");
-    obsConnected = false;
-});
-obs.on('ConnectionError', (err) => {
-    console.error("OBS WebSocket error:", err.message);
-    obsConnected = false;
-});
 
 const OSC_IP = "0.0.0.0";
 const WEB_PORT = 3671;
@@ -71,7 +54,6 @@ let activeStartTime = null;
 let currentStreamId = null;
 let hasGoneLive = false;
 let hasPushedThisStream = false;
-let hasTriggeredSermonRecord = false;
 
 let isMockMode = false;
 let mockTitle = "Worship Service (Pending Start)";
@@ -79,8 +61,6 @@ let mockTitle = "Worship Service (Pending Start)";
 let oscPort = 8000;
 let youtubeApiKey = "";
 let githubPat = "";
-let obsHost = "localhost";
-let obsPort = 4455;
 // Fixed compensation added to every computed elapsed time, to correct for the
 // constant real-world lag between when an OSC timing is placed and when the
 // corresponding moment actually appears in the recorded/broadcast video
@@ -121,7 +101,6 @@ function checkAndAutoReset() {
         currentStreamId = null;
         hasGoneLive = false;
         hasPushedThisStream = false;
-        hasTriggeredSermonRecord = false;
         lastResetWeek = currentWeekKey;
 
         // This will fetch fresh chapters and default stream
@@ -143,12 +122,6 @@ function loadConfig() {
             if (config.githubPat) {
                 githubPat = config.githubPat;
             }
-            if (config.obsHost) {
-                obsHost = config.obsHost;
-            }
-            if (config.obsPort && !isNaN(config.obsPort)) {
-                obsPort = parseInt(config.obsPort);
-            }
             if (config.timingOffsetSeconds !== undefined && !isNaN(config.timingOffsetSeconds)) {
                 timingOffsetSeconds = parseInt(config.timingOffsetSeconds);
             }
@@ -164,51 +137,11 @@ function saveConfig() {
             oscPort: oscPort,
             youtubeApiKey: youtubeApiKey,
             githubPat: githubPat,
-            obsHost: obsHost,
-            obsPort: obsPort,
             timingOffsetSeconds: timingOffsetSeconds
         };
         fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2), "utf-8");
     } catch (e) {
         console.error("Error writing config:", e);
-    }
-}
-
-async function triggerObsAction(action) {
-    try {
-        console.log(`Triggering OBS WebSocket Action: ${action} on ws://${obsHost}:${obsPort}`);
-        if (!obsConnected) {
-            await obs.connect(`ws://${obsHost}:${obsPort}`);
-        }
-
-        if (action === 'start_recording') {
-            await obs.call('StartRecord');
-            console.log("OBS recording started successfully.");
-        } else if (action === 'stop_recording') {
-            await obs.call('StopRecord');
-            console.log("OBS recording stopped successfully.");
-        }
-    } catch (e) {
-        console.error(`Error triggering OBS WebSocket action (${action}): ${e.message || e}`);
-    }
-}
-
-async function checkSermonRecordingState() {
-    if (isMockMode || !hasGoneLive) return;
-
-    if (past.length === 0) return;
-
-    const currentItem = past[past.length - 1].toLowerCase();
-    const isSermon = currentItem.includes("sermon");
-
-    if (isSermon && !hasTriggeredSermonRecord) {
-        console.log("Entered Sermon section. Triggering OBS start recording.");
-        hasTriggeredSermonRecord = true;
-        await triggerObsAction('start_recording');
-    } else if (!isSermon && hasTriggeredSermonRecord) {
-        console.log("Left Sermon section. Triggering OBS stop recording.");
-        hasTriggeredSermonRecord = false;
-        await triggerObsAction('stop_recording');
     }
 }
 
@@ -442,12 +375,6 @@ async function fetchAndBroadcastState() {
                         activeStartTime = null; // Pause timer
                         hasPushedThisStream = true;
 
-                        if (hasTriggeredSermonRecord) {
-                            console.log("Stream ended while triggering sermon record. Triggering stop OBS recording.");
-                            hasTriggeredSermonRecord = false;
-                            await triggerObsAction('stop_recording');
-                        }
-
                         io.emit('stateUpdate', {
                             title: broadcastTitle,
                             actualStartTime: null,
@@ -457,8 +384,6 @@ async function fetchAndBroadcastState() {
                             oscPort: oscPort,
                             hasYoutubeApiKey: !!youtubeApiKey,
                             hasGithubPat: !!githubPat,
-                            obsHost: obsHost,
-                            obsPort: obsPort,
                             timingOffsetSeconds: timingOffsetSeconds,
                             error: apiError
                         });
@@ -488,8 +413,6 @@ async function fetchAndBroadcastState() {
         oscPort: oscPort,
         hasYoutubeApiKey: !!youtubeApiKey,
         hasGithubPat: !!githubPat,
-        obsHost: obsHost,
-        obsPort: obsPort,
         timingOffsetSeconds: timingOffsetSeconds,
         error: apiError
     });
@@ -681,7 +604,6 @@ async function handleNextTiming() {
             console.log(`Auto-skipped prelude: ${skipItem}`);
         }
 
-        await checkSermonRecordingState();
         await fetchAndBroadcastState();
     } else {
         console.log("No upcoming sections left to timestamp.");
@@ -716,7 +638,6 @@ async function handlePrevTiming() {
     }
 
     if (revertedTimestamp || past.length > 0) {
-        await checkSermonRecordingState();
         await fetchAndBroadcastState();
     } else if (activeStartTime && past.length === 0) {
         console.log("Reverting timer start.");
@@ -734,12 +655,6 @@ async function handleOscMessage(oscMsg) {
     } else if (oscMsg.address === "/timings/back") {
         console.log(`Received OSC back command.`);
         await handlePrevTiming();
-    } else if (oscMsg.address === "/record/stop") {
-        console.log(`Received OSC record stop command.`);
-        // Override local tracking state so it doesn't automatically turn back on if we're still in the sermon section.
-        // It must be TRUE so the auto-loop thinks the "start" trigger already fired and ignores it.
-        hasTriggeredSermonRecord = true;
-        await triggerObsAction('stop_recording');
     } else {
         console.log(`Ignored unrelated OSC message at address: ${oscMsg.address}`);
     }
@@ -891,25 +806,6 @@ io.on("connection", (socket) => {
         fetchAndBroadcastState();
     });
 
-    socket.on("setObsHost", async (host) => {
-        console.log(`Setting OBS Host`);
-        obsHost = host;
-        saveConfig();
-        try { await obs.disconnect(); } catch(e) {} // Force reconnect loop
-        fetchAndBroadcastState();
-    });
-
-    socket.on("setObsPort", async (portStr) => {
-        const port = parseInt(portStr);
-        if (!isNaN(port) && port > 0 && port < 65536) {
-            console.log(`Setting OBS port to ${port}`);
-            obsPort = port;
-            saveConfig();
-            try { await obs.disconnect(); } catch(e) {} // Force reconnect loop
-            fetchAndBroadcastState();
-        }
-    });
-
     socket.on("setTimingOffset", (offsetStr) => {
         const offset = parseInt(offsetStr);
         if (!isNaN(offset)) {
@@ -918,16 +814,6 @@ io.on("connection", (socket) => {
             saveConfig();
             fetchAndBroadcastState();
         }
-    });
-
-    socket.on("testObsWebhookStart", async () => {
-        console.log("Testing OBS WebSocket Start Record...");
-        await triggerObsAction('start_recording');
-    });
-
-    socket.on("testObsWebhookStop", async () => {
-        console.log("Testing OBS WebSocket Stop Record...");
-        await triggerObsAction('stop_recording');
     });
 
     socket.on("nextTiming", () => {
@@ -942,36 +828,6 @@ io.on("connection", (socket) => {
 function main() {
     loadConfig();
     startOscServer(oscPort);
-
-    // Poll OBS recording status every second
-    setInterval(async () => {
-        const isSermonSection = (past.length > 0 && past[past.length - 1].toLowerCase().includes("sermon"));
-
-        if (!obsConnected) {
-            try {
-                await obs.connect(`ws://${obsHost}:${obsPort}`);
-            } catch (e) {
-                // Ignore connection errors during polling to prevent log spam
-                io.emit('obsState', { isRecording: false, timecode: "00:00", isConnected: false, isSermonSection: isSermonSection });
-            }
-        }
-
-        if (obsConnected) {
-            try {
-                const status = await obs.call('GetRecordStatus');
-                io.emit('obsState', {
-                    isRecording: status.outputActive,
-                    timecode: status.outputTimecode,
-                    isConnected: true,
-                    isSermonSection: isSermonSection
-                });
-            } catch (e) {
-                console.error("Error polling OBS record status:", e.message);
-                io.emit('obsState', { isRecording: false, timecode: "00:00", isConnected: false, isSermonSection: isSermonSection });
-                try { await obs.disconnect(); } catch (err) {}
-            }
-        }
-    }, 1000);
 
     // Seed initial state
     fetchAndBroadcastState();
