@@ -315,18 +315,6 @@
                 <button class="btn-set" onclick="setGithubPat()">Save</button>
             </div>
 
-            <label class="config-label">OBS Hostname/IP</label>
-            <div class="input-row">
-                <input type="text" id="obsHostInput" placeholder="localhost" />
-                <button class="btn-set" onclick="setObsHost()">Save</button>
-            </div>
-
-            <label class="config-label">OBS Port</label>
-            <div class="input-row">
-                <input type="number" id="obsPortInput" placeholder="4455" min="1" max="65535" />
-                <button class="btn-set" onclick="setObsPort()">Save</button>
-            </div>
-
             <label class="config-label">Timing Offset (seconds)</label>
             <div class="input-row">
                 <input type="number" id="timingOffsetInput" placeholder="7" step="1" />
@@ -337,12 +325,6 @@
                 placing a timing and it appearing in the recorded video. Increase if timings
                 land too early in the video, decrease (or use a negative value) if too late.
             </p>
-
-            <label class="config-label">Test OBS WebSocket</label>
-            <div class="input-row">
-                <button class="btn-danger" style="flex:1;" onclick="testObsWebhookStart()">Test Start</button>
-                <button class="btn-danger" style="flex:1;" onclick="testObsWebhookStop()">Test Stop</button>
-            </div>
         </div>
     </div>
 
@@ -375,9 +357,6 @@
         </div>
 
         <div class="timer" id="timer">00:00:00</div>
-        <div id="recording-indicator" style="display:none; text-align:center; color:red; font-size:1.2em; font-weight:bold; margin-bottom:15px; margin-top:-10px;">
-            &#x23FA; REC <span id="recording-timer">00:00</span>
-        </div>
 
         <div class="section">
             <ul id="unified-list">
@@ -493,36 +472,12 @@
             closeConfigModal();
         }
 
-        function setObsHost() {
-            const host = document.getElementById('obsHostInput').value;
-            if (host) {
-                socket.emit('setObsHost', host);
-                closeConfigModal();
-            }
-        }
-
-        function setObsPort() {
-            const port = document.getElementById('obsPortInput').value;
-            if (port) {
-                socket.emit('setObsPort', port);
-                closeConfigModal();
-            }
-        }
-
         function setTimingOffset() {
             const offset = document.getElementById('timingOffsetInput').value;
             if (offset !== '') {
                 socket.emit('setTimingOffset', offset);
                 closeConfigModal();
             }
-        }
-
-        function testObsWebhookStart() {
-            socket.emit('testObsWebhookStart');
-        }
-
-        function testObsWebhookStop() {
-            socket.emit('testObsWebhookStop');
         }
 
         function nextTiming() {
@@ -598,33 +553,6 @@
             }
         });
 
-        socket.on('obsState', (data) => {
-            const indicator = document.getElementById('recording-indicator');
-
-            if (!data.isConnected) {
-                indicator.style.display = 'block';
-                indicator.style.color = '#ff9800'; // Orange warning
-                indicator.innerHTML = `&#x26A0; OBS Disconnected`;
-                return;
-            }
-
-            if (data.isRecording) {
-                indicator.style.display = 'block';
-                indicator.style.color = 'red';
-                // Remove milliseconds from timecode if present (e.g. 00:00:15.123 -> 00:00:15)
-                const timecode = data.timecode ? data.timecode.split('.')[0] : "00:00";
-                indicator.innerHTML = `&#x23FA; REC <span id="recording-timer">${timecode}</span>`;
-            } else {
-                if (data.isSermonSection) {
-                    indicator.style.display = 'block';
-                    indicator.style.color = 'red';
-                    indicator.innerHTML = `&#x26A0; NOT RECORDING`;
-                } else {
-                    indicator.style.display = 'none';
-                }
-            }
-        });
-
         socket.on('stateUpdate', (state) => {
             console.log("Received state:", state);
             if (state.past) {
@@ -643,12 +571,6 @@
                 document.getElementById('githubPatInput').placeholder = "•••••••••••••••• (Set)";
             } else {
                 document.getElementById('githubPatInput').placeholder = "ghp_...";
-            }
-            if (state.obsPort) {
-                document.getElementById('obsPortInput').value = state.obsPort;
-            }
-            if (state.obsHost) {
-                document.getElementById('obsHostInput').value = state.obsHost;
             }
             if (state.timingOffsetSeconds !== undefined && state.timingOffsetSeconds !== null) {
                 document.getElementById('timingOffsetInput').value = state.timingOffsetSeconds;

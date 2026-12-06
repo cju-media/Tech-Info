@@ -32,18 +32,7 @@ This UI will show the active stream title, calculate the elapsed time, and show 
 
 These values are saved locally to your machine (`osc_config.json`) and will automatically reload every time you start the server.
 
-## OBS WebSocket Integration
-
-The server can automatically trigger OBS to start and stop recording when the service enters the "Sermon" section of the service.
-To enable this feature:
-1. Ensure your local OBS Studio has its built-in WebSocket server enabled (Tools > WebSocket Server Settings). Ensure authentication is disabled (passwordless).
-2. Open the **Settings** modal in the web UI.
-3. Enter the IP address or hostname of the computer running OBS in the **OBS Hostname/IP** field (e.g., `localhost` or `192.168.1.5`).
-4. Enter the corresponding WebSocket port in the **OBS Port** field (default is usually `4455`).
-
-The system checks the active stream segment on every timing iteration. If the item contains the word "Sermon", it automatically connects to OBS via WebSocket and triggers `StartRecord`. When the next section begins, or if the stream ends, it connects and triggers `StopRecord`. This automation only runs during an active live stream and is disabled when using Sample Mode.
-
-### Generating a GitHub PAT
+## Generating a GitHub PAT
 To push the timings file to the repository, you must configure a classic GitHub PAT (Personal Access Token).
 1. Go to your GitHub account settings > **Developer settings** > **Personal access tokens** > **Tokens (classic)**.
 2. Click **Generate new token (classic)**.
