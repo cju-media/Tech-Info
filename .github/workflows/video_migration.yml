@@ -44,7 +44,7 @@ jobs:
 
       - name: Install dependencies
         run: |
-          python3 -m pip install --quiet --upgrade google-api-python-client google-auth google-auth-oauthlib pytz requests
+          /usr/bin/python3 -m pip install --quiet --upgrade google-api-python-client google-auth google-auth-oauthlib pytz requests
           command -v ffmpeg >/dev/null || brew install ffmpeg
           # The runner's system Python is 3.9, which pip can only give a stale
           # yt-dlp (current releases need 3.10+; stale ones fail with "The page
@@ -69,7 +69,7 @@ jobs:
           SERMON_TEST_RUN: ${{ github.event.inputs.test_run == 'true' && '1' || '' }}
           PAT: ${{ secrets.PAT }}
         run: |
-          python3 -u "Utilities/Video Migration/migrate_videos.py"
+          /usr/bin/python3 -u "Utilities/Video Migration/migrate_videos.py"
 
       - name: Commit last-upload breadcrumb
         run: |
@@ -89,7 +89,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           REPO: ${{ github.repository }}
         run: |
-          python3 - <<'PY'
+          /usr/bin/python3 - <<'PY'
           import json, os, urllib.request
           body = {"event_type": "video_migration_upload_skipped", "client_payload": {
               "date": "the latest service",
