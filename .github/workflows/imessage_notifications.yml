@@ -40,18 +40,24 @@ jobs:
 
       - name: Send Custom Test iMessage
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.test_message != ''
-        run: python3 "Utilities/Scheduling/Event Data/send_imessage.py" "${{ github.event.inputs.test_message }}"
+        run: /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "${{ github.event.inputs.test_message }}"
 
+      # Only install pango when it is missing: "brew install" on an installed
+      # formula upgrades it and its dependencies, and on 2026-12-05 that pulled in
+      # python@3.15, which took over python3 on PATH and refuses pip installs
+      # (PEP 668). Every self-hosted step calls /usr/bin/python3 (the system 3.9,
+      # which holds pandas/weasyprint in its user site-packages) for the same reason.
+      # Dispatch-triggered runs only text a message (stdlib), so they skip both.
       - name: Install system dependencies for WeasyPrint
-        if: "!(github.event_name == 'workflow_dispatch' && github.event.inputs.test_message != '')"
+        if: github.event_name != 'repository_dispatch' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.test_message != '')
         run: |
-          brew install pango || true
+          brew list pango >/dev/null 2>&1 || brew install pango || true
 
       - name: Install dependencies
-        if: "!(github.event_name == 'workflow_dispatch' && github.event.inputs.test_message != '')"
+        if: github.event_name != 'repository_dispatch' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.test_message != '')
         run: |
-          python3 -m pip install --upgrade pip
-          python3 -m pip install pandas weasyprint
+          /usr/bin/python3 -m pip install --upgrade pip
+          /usr/bin/python3 -m pip install pandas weasyprint
 
       - name: Run iMessage schedule script
         if: github.event_name != 'repository_dispatch' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.test_message != '')
@@ -62,13 +68,13 @@ jobs:
           SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
           DRY_RUN: '0'
           RUN_MODE: ${{ github.event.inputs.run_mode || 'auto_imessage' }}
-        run: cd "Utilities/Scheduling/Event Data" && python3 send_weekly_schedule.py
+        run: cd "Utilities/Scheduling/Event Data" && /usr/bin/python3 send_weekly_schedule.py
 
       - name: Check disabled workflows
         if: github.event_name != 'repository_dispatch' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.test_message != '')
         env:
           GITHUB_PAT: ${{ secrets.PAT }}
-        run: cd "Utilities/Scheduling/Event Data" && python3 check_disabled_workflows.py
+        run: cd "Utilities/Scheduling/Event Data" && /usr/bin/python3 check_disabled_workflows.py
 
       - name: Commit and push state changes
         if: github.event_name != 'repository_dispatch' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.test_message != '')
@@ -89,25 +95,25 @@ jobs:
         if: github.event_name == 'repository_dispatch' && github.event.action == 'newsletter_card_stale'
         env:
           SUMMARY: ${{ github.event.client_payload.summary }}
-        run: python3 "Utilities/Scheduling/Event Data/send_imessage.py" "⚠️ ${SUMMARY:-The Meetinghouse card on the screens needs a look.} Check the Generate Newsletter Ad workflow."
+        run: /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "⚠️ ${SUMMARY:-The Meetinghouse card on the screens needs a look.} Check the Generate Newsletter Ad workflow."
 
       - name: Send Drive Upload Notification
         if: github.event_name == 'repository_dispatch' && github.event.action == 'drive_upload_complete'
-        run: python3 "Utilities/Scheduling/Event Data/send_imessage.py" "New worship scripts and script titles have been uploaded to Google Drive."
+        run: /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "New worship scripts and script titles have been uploaded to Google Drive."
 
       - name: Send YouTube Stream Created Notification
         if: github.event_name == 'repository_dispatch' && github.event.action == 'youtube_stream_created'
         env:
           STREAM_URL: ${{ github.event.client_payload.stream_url }}
           STREAM_DATE: ${{ github.event.client_payload.date }}
-        run: python3 "Utilities/Scheduling/Event Data/send_imessage.py" "The YouTube live stream for ${STREAM_DATE:-Unknown Date} has been scheduled and is available to view online at ${STREAM_URL:-Unknown URL}"
+        run: /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "The YouTube live stream for ${STREAM_DATE:-Unknown Date} has been scheduled and is available to view online at ${STREAM_URL:-Unknown URL}"
 
       - name: Send YouTube Stream Thumbnail Retrying Notification
         if: github.event_name == 'repository_dispatch' && github.event.action == 'youtube_stream_thumbnail_retrying'
         env:
           STREAM_URL: ${{ github.event.client_payload.stream_url }}
           STREAM_DATE: ${{ github.event.client_payload.date }}
-        run: python3 "Utilities/Scheduling/Event Data/send_imessage.py" "⚠️ The thumbnail did not upload onto the ${STREAM_DATE:-Unknown Date} live stream. It will keep retrying on its own for the next few hours - a retry that succeeds will replace anything set by hand in the meantime. ${STREAM_URL:-Unknown URL}"
+        run: /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "⚠️ The thumbnail did not upload onto the ${STREAM_DATE:-Unknown Date} live stream. It will keep retrying on its own for the next few hours - a retry that succeeds will replace anything set by hand in the meantime. ${STREAM_URL:-Unknown URL}"
 
       - name: Send YouTube Stream Thumbnail Failed Notification
         if: github.event_name == 'repository_dispatch' && github.event.action == 'youtube_stream_thumbnail_failed'
@@ -115,7 +121,7 @@ jobs:
           STREAM_URL: ${{ github.event.client_payload.stream_url }}
           STREAM_DATE: ${{ github.event.client_payload.date }}
           ATTEMPTS: ${{ github.event.client_payload.attempts }}
-        run: python3 "Utilities/Scheduling/Event Data/send_imessage.py" "⚠️ The thumbnail for the ${STREAM_DATE:-Unknown Date} live stream could not be set after ${ATTEMPTS:-several} tries - it needs to be uploaded by hand in YouTube Studio. ${STREAM_URL:-Unknown URL}"
+        run: /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "⚠️ The thumbnail for the ${STREAM_DATE:-Unknown Date} live stream could not be set after ${ATTEMPTS:-several} tries - it needs to be uploaded by hand in YouTube Studio. ${STREAM_URL:-Unknown URL}"
 
       - name: Send Sermon Series Video Uploaded Notification
         if: github.event_name == 'repository_dispatch' && github.event.action == 'sermon_series_video_uploaded'
@@ -124,7 +130,7 @@ jobs:
           VIDEO_URL: ${{ github.event.client_payload.video_url }}
           PRIVACY_STATUS: ${{ github.event.client_payload.privacy_status }}
         run: |
-          python3 "Utilities/Scheduling/Event Data/send_imessage.py" "The Sermon Series video '${VIDEO_TITLE:-Unknown Title}' has been uploaded to YouTube (${PRIVACY_STATUS:-unknown privacy}) - ${VIDEO_URL:-Unknown URL}"
+          /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "The Sermon Series video '${VIDEO_TITLE:-Unknown Title}' has been uploaded to YouTube (${PRIVACY_STATUS:-unknown privacy}) - ${VIDEO_URL:-Unknown URL}"
 
       - name: Send Sermon Series Title/Description Uploaded Notification
         if: github.event_name == 'repository_dispatch' && github.event.action == 'sermon_series_title_description_uploaded'
@@ -132,7 +138,7 @@ jobs:
           SS_DATE: ${{ github.event.client_payload.date }}
           SS_TITLE: ${{ github.event.client_payload.title }}
         run: |
-          python3 "Utilities/Scheduling/Event Data/send_imessage.py" "Sermon Series title and description for ${SS_DATE:-Unknown Date} have been generated and uploaded to Drive - '${SS_TITLE:-Unknown Title}'"
+          /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "Sermon Series title and description for ${SS_DATE:-Unknown Date} have been generated and uploaded to Drive - '${SS_TITLE:-Unknown Title}'"
 
       - name: Send Video Migration Upload Skipped Notification
         if: github.event_name == 'repository_dispatch' && github.event.action == 'video_migration_upload_skipped'
@@ -140,7 +146,7 @@ jobs:
           SKIP_MESSAGE: ${{ github.event.client_payload.message }}
           SKIP_DATE: ${{ github.event.client_payload.date }}
         run: |
-          python3 "Utilities/Scheduling/Event Data/send_imessage.py" "⚠️ ${SKIP_MESSAGE:-Video migration skipped the YouTube upload for ${SKIP_DATE:-the latest service}.}"
+          /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "⚠️ ${SKIP_MESSAGE:-Video migration skipped the YouTube upload for ${SKIP_DATE:-the latest service}.}"
 
       - name: Send Video Migration Placeholder Link Notification
         if: github.event_name == 'repository_dispatch' && github.event.action == 'video_migration_placeholder_link'
@@ -148,7 +154,7 @@ jobs:
           PLACEHOLDER_MESSAGE: ${{ github.event.client_payload.message }}
           PLACEHOLDER_DATE: ${{ github.event.client_payload.date }}
         run: |
-          python3 "Utilities/Scheduling/Event Data/send_imessage.py" "⚠️ ${PLACEHOLDER_MESSAGE:-Video migration could not resolve the worship stream link for ${PLACEHOLDER_DATE:-the latest service}.}"
+          /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "⚠️ ${PLACEHOLDER_MESSAGE:-Video migration could not resolve the worship stream link for ${PLACEHOLDER_DATE:-the latest service}.}"
 
       - name: Send Worship Service Title/Description Uploaded Notification
         if: github.event_name == 'repository_dispatch' && github.event.action == 'worship_title_description_uploaded'
@@ -156,14 +162,14 @@ jobs:
           WS_DATE: ${{ github.event.client_payload.date }}
           WS_TITLE: ${{ github.event.client_payload.title }}
         run: |
-          python3 "Utilities/Scheduling/Event Data/send_imessage.py" "Worship Service title and description for ${WS_DATE:-Unknown Date} have been generated and uploaded to Drive - '${WS_TITLE:-Unknown Title}'"
+          /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "Worship Service title and description for ${WS_DATE:-Unknown Date} have been generated and uploaded to Drive - '${WS_TITLE:-Unknown Title}'"
 
       - name: Send New Calendar Event Notification
         if: github.event_name == 'repository_dispatch' && github.event.action == 'calendar_event_added'
         env:
           CALENDAR_SUMMARY: ${{ github.event.client_payload.summary }}
         run: |
-          python3 "Utilities/Scheduling/Event Data/send_imessage.py" "${CALENDAR_SUMMARY:-A new event was added to fccla.org/calendar.}"
+          /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "${CALENDAR_SUMMARY:-A new event was added to fccla.org/calendar.}"
 
       - name: Send Events Folder Manual Deletion Notification
         if: github.event_name == 'repository_dispatch' && github.event.action == 'events_folder_manual_deletion_needed'
@@ -171,32 +177,32 @@ jobs:
           EVENT_FILE_NAME: ${{ github.event.client_payload.file_name }}
           EVENT_FILE_URL: ${{ github.event.client_payload.file_url }}
         run: |
-          python3 "Utilities/Scheduling/Event Data/send_imessage.py" "A file in the Events_Ads Drive folder needs to be deleted manually (the automation doesn't own it): '${EVENT_FILE_NAME:-Unknown File}' - ${EVENT_FILE_URL:-Unknown URL}"
+          /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "A file in the Events_Ads Drive folder needs to be deleted manually (the automation doesn't own it): '${EVENT_FILE_NAME:-Unknown File}' - ${EVENT_FILE_URL:-Unknown URL}"
 
       - name: Send Events Folder Cleanup Failure Notification
         if: github.event_name == 'repository_dispatch' && github.event.action == 'events_folder_cleanup_failed'
         env:
           CLEANUP_MESSAGE: ${{ github.event.client_payload.message }}
         run: |
-          python3 "Utilities/Scheduling/Event Data/send_imessage.py" "⚠️ ${CLEANUP_MESSAGE:-The Events_Ads cleanup automation could not read any flyers (likely Gemini quota). The folder was not cleaned.}"
+          /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "⚠️ ${CLEANUP_MESSAGE:-The Events_Ads cleanup automation could not read any flyers (likely Gemini quota). The folder was not cleaned.}"
 
       - name: Send RTMP Watchdog Restart Notification
         if: github.event_name == 'repository_dispatch' && github.event.action == 'rtmp_watchdog_restart'
         env:
           WATCHDOG_MESSAGE: ${{ github.event.client_payload.message }}
         run: |
-          python3 "Utilities/Scheduling/Event Data/send_imessage.py" "⚠️ ${WATCHDOG_MESSAGE:-An RTMP display watchdog restarted its stream player.}"
+          /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "⚠️ ${WATCHDOG_MESSAGE:-An RTMP display watchdog restarted its stream player.}"
 
       - name: Send RTMP Watchdog Restart Failed Notification
         if: github.event_name == 'repository_dispatch' && github.event.action == 'rtmp_watchdog_restart_failed'
         env:
           WATCHDOG_MESSAGE: ${{ github.event.client_payload.message }}
         run: |
-          python3 "Utilities/Scheduling/Event Data/send_imessage.py" "🚨 ${WATCHDOG_MESSAGE:-An RTMP display watchdog tried to restart its stream player and failed.}"
+          /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "🚨 ${WATCHDOG_MESSAGE:-An RTMP display watchdog tried to restart its stream player and failed.}"
 
       - name: Send Montage Folder Reminder
         if: github.event_name == 'repository_dispatch' && github.event.action == 'montage_folder_reminder'
         env:
           REMINDER_MESSAGE: ${{ github.event.client_payload.message }}
         run: |
-          python3 "Utilities/Scheduling/Event Data/send_imessage.py" "${REMINDER_MESSAGE:-📸 Time to point the montage photo collector at next year's Drive folder (collect_montage_photos.py).}"
+          /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "${REMINDER_MESSAGE:-📸 Time to point the montage photo collector at next year's Drive folder (collect_montage_photos.py).}"
