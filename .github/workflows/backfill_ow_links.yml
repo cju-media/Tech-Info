@@ -1,0 +1,43 @@
+name: Backfill OW Links in Stream Descriptions
+
+# One-off: point past Sunday livestream descriptions' program line at the
+# service's own OW page (https://www.fccla.org/ows/<m-dd-yy>) instead of
+# https://www.fccla.org/live. Dry run by default; see the job summary.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Write changes to YouTube (unchecked = dry run)'
+        type: boolean
+        default: false
+      start_date:
+        description: 'First service date (YYYY-MM-DD)'
+        default: '2025-08-31'
+      end_date:
+        description: 'Last service date (YYYY-MM-DD, blank = today)'
+        default: ''
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  backfill:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: pip install google-api-python-client google-auth pytz python-dateutil
+
+      - name: Backfill OW links
+        env:
+          YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
+          APPLY: ${{ inputs.apply }}
+          START_DATE: ${{ inputs.start_date }}
+          END_DATE: ${{ inputs.end_date }}
+        run: cd "Youtube Processing" && python backfill_ow_links.py

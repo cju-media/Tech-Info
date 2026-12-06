@@ -1,12 +1,12 @@
 {
     "su-12-27-2026-worship-service": [
-        "Marc",
         "Saad",
-        "Jaffe"
+        "Jaffe",
+        "Marc"
     ],
     "th-12-24-2026-christmas-eve-11pm-service": [
-        "Danny",
-        "Jaffe"
+        "Jaffe",
+        "Danny"
     ],
     "th-12-24-2026-christmas-eve-8pm-service": [
         "Jaffe"
@@ -26,9 +26,9 @@
         "Jaffe"
     ],
     "su-12-20-2026-worship-service": [
-        "Marc",
         "Saad",
-        "Jaffe"
+        "Jaffe",
+        "Marc"
     ],
     "sa-12-19-2026-shuai-zhang-xuan-wu-wedding": [
         "Saad"
@@ -37,23 +37,23 @@
         "Kaspar"
     ],
     "su-12-13-2026-resonance-collective-concert": [
-        "Marc",
         "Saad",
-        "Jaffe"
+        "Jaffe",
+        "Marc"
     ],
     "su-12-13-2026-wedding-ceremony": [
         "Saad"
     ],
     "su-12-13-2026-worship-service": [
-        "Marc",
         "Saad",
-        "Jaffe"
+        "Jaffe",
+        "Marc"
     ],
     "sa-12-12-2026-gloria-kang-daniel-kim-wedding": [],
     "mo-12-7-2026-idonna-jean-olsen-memorial-service": [
-        "Marc",
         "Kaspar",
-        "Jaffe"
+        "Jaffe",
+        "Marc"
     ],
     "su-12-6-2026-holadays-synesthesia-sinfonietta-concert": [
         "Saad"
@@ -63,14 +63,5 @@
     ],
     "su-12-6-2026-worship-service": [
         "Saad"
-    ],
-    "sa-12-5-2026-elizabeth-bernal-izett-barnett-wedding": [
-        "Saad",
-        "Jaffe"
-    ],
-    "fr-12-4-2026-yamandu-costa-concert": [
-        "Marc",
-        "Saad",
-        "Jaffe"
     ]
 }

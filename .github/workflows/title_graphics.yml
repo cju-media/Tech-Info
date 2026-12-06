@@ -70,7 +70,7 @@ jobs:
           token: ${{ secrets.PAT }}
 
       - name: Install dependencies
-        run: python3 -m pip install --quiet pypdf pillow requests google-genai
+        run: /usr/bin/python3 -m pip install --quiet pypdf pillow requests google-genai
 
       - name: Build or use a pick
         env:
@@ -95,9 +95,9 @@ jobs:
             *) export TRIGGER=manual ;;
           esac
           if [ "$PROBE" = "true" ]; then
-            python3 fccla/auto_build.py --probe
+            /usr/bin/python3 fccla/auto_build.py --probe
           else
-            python3 fccla/auto_build.py
+            /usr/bin/python3 fccla/auto_build.py
           fi
 
       - name: Text Cameron
@@ -106,10 +106,10 @@ jobs:
           # The link goes on its own: iMessage sent through osascript only makes a URL tappable
           # when it's the whole message.
           if [ -s fccla/.message.txt ]; then
-            python3 "Utilities/Scheduling/Event Data/send_imessage.py" "$(cat fccla/.message.txt)"
+            /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "$(cat fccla/.message.txt)"
           fi
           if [ -s fccla/.message-link.txt ]; then
-            python3 "Utilities/Scheduling/Event Data/send_imessage.py" "$(cat fccla/.message-link.txt)"
+            /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "$(cat fccla/.message-link.txt)"
           fi
 
       - name: Commit state, previews and Drive uploads
