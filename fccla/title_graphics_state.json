@@ -1,70 +1,72 @@
 {
-  "build": {
-    "id": "12-6-26_1203-1150",
-    "week": "12-6-26",
-    "dateText": "December 6, 2026",
-    "fields": {
-      "heading": [
-        "Advent 2",
-        "Through the Advent Door",
-        "The Door of Peace"
-      ],
-      "dateText": "December 6, 2026",
-      "preacher": "Rev. Lehman",
-      "title": "The Door of Peace"
-    },
-    "ow": {
-      "name": "12.6.26_OW_Draft.pdf",
-      "sha": "052d7bc9d690776aeaf648d4997a16f1fc7e65bc"
-    },
-    "built_at": "2026-12-03T11:50:08-08:00",
-    "notes": [],
-    "options": [
-      {
-        "n": 1,
-        "hex": "#6A0800",
-        "label": "red, 76% of the photo's color",
-        "problems": [],
-        "service": "fccla/status/12-6-26_1203-1150/1-service.jpg",
-        "sermon": "fccla/status/12-6-26_1203-1150/1-sermon.jpg"
-      },
-      {
-        "n": 2,
-        "hex": "#4A0600",
-        "label": "deeper red",
-        "problems": [],
-        "service": "fccla/status/12-6-26_1203-1150/2-service.jpg",
-        "sermon": "fccla/status/12-6-26_1203-1150/2-sermon.jpg"
-      },
-      {
-        "n": 3,
-        "hex": "#8A0A00",
-        "label": "lighter red",
-        "problems": [],
-        "service": "fccla/status/12-6-26_1203-1150/3-service.jpg",
-        "sermon": "fccla/status/12-6-26_1203-1150/3-sermon.jpg"
-      }
-    ],
-    "pick": {
-      "n": 3,
-      "hex": "#8A0A00",
-      "label": "lighter red",
-      "at": "2026-12-03T11:53:34-08:00",
-      "drive": "sent"
-    },
-    "heading": [
-      "Advent 2",
-      "Through the Advent Door",
-      "The Door of Peace"
-    ],
-    "title": "The Door of Peace",
-    "preacher": "Rev. Lehman",
-    "cover": "fccla/status/12-6-26_1203-1150/cover.jpg"
-  },
   "last_run": {
     "at": "2026-12-03T11:53:34-08:00",
     "trigger": "pick",
     "status": "picked",
     "message": "Using #8A0A00 (lighter red) for Sunday, December 6. Saved to iCloud (12-6-26). Sent to Drive (Worship Service + Sermon Series). The livestream gets it as soon as this week's title and description are ready (the description needs the worship script)."
+  },
+  "builds": {
+    "12-6-26": {
+      "id": "12-6-26_1203-1150",
+      "week": "12-6-26",
+      "dateText": "December 6, 2026",
+      "fields": {
+        "heading": [
+          "Advent 2",
+          "Through the Advent Door",
+          "The Door of Peace"
+        ],
+        "dateText": "December 6, 2026",
+        "preacher": "Rev. Lehman",
+        "title": "The Door of Peace"
+      },
+      "ow": {
+        "name": "12.6.26_OW_Draft.pdf",
+        "sha": "052d7bc9d690776aeaf648d4997a16f1fc7e65bc"
+      },
+      "built_at": "2026-12-03T11:50:08-08:00",
+      "notes": [],
+      "options": [
+        {
+          "n": 1,
+          "hex": "#6A0800",
+          "label": "red, 76% of the photo's color",
+          "problems": [],
+          "service": "fccla/status/12-6-26_1203-1150/1-service.jpg",
+          "sermon": "fccla/status/12-6-26_1203-1150/1-sermon.jpg"
+        },
+        {
+          "n": 2,
+          "hex": "#4A0600",
+          "label": "deeper red",
+          "problems": [],
+          "service": "fccla/status/12-6-26_1203-1150/2-service.jpg",
+          "sermon": "fccla/status/12-6-26_1203-1150/2-sermon.jpg"
+        },
+        {
+          "n": 3,
+          "hex": "#8A0A00",
+          "label": "lighter red",
+          "problems": [],
+          "service": "fccla/status/12-6-26_1203-1150/3-service.jpg",
+          "sermon": "fccla/status/12-6-26_1203-1150/3-sermon.jpg"
+        }
+      ],
+      "pick": {
+        "n": 3,
+        "hex": "#8A0A00",
+        "label": "lighter red",
+        "at": "2026-12-03T11:53:34-08:00",
+        "drive": "sent"
+      },
+      "heading": [
+        "Advent 2",
+        "Through the Advent Door",
+        "The Door of Peace"
+      ],
+      "title": "The Door of Peace",
+      "preacher": "Rev. Lehman",
+      "cover": "fccla/status/12-6-26_1203-1150/cover.jpg"
+    }
   }
 }
