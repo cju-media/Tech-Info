@@ -13,12 +13,26 @@
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 1 Lavs total</strong>\nLAV2: Michael"
   },
+  "2026-12-06": {
+    "path": "service-scripts/2026-12-06.pdf",
+    "modifiedTime": "2026-12-06T01:25:57.921Z",
+    "isCommunion": false,
+    "coffeeHourRoom": "Mayflower Courtyard",
+    "speakerInfo": "<strong>Speakers - 5 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Shalonda Martin\nLAV4: Claire Kelly\nLAV5: Esme Gregoropoulos"
+  },
   "2026-12-13": {
     "path": "service-scripts/2026-12-13.pdf",
-    "modifiedTime": "2026-12-03T19:09:02.653Z",
+    "modifiedTime": "2026-12-06T00:08:38.092Z",
     "isCommunion": false,
     "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Claire Kelly"
+    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Laura Vail Fregin\nLAV2: Michael Lehman\nLAV3: Claire Kelly"
+  },
+  "2026-12-20": {
+    "path": "service-scripts/2026-12-20.pdf",
+    "modifiedTime": "2026-12-05T23:45:25.994Z",
+    "isCommunion": false,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lemon\nLAV3: Christina Walker"
   },
   "2026-12-24 8pm": {
     "path": "service-scripts/2026-12-24 8pm.pdf",
@@ -26,20 +40,6 @@
     "isCommunion": false,
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Dr. Michael Lehman"
-  },
-  "2026-12-20": {
-    "path": "service-scripts/2026-12-20.pdf",
-    "modifiedTime": "2026-12-03T18:30:39.399Z",
-    "isCommunion": false,
-    "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Rev. Dr. Laura Vance Fregin\nLAV2: Rev. Michael Bachteal\nLAV3: Christina Walker"
-  },
-  "2026-12-06": {
-    "path": "service-scripts/2026-12-06.pdf",
-    "modifiedTime": "2026-12-03T17:35:52.966Z",
-    "isCommunion": false,
-    "coffeeHourRoom": "Mayflower Courtyard",
-    "speakerInfo": "<strong>Speakers - 5 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Shalonda Martin\nLAV4: Claire Kelly\nLAV5: Esme Gregoropoulos"
   },
   "2026-12-27": {
     "path": "service-scripts/2026-12-27.pdf",
