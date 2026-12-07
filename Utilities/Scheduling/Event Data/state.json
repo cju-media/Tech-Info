@@ -1,7 +1,11 @@
 {
     "assignments": {
         "Cameron": [
+            "su-12-6-2026-holadays-synesthesia-sinfonietta-concert",
             "su-12-6-2026-worship-service",
+            "sa-12-12-2026-gloria-kang-daniel-kim-wedding",
+            "su-12-13-2026-wedding-ceremony",
+            "fr-12-18-2026-winter-sing",
             "th-12-24-2026-christmas-eve-8pm-service"
         ],
         "Danny": [
@@ -10,7 +14,6 @@
             "th-12-24-2026-christmas-eve-11pm-service"
         ],
         "Jaffe": [
-            "sa-12-5-2026-elizabeth-bernal-izett-barnett-wedding",
             "su-12-13-2026-worship-service",
             "su-12-20-2026-worship-service",
             "mo-12-21-2026-kenneth-maggie-hsu-wedding",
@@ -23,7 +26,6 @@
             "fr-12-18-2026-winter-sing"
         ],
         "Marc": [
-            "fr-12-4-2026-yamandu-costa-concert",
             "su-12-13-2026-resonance-collective-concert",
             "su-12-13-2026-worship-service",
             "su-12-20-2026-worship-service",
@@ -130,16 +132,6 @@
             "date": "2026-12-06",
             "name": "Worship Service",
             "call_time": "8:45am-12:30pm"
-        },
-        "sa-12-5-2026-elizabeth-bernal-izett-barnett-wedding": {
-            "date": "2026-12-05",
-            "name": "Elizabeth Bernal & Izett Barnett Wedding",
-            "call_time": "3:00pm-11:00pm"
-        },
-        "fr-12-4-2026-yamandu-costa-concert": {
-            "date": "2026-12-04",
-            "name": "\"Yamandu Costa\" Concert",
-            "call_time": "5:30pm-9:30pm"
         }
     }
 }
