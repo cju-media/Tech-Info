@@ -1,5 +1,6 @@
 {
   "announced": [
+    "Adrienne Bawa's Sound Bath Meditation|2026-12-21T18:30:00-08:00",
     "All Saints Day - Becoming Earth|2026-11-01T10:30:00-08:00",
     "Book Soup: \"Book Meets World: The Definitive Inside Story of the Hit Sitcom Boy Meets World\"|2026-11-16T19:00:00-08:00",
     "Book Soup: Devon Rodriguez presents \"Work in Progress: A Memoir\"|2026-09-30T19:00:00-07:00",
@@ -19,10 +20,18 @@
     {
       "name": "The Resonance Collective presents Rumi\u2019s Wedding Night with Yuval Ron Ensemble",
       "start": "2026-12-13T19:00:00-08:00"
+    },
+    {
+      "name": "Adrienne Bawa's Sound Bath Meditation",
+      "start": "2026-12-21T18:30:00-08:00"
     }
   ],
-  "card_fingerprint": "5fa812f60b5c7fc7dac6922e9e230f0dca3cee529b36a2d4e6ca740697d1b2e7",
+  "card_fingerprint": "2fd1fec6d34d67738c58b6ead74dd8191368c9879ed47b668a04ed5b4deaac99",
   "classified": {
+    "Adrienne Bawa's Sound Bath Meditation|2026-12-21T18:30:00-08:00": {
+      "category": "WELLNESS",
+      "recurring": false
+    },
     "All Saints Day - Becoming Earth|2026-11-01T10:30:00-08:00": {
       "category": "HOLIDAY",
       "recurring": false
@@ -300,6 +309,6 @@
       "recurring": false
     }
   },
-  "page_fingerprint": "fd4e7c298d5d3f2953e328f0c65872c7cbc936405131608321fe2d6ba87edec3",
-  "updated_at": "2026-12-06T19:47:22-08:00"
+  "page_fingerprint": "78055ded8005fa0bee5a3bb0e3b6891e0eaed986e88b025583c9841c443a93e5",
+  "updated_at": "2026-12-06T21:47:24-08:00"
 }
