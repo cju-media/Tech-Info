@@ -17,10 +17,6 @@
   ],
   "card_events": [
     {
-      "name": "Soundscapes",
-      "start": "2026-12-06T17:00:00-08:00"
-    },
-    {
       "name": "Synesthesia Sinfonietta presents \"Memories of Christmas\"",
       "start": "2026-12-06T19:00:00-08:00"
     },
@@ -29,7 +25,7 @@
       "start": "2026-12-13T19:00:00-08:00"
     }
   ],
-  "card_fingerprint": "12acd5628315ebc08fc2ec23e80e7c5fb83e311f789a6debca9b6c14e5d5473c",
+  "card_fingerprint": "dd6045ca3a6d5436dd8a52736fb95d345eec2d2239fbe405b09453b5803b4984",
   "classified": {
     "All Saints Day - Becoming Earth|2026-11-01T10:30:00-08:00": {
       "category": "HOLIDAY",
@@ -308,6 +304,6 @@
       "recurring": false
     }
   },
-  "page_fingerprint": "adfb140c68c333c12ea4d0f96cf50fadc9727ff6448e91341c248f80c2c5826e",
-  "updated_at": "2026-12-04T19:47:36-08:00"
+  "page_fingerprint": "b467a4d65a25eaefeb93077e4232e65e14891cd2db72da6eaf6d58eb4a99458f",
+  "updated_at": "2026-12-06T17:47:19-08:00"
 }
