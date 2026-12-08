@@ -19,7 +19,6 @@
             "th-12-24-2026-christmas-eve-fkf-service"
         ],
         "Kaspar": [
-            "mo-12-7-2026-idonna-jean-olsen-memorial-service",
             "fr-12-18-2026-winter-sing"
         ],
         "Marc": [
@@ -31,6 +30,7 @@
         "Saad": [
             "su-12-13-2026-resonance-collective-concert",
             "su-12-13-2026-wedding-ceremony",
+            "su-12-13-2026-children-s-christmas-eve-service-rehearsal",
             "sa-12-19-2026-shuai-zhang-xuan-wu-wedding",
             "su-12-20-2026-pageant-dress-rehearsal",
             "th-12-24-2026-christmas-eve-fkf-service",
@@ -38,6 +38,36 @@
         ]
     },
     "event_details": {
+        "su-1-31-2027-worship-service": {
+            "date": "2027-01-31",
+            "name": "Worship Service",
+            "call_time": "8:45am-12:30pm"
+        },
+        "su-1-24-2027-worship-service": {
+            "date": "2027-01-24",
+            "name": "Worship Service",
+            "call_time": "8:45am-12:30pm"
+        },
+        "su-1-17-2027-worship-service": {
+            "date": "2027-01-17",
+            "name": "Worship Service",
+            "call_time": "8:45am-12:30pm"
+        },
+        "sa-1-16-2027-wei-chuan-wang-yanting-li-wedding": {
+            "date": "2027-01-16",
+            "name": "Wei-Chuan Wang & Yanting Li Wedding",
+            "call_time": "11:00am-2:00pm"
+        },
+        "su-1-10-2027-worship-service": {
+            "date": "2027-01-10",
+            "name": "Worship Service",
+            "call_time": "8:45am-12:30pm"
+        },
+        "su-1-3-2027-worship-service": {
+            "date": "2027-01-03",
+            "name": "Worship Service",
+            "call_time": "8:45am-12:30pm"
+        },
         "su-12-27-2026-worship-service": {
             "date": "2026-12-27",
             "name": "Worship Service",
@@ -67,6 +97,11 @@
             "date": "2026-12-21",
             "name": "Kenneth & Maggie Hsu Wedding",
             "call_time": "11:00am-2:00pm"
+        },
+        "mo-12-21-2026-sound-bath-meditation": {
+            "date": "2026-12-21",
+            "name": "Sound Bath Meditation",
+            "call_time": "5:30pm-8:30pm"
         },
         "su-12-20-2026-pageant-dress-rehearsal": {
             "date": "2026-12-20",
@@ -98,6 +133,11 @@
             "name": "Wedding Ceremony",
             "call_time": "3:00pm-7:00pm"
         },
+        "su-12-13-2026-children-s-christmas-eve-service-rehearsal": {
+            "date": "2026-12-13",
+            "name": "Children's Christmas Eve Service Rehearsal",
+            "call_time": "12:30pm-2:00pm"
+        },
         "su-12-13-2026-worship-service": {
             "date": "2026-12-13",
             "name": "Worship Service",
@@ -107,11 +147,6 @@
             "date": "2026-12-12",
             "name": "Gloria Kang & Daniel Kim Wedding",
             "call_time": "1:00pm-4:00pm"
-        },
-        "mo-12-7-2026-idonna-jean-olsen-memorial-service": {
-            "date": "2026-12-07",
-            "name": "Idonna Jean Olsen Memorial Service",
-            "call_time": "10:00am-12:30pm"
         }
     }
 }
