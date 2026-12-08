@@ -1,12 +1,12 @@
 {
     "su-12-27-2026-worship-service": [
-        "Jaffe",
         "Marc",
+        "Jaffe",
         "Saad"
     ],
     "th-12-24-2026-christmas-eve-11pm-service": [
-        "Danny",
-        "Jaffe"
+        "Jaffe",
+        "Danny"
     ],
     "th-12-24-2026-christmas-eve-8pm-service": [
         "Jaffe"
@@ -26,8 +26,8 @@
         "Saad"
     ],
     "su-12-20-2026-worship-service": [
-        "Jaffe",
         "Marc",
+        "Jaffe",
         "Saad"
     ],
     "sa-12-19-2026-shuai-zhang-xuan-wu-wedding": [
@@ -37,22 +37,17 @@
         "Kaspar"
     ],
     "su-12-13-2026-resonance-collective-concert": [
-        "Jaffe",
         "Marc",
+        "Jaffe",
         "Saad"
     ],
     "su-12-13-2026-wedding-ceremony": [
         "Saad"
     ],
     "su-12-13-2026-worship-service": [
-        "Jaffe",
         "Marc",
+        "Jaffe",
         "Saad"
     ],
-    "sa-12-12-2026-gloria-kang-daniel-kim-wedding": [],
-    "mo-12-7-2026-idonna-jean-olsen-memorial-service": [
-        "Jaffe",
-        "Marc",
-        "Kaspar"
-    ]
+    "sa-12-12-2026-gloria-kang-daniel-kim-wedding": []
 }
