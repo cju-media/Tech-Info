@@ -1,15 +1,12 @@
 {
     "assignments": {
         "Cameron": [
-            "su-12-6-2026-holadays-synesthesia-sinfonietta-concert",
-            "su-12-6-2026-worship-service",
             "sa-12-12-2026-gloria-kang-daniel-kim-wedding",
             "su-12-13-2026-wedding-ceremony",
             "fr-12-18-2026-winter-sing",
             "th-12-24-2026-christmas-eve-8pm-service"
         ],
         "Danny": [
-            "su-12-6-2026-holadays-synesthesia-sinfonietta-concert",
             "tu-12-22-2026-christmas-eve-8pm-rehearsal",
             "th-12-24-2026-christmas-eve-11pm-service"
         ],
@@ -32,8 +29,6 @@
             "su-12-27-2026-worship-service"
         ],
         "Saad": [
-            "su-12-6-2026-veronica-bell-concert",
-            "su-12-6-2026-worship-service",
             "su-12-13-2026-resonance-collective-concert",
             "su-12-13-2026-wedding-ceremony",
             "sa-12-19-2026-shuai-zhang-xuan-wu-wedding",
@@ -117,21 +112,6 @@
             "date": "2026-12-07",
             "name": "Idonna Jean Olsen Memorial Service",
             "call_time": "10:00am-12:30pm"
-        },
-        "su-12-6-2026-holadays-synesthesia-sinfonietta-concert": {
-            "date": "2026-12-06",
-            "name": "HoLAdays Synesthesia Sinfonietta Concert",
-            "call_time": "2:00pm-10:00pm"
-        },
-        "su-12-6-2026-veronica-bell-concert": {
-            "date": "2026-12-06",
-            "name": "\"Veronica Bell\" Concert",
-            "call_time": "2:00pm-7:30pm"
-        },
-        "su-12-6-2026-worship-service": {
-            "date": "2026-12-06",
-            "name": "Worship Service",
-            "call_time": "8:45am-12:30pm"
         }
     }
 }
