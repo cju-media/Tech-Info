@@ -67,7 +67,7 @@
         "",
         ""
       ],
-      "note": "from calendar: VOX Femina concert: Her City. Her\u00a0Song."
+      "note": "from calendar: VOX Femina concert: Her City. Her Song."
     },
     {
       "kind": "event",
@@ -391,23 +391,6 @@
         ""
       ],
       "note": "from calendar: Good Neighborhood Church"
-    },
-    {
-      "kind": "event",
-      "cells": [
-        "MO 12/21/2026",
-        "Sound Bath Meditation",
-        "Shatto",
-        "5:30pm-8:30pm",
-        "Special Event",
-        "1",
-        "",
-        "",
-        "5:30pm Load-in\n6:00pm Doors\n6:30pm Event\n8:30pm Off campus",
-        "",
-        ""
-      ],
-      "note": "from calendar: Adrienne Bawa Presents Sound Bath Meditation"
     }
   ],
   "counts": {
