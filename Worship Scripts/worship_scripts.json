@@ -15,10 +15,17 @@
   },
   "2026-12-20": {
     "path": "service-scripts/2026-12-20.pdf",
-    "modifiedTime": "2026-12-07T20:02:23.651Z",
+    "modifiedTime": "2026-12-08T00:07:33.696Z",
     "isCommunion": false,
     "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Rev. Dr. Laura Fregin\nLAV2: Rev. Michael Lehman\nLAV3: Rev. Jerod Yates"
+    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Rev. Jerod Yates"
+  },
+  "2026-12-24 11pm": {
+    "path": "service-scripts/2026-12-24 11pm.pdf",
+    "modifiedTime": "2026-12-07T23:13:33.224Z",
+    "isCommunion": true,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 8 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLAV3: Dr. Christoph Bull\nLAV4: Dr. Ianthe Marini\nLAV5: Tiffany Ho\nLAV6: Molly Pease\nLAV7: Frank Hobbs\nLAV8: Scott Graff"
   },
   "2026-12-13": {
     "path": "service-scripts/2026-12-13.pdf",
@@ -33,13 +40,6 @@
     "isCommunion": false,
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael"
-  },
-  "2026-12-24 11pm": {
-    "path": "service-scripts/2026-12-24 11pm.pdf",
-    "modifiedTime": "2026-12-07T05:50:47.504Z",
-    "isCommunion": true,
-    "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman"
   },
   "2026-12-27": {
     "path": "service-scripts/2026-12-27.pdf",
