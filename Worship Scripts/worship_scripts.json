@@ -13,19 +13,26 @@
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 1 Lavs total</strong>\nLAV2: Michael"
   },
+  "2026-12-24 5pm": {
+    "path": "service-scripts/2026-12-24 5pm.pdf",
+    "modifiedTime": "2026-12-09T18:53:28.540Z",
+    "isCommunion": false,
+    "coffeeHourRoom": "Forecourt",
+    "speakerInfo": "<strong>Speakers - 4 Lavs total</strong>\nLAV1: Rev. Laura Vance\nLAV2: Rev. Michael Gibson\nLAV3: Alexis Matino\nLAV4: Gavin Gregorio"
+  },
   "2026-12-13": {
     "path": "service-scripts/2026-12-13.pdf",
-    "modifiedTime": "2026-12-08T21:46:42.300Z",
+    "modifiedTime": "2026-12-09T18:22:04.438Z",
     "isCommunion": false,
     "coffeeHourRoom": "Barnum",
-    "speakerInfo": "<strong>Speakers - 4 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Claire Kelly\nLAV4: Max Bull"
+    "speakerInfo": "<strong>Speakers - 4 Lavs total</strong>\nLAV1: Rev. Dr. Laura Vance\nLAV2: Rev. Michael Lehman\nLAV3: Claire Kelly\nLAV4: Max Bull"
   },
   "2026-12-20": {
     "path": "service-scripts/2026-12-20.pdf",
-    "modifiedTime": "2026-12-08T21:42:38.864Z",
+    "modifiedTime": "2026-12-09T18:20:17.445Z",
     "isCommunion": false,
     "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Livingston\nLAV3: Rev. Jerod Yates"
+    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Rev. Dr. Laura Vance\nLAV2: Rev. Michael Livingstone\nLAV3: Rev. Jerod Yates"
   },
   "2026-12-24 11pm": {
     "path": "service-scripts/2026-12-24 11pm.pdf",
@@ -47,12 +54,5 @@
     "isCommunion": true,
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV2: Rev. Michael Lehman\nLAV3: Brandon Harris"
-  },
-  "2026-12-24 5pm": {
-    "path": "service-scripts/2026-12-24 5pm.pdf",
-    "modifiedTime": "2026-12-01T23:21:58.350Z",
-    "isCommunion": false,
-    "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Ivan Jmaya"
   }
 }
