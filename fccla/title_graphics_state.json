@@ -1,9 +1,9 @@
 {
   "last_run": {
-    "at": "2026-12-10T13:35:40-08:00",
-    "trigger": "pick",
-    "status": "picked",
-    "message": "Using #010B48 (blue) for Sunday, December 13. Saved to iCloud (12-13-26). Sent to Drive (Worship Service + Sermon Series). The livestream gets it as soon as this week's title and description are ready (the description needs the worship script)."
+    "at": "2026-12-10T13:51:26-08:00",
+    "trigger": "upload",
+    "status": "unchanged",
+    "message": "The new OW for Sunday, December 13 reads the same as the graphics in use (#010B48), with the same photo, so the thumbnails weren't rebuilt. To rebuild them anyway, upload the OW again with \"Rebuild title graphics\" ticked."
   },
   "builds": {
     "12-13-26": {
@@ -24,7 +24,7 @@
       },
       "ow": {
         "name": "12.13.26_OW_FINAL.pdf",
-        "sha": "0aa4f31b5494a3ad48f0032286ce1f469911a878"
+        "sha": "21e5c16e28d9541b0f825b469cb49b249accc0e4"
       },
       "built_at": "2026-12-10T13:31:12-08:00",
       "notes": [],
@@ -72,6 +72,6 @@
     }
   },
   "seen": {
-    "12.13.26_OW_FINAL.pdf": "0aa4f31b5494a3ad48f0032286ce1f469911a878"
+    "12.13.26_OW_FINAL.pdf": "21e5c16e28d9541b0f825b469cb49b249accc0e4"
   }
 }
