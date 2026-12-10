@@ -1,11 +1,92 @@
 [
   {
-    "name": "HOLIDAY ICE",
-    "date": "2026-11-27",
-    "location": "Peacock plaza 777 W CHICK HEARN CT 90015",
+    "name": "THE GAME SHOW AWARDS",
+    "date": "2026-12-10",
+    "location": "event deck 777 W CHICK HEARN CT 90015",
     "type": "Street Closure / Festival (LA City Permit)",
     "distance_mi": 1.77,
-    "permit": "264109000001840",
+    "permit": "264109000001930",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "CHECK IN TENTS",
+    "date": "2026-12-07",
+    "location": "USC Campus",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": null,
+    "permit": "264109000001926",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "The Game Awards 2026",
+    "date": "2026-12-10",
+    "location": "Peacock Theatre- 777 Chick Hearn, 90015",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 1.8,
+    "permit": "264101000001897",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "BOOK STORE",
+    "date": "2026-12-07",
+    "location": "Gate 19 3911 S FIGUEROA ST 90037",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 3.52,
+    "permit": "264109000001927",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "JOHN SUMMIT",
+    "date": "2026-12-12",
+    "location": "Stage & X MASS TREE LANE 3911 S FIGUEROA ST 90037",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 3.52,
+    "permit": "264109000001935",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "CONVITE MAYA NEW YEAR CELEBRATION 2027",
+    "date": "2027-01-01",
+    "location": "610 S. Park View St.",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 0.47,
+    "permit": "264109000001752",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "NBC 100",
+    "date": "2026-12-10",
+    "location": "Inside the Dolby Theater: Main Stage 6801 W HOLLYWOOD BLVD 90028",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 3.98,
+    "permit": "264109000001879",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "REFRAME INDOORS",
+    "date": "2026-12-04",
+    "location": "Structures only indoors 4561 W COLORADO BLVD 90039",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 5.48,
+    "permit": "264109000001891",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "HOLIDAY LIGHTING",
+    "date": "2026-12-05",
+    "location": "Plaza 300 S GRAND AVE 90071",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 2.13,
+    "permit": "264109000001931",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "Weekend Fellowship Meeting 2026",
+    "date": "2026-12-11",
+    "location": "5200 Thornburn St, 90045",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 8.22,
+    "permit": "264101000001904",
     "source": "https://data.lacity.org/resource/8spw-3fhx"
   }
 ]
