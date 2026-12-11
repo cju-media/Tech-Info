@@ -1,10 +1,10 @@
 {
   "2027-01-03": {
     "path": "service-scripts/2027-01-03.pdf",
-    "modifiedTime": "2026-12-01T23:30:30.953Z",
+    "modifiedTime": "2026-12-11T00:08:57.456Z",
     "isCommunion": false,
     "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael"
+    "speakerInfo": "<strong>Speakers - 1 Lavs total</strong>\nLAV2: Michael"
   },
   "2027-02-07": {
     "path": "service-scripts/2027-02-07.pdf",
@@ -13,46 +13,46 @@
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 1 Lavs total</strong>\nLAV2: Michael"
   },
-  "2026-12-20": {
-    "path": "service-scripts/2026-12-20.pdf",
-    "modifiedTime": "2026-12-10T06:56:26.637Z",
-    "isCommunion": false,
-    "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Rev. Dr. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLAV3: Rev. Jerod Yates"
-  },
-  "2026-12-24 11pm": {
-    "path": "service-scripts/2026-12-24 11pm.pdf",
-    "modifiedTime": "2026-12-10T04:35:48.738Z",
+  "2026-12-27": {
+    "path": "service-scripts/2026-12-27.pdf",
+    "modifiedTime": "2026-12-11T00:07:40.727Z",
     "isCommunion": true,
     "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 8 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLAV3: Dr. Christoph Bull\nLAV4: Dr. Ianthe Marini\nLAV5: Tiffany Ho\nLAV6: Molly Pease\nLAV7: Frank Hobbs\nLAV8: Scott Graff"
+    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV2: Rev. Michael Lehman\nLAV3: Brandon Harris"
+  },
+  "2026-12-20": {
+    "path": "service-scripts/2026-12-20.pdf",
+    "modifiedTime": "2026-12-11T00:05:23.070Z",
+    "isCommunion": false,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Rev. Dr. Laura Vance Fry\nLAV2: Rev. Michael Lehman\nLAV3: Rev. Jerod Yates"
+  },
+  "2026-12-24 5pm": {
+    "path": "service-scripts/2026-12-24 5pm.pdf",
+    "modifiedTime": "2026-12-10T21:35:58.436Z",
+    "isCommunion": false,
+    "coffeeHourRoom": "Forecourt",
+    "speakerInfo": "<strong>Speakers - 4 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Alexis Matino\nLAV4: Gavin Gregorio"
   },
   "2026-12-13": {
     "path": "service-scripts/2026-12-13.pdf",
-    "modifiedTime": "2026-12-10T04:33:14.596Z",
+    "modifiedTime": "2026-12-10T21:34:37.474Z",
     "isCommunion": false,
     "coffeeHourRoom": "Barnum",
     "speakerInfo": "<strong>Speakers - 4 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Claire Kelly\nLAV4: Max Bull"
   },
-  "2026-12-24 5pm": {
-    "path": "service-scripts/2026-12-24 5pm.pdf",
-    "modifiedTime": "2026-12-09T18:53:28.540Z",
-    "isCommunion": false,
-    "coffeeHourRoom": "Forecourt",
-    "speakerInfo": "<strong>Speakers - 4 Lavs total</strong>\nLAV1: Rev. Laura Vance\nLAV2: Rev. Michael Gibson\nLAV3: Alexis Matino\nLAV4: Gavin Gregorio"
+  "2026-12-24 11pm": {
+    "path": "service-scripts/2026-12-24 11pm.pdf",
+    "modifiedTime": "2026-12-10T18:56:12.722Z",
+    "isCommunion": true,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 8 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLAV3: Dr. Christoph Bull\nLAV4: Dr. Ianthe Marini\nLAV5: Tiffany Ho\nLAV6: Molly Pease\nLAV7: Frank Hobbs\nLAV8: Scott Graff"
   },
   "2026-12-24 8pm": {
     "path": "service-scripts/2026-12-24 8pm.pdf",
-    "modifiedTime": "2026-12-07T05:54:16.537Z",
+    "modifiedTime": "2026-12-10T18:53:40.029Z",
     "isCommunion": false,
     "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael"
-  },
-  "2026-12-27": {
-    "path": "service-scripts/2026-12-27.pdf",
-    "modifiedTime": "2026-12-02T19:34:58.037Z",
-    "isCommunion": true,
-    "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV2: Rev. Michael Lehman\nLAV3: Brandon Harris"
+    "speakerInfo": "<strong>Speakers - 5 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Doug Hart\nLAV4: Cynthia Siadat\nLAV5: Dr. Jay Prewitt"
   }
 }
