@@ -13,19 +13,19 @@
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 1 Lavs total</strong>\nLAV2: Michael"
   },
+  "2026-12-20": {
+    "path": "service-scripts/2026-12-20.pdf",
+    "modifiedTime": "2026-12-12T00:45:08.758Z",
+    "isCommunion": false,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Rev. Jerod Yates"
+  },
   "2026-12-27": {
     "path": "service-scripts/2026-12-27.pdf",
     "modifiedTime": "2026-12-11T00:07:40.727Z",
     "isCommunion": true,
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV2: Rev. Michael Lehman\nLAV3: Brandon Harris"
-  },
-  "2026-12-20": {
-    "path": "service-scripts/2026-12-20.pdf",
-    "modifiedTime": "2026-12-11T00:05:23.070Z",
-    "isCommunion": false,
-    "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Rev. Dr. Laura Vance Fry\nLAV2: Rev. Michael Lehman\nLAV3: Rev. Jerod Yates"
   },
   "2026-12-24 5pm": {
     "path": "service-scripts/2026-12-24 5pm.pdf",
