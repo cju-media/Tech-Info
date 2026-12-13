@@ -140,6 +140,13 @@ class WhichService(ServicesDir):
         self.assertEqual(sk.resolve_key(D(2026, 12, 27), None), "2026-12-27")
         self.assertIsNone(sk.resolve_key("01-03-2027", "10:30"))              # OW not posted yet
 
+    def test_another_event_that_day_is_not_the_service(self):
+        # 12/13/26: a 4:15pm wedding stream was given Advent 3's title because
+        # the date had only the one service.
+        self.add("2026-12-13")
+        self.assertEqual(sk.resolve_key("12-13-2026", "12:30"), "2026-12-13")
+        self.assertIsNone(sk.resolve_key("12-13-2026", "16:15"))
+
     def test_live_set_moves_through_christmas_eve(self):
         self.christmas()
         timeline = [
@@ -271,6 +278,10 @@ class StreamMatching(ServicesDir):
     def test_a_single_service_day_still_finds_a_moved_stream(self):
         self.assertIsNone(self.find(D(2026, 12, 27), "09:00"))
         self.assertEqual(self.find(D(2026, 12, 27), "09:00", date_only=True), "sun")
+
+    def test_a_single_service_day_ignores_another_events_stream(self):
+        # A 4:15pm wedding that Sunday is not the 10:30 service's stream.
+        self.assertIsNone(self.find(D(2026, 12, 27), "16:15", date_only=True))
 
     def test_gate_reads_the_services_own_text(self):
         self.add("2026-12-24_2000", title="Candlelight")

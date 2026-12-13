@@ -159,8 +159,10 @@ def find_stream_for_service(service, target_date, start_time, la_tz, date_only=F
 
     A broadcast counts when it's scheduled on that date within
     START_TOLERANCE_MINUTES of start_time. date_only (the date has just the
-    one service) accepts any broadcast that day, as before, so a Sunday
-    stream someone rescheduled by hand is still found rather than doubled.
+    one service) widens that to service_keys.SAME_SERVICE_WINDOW, so a Sunday
+    stream someone rescheduled by hand is still found rather than doubled,
+    while another event's stream that day (a 4:15pm wedding) is not taken
+    for the service's.
     Christmas Eve's 5:30, 8pm and 11pm are each found only by their own time.
 
     Returns (None, False) when there isn't one. Checks the playlist first,
@@ -177,7 +179,8 @@ def find_stream_for_service(service, target_date, start_time, la_tz, date_only=F
         start_la = dateutil.parser.parse(scheduled_start_time).astimezone(la_tz)
         if start_la.date() != target_date:
             return False
-        return date_only or abs((start_la - wanted).total_seconds()) <= START_TOLERANCE_MINUTES * 60
+        tolerance = service_keys.SAME_SERVICE_WINDOW.total_seconds() if date_only else START_TOLERANCE_MINUTES * 60
+        return abs((start_la - wanted).total_seconds()) <= tolerance
 
     def scheduled_on_target(video_ids):
         for start in range(0, len(video_ids), 50):

@@ -37,6 +37,11 @@ DEFAULT_TIME = "10:30"
 # the same rule to pick which Christmas Eve program to show).
 LIVE_WINDOW = datetime.timedelta(hours=3)
 NEXT_SERVICE_LEAD = datetime.timedelta(hours=1)
+# How far a stream's start may drift from its service's start and still be
+# taken as that service's stream when the date has only one service. Wider
+# than that it's another event the same day (a wedding, a memorial), never the
+# service: it must not get the service's title or stand in for its stream.
+SAME_SERVICE_WINDOW = datetime.timedelta(hours=2)
 # OWs further out than this aren't processed yet.
 LOOKAHEAD_DAYS = 30
 
@@ -250,8 +255,17 @@ def resolve_key(date, time=None):
             if t is None:
                 return key
     if len(on_date) == 1:
-        return on_date[0][0]
+        only_key, only_date, only_time = on_date[0]
+        if time is None or near_service(only_date, only_time, time):
+            return only_key
     return None
+
+
+def near_service(date, service_time, time):
+    """Whether a stream at `time` on `date` is close enough to the service at
+    `service_time` to be that service's (rescheduled) stream."""
+    drift = abs(service_start(date, time) - service_start(date, service_time))
+    return drift <= SAME_SERVICE_WINDOW
 
 
 def current_service(now=None):
