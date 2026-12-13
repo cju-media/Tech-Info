@@ -41,19 +41,8 @@
     }
   ],
   "published": {
-    "at": "2026-12-12",
-    "items": [
-      {
-        "date": "2026-12-12",
-        "title": "Advent Creation Walk",
-        "when": "Saturday, Dec 12 | 9am"
-      },
-      {
-        "date": "2026-12-24",
-        "title": "Christmas Eve Pageant Signups",
-        "when": "Thursday, Dec 24"
-      }
-    ],
-    "md5": "c81d2c784deaf211a4f73583f3ec0e66"
+    "at": "2026-12-13",
+    "items": [],
+    "md5": "108d47c979c0296a2bb5049d5d597e25"
   }
 }
