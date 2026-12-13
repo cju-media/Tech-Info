@@ -59,6 +59,12 @@ To ensure a clean slate every week and prevent accidental testing pushes from ov
 
 Additionally, the server constantly queries the YouTube API. When it detects that the live stream has ended, it will automatically stop the timer and use your configured GitHub PAT to push the `timings.txt` file back to the repository. Note that pushes to GitHub are only permitted for a stream **scheduled within the last day** (a real service: a Sunday, or Christmas Eve on a weekday) to safeguard the system from testing during the week.
 
+## Sanctuary Monitor ATEM
+
+The server also drives the **Sanctuary Monitor ATEM** (an ATEM Mini, Bonjour name `ATEM-AVA-7c2e0d0cc256.local`, normally `192.168.112.31`). When it sees the stream go live it switches program to input **2 (PROG)**, and when it sees the stream end it switches back to input **1 (BALC)**. It only switches on those two moments, so a manual change on the monitor mid-service is left alone. Detection rides on the same YouTube poll as the timer, so a switch can lag the real start/end by up to about a minute.
+
+Settings → *Sanctuary Monitor ATEM* shows the connection and program input, lets you change the address, inputs and auto-switch, and has two test buttons. If the ATEM is unreachable when a switch is due, the switch is sent once it reconnects. If the Bonjour name won't resolve, the server uses `atemFallbackIp` from `osc_config.json`. Code: `atem_monitor.js`; tests: `npm test`.
+
 ## Description Updates Are Applied Exactly Once
 
 `update_youtube_stream.py` also runs on an hourly chain (via "Generate YouTube Description"), not just when `timings.txt` is pushed. To keep that hourly poll from clobbering a manual fix made directly on YouTube (e.g. correcting a mistimed chapter in the description), the script records the hash of each generated description it actually applies to a stream in `description_push_state.json`. Once a given piece of generated content has been applied, later runs leave the live description alone -- even if it now differs from the generated version -- until the underlying content changes again (a fresh `timings.txt` push, an updated `Description.txt`, etc.), at which point it's cleared to update once more.

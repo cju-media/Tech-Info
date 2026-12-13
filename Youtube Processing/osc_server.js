@@ -7,6 +7,7 @@ const fetch = require("node-fetch");
 const fs = require("fs");
 const { google } = require("googleapis");
 const child_process = require("child_process");
+const { AtemMonitor } = require("./atem_monitor");
 
 const OSC_IP = "0.0.0.0";
 const WEB_PORT = 3671;
@@ -26,6 +27,11 @@ function getChaptersUrl() {
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
+
+// Sanctuary Monitor ATEM: program feed while the stream is live, balcony otherwise.
+const atemMonitor = new AtemMonitor({
+    onChange: () => io.emit('atemStatus', atemMonitor.status())
+});
 
 app.use(express.static(path.join(__dirname, "public")));
 
@@ -125,6 +131,7 @@ function loadConfig() {
             if (config.timingOffsetSeconds !== undefined && !isNaN(config.timingOffsetSeconds)) {
                 timingOffsetSeconds = parseInt(config.timingOffsetSeconds);
             }
+            atemMonitor.configure(config);
         }
     } catch (e) {
         console.error("Error reading config:", e);
@@ -137,7 +144,8 @@ function saveConfig() {
             oscPort: oscPort,
             youtubeApiKey: youtubeApiKey,
             githubPat: githubPat,
-            timingOffsetSeconds: timingOffsetSeconds
+            timingOffsetSeconds: timingOffsetSeconds,
+            ...atemMonitor.toConfig()
         };
         fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2), "utf-8");
     } catch (e) {
@@ -354,6 +362,7 @@ async function fetchAndBroadcastState() {
                     if (!hasGoneLive) {
                         console.log(`Stream has just gone live! Auto-resetting timings to the top.`);
                         hasGoneLive = true;
+                        atemMonitor.streamWentLive().catch(console.error);
 
                         // Force a clean reset of chapters so it's fresh for the live stream
                         isStateInitialized = false;
@@ -374,6 +383,7 @@ async function fetchAndBroadcastState() {
                         console.log(`Detected stream end. Stopping timer and initiating auto-push.`);
                         activeStartTime = null; // Pause timer
                         hasPushedThisStream = true;
+                        atemMonitor.streamEnded().catch(console.error);
 
                         io.emit('stateUpdate', {
                             title: broadcastTitle,
@@ -708,6 +718,28 @@ function startOscServer(port) {
 io.on("connection", (socket) => {
     console.log("Client connected to UI");
     fetchAndBroadcastState();
+    socket.emit('atemStatus', atemMonitor.status());
+
+    socket.on("setAtemConfig", (cfg) => {
+        if (!cfg || typeof cfg !== 'object') return;
+        const oldHost = atemMonitor.host;
+        atemMonitor.configure({
+            atemHost: cfg.atemHost,
+            atemLiveInput: cfg.atemLiveInput,
+            atemIdleInput: cfg.atemIdleInput,
+            atemAutoSwitch: cfg.atemAutoSwitch
+        });
+        console.log(`ATEM settings: ${JSON.stringify(atemMonitor.toConfig())}`);
+        saveConfig();
+        if (atemMonitor.host !== oldHost) atemMonitor.restart();
+        io.emit('atemStatus', atemMonitor.status());
+    });
+
+    socket.on("atemSwitch", (which) => {
+        // Manual test buttons in Settings.
+        const input = which === 'live' ? atemMonitor.liveInput : atemMonitor.idleInput;
+        atemMonitor.switchTo(input, `manual ${which} test from UI`, { force: true }).catch(console.error);
+    });
 
     socket.on("requestState", () => {
         fetchAndBroadcastState();
@@ -828,6 +860,7 @@ io.on("connection", (socket) => {
 function main() {
     loadConfig();
     startOscServer(oscPort);
+    atemMonitor.start();
 
     // Seed initial state
     fetchAndBroadcastState();
