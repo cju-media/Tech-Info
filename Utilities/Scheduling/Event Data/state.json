@@ -93,15 +93,15 @@
             "name": "Christmas Eve 8pm Rehearsal",
             "call_time": "7:30pm-9:30pm"
         },
+        "mo-12-21-2026-sound-bath-meditation": {
+            "date": "2026-12-21",
+            "name": "Sound Bath Meditation",
+            "call_time": "5:00pm-9:00pm"
+        },
         "mo-12-21-2026-kenneth-maggie-hsu-wedding": {
             "date": "2026-12-21",
             "name": "Kenneth & Maggie Hsu Wedding",
             "call_time": "11:00am-2:00pm"
-        },
-        "mo-12-21-2026-sound-bath-meditation": {
-            "date": "2026-12-21",
-            "name": "Sound Bath Meditation",
-            "call_time": "5:30pm-8:30pm"
         },
         "su-12-20-2026-pageant-dress-rehearsal": {
             "date": "2026-12-20",
@@ -136,7 +136,7 @@
         "su-12-13-2026-children-s-christmas-eve-service-rehearsal": {
             "date": "2026-12-13",
             "name": "Children's Christmas Eve Service Rehearsal",
-            "call_time": "12:30pm-2:00pm"
+            "call_time": "12:00pm-2:00pm"
         },
         "su-12-13-2026-worship-service": {
             "date": "2026-12-13",
@@ -146,7 +146,7 @@
         "sa-12-12-2026-gloria-kang-daniel-kim-wedding": {
             "date": "2026-12-12",
             "name": "Gloria Kang & Daniel Kim Wedding",
-            "call_time": "1:00pm-4:00pm"
+            "call_time": "2:00pm-5:00pm"
         }
     }
 }
