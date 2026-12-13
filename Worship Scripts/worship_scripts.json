@@ -13,6 +13,13 @@
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 1 Lavs total</strong>\nLAV2: Michael"
   },
+  "2026-12-13": {
+    "path": "service-scripts/2026-12-13.pdf",
+    "modifiedTime": "2026-12-13T16:49:03.541Z",
+    "isCommunion": false,
+    "coffeeHourRoom": "Barnum",
+    "speakerInfo": "<strong>Speakers - 4 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Claire Kelly\nLAV4: Max Bull"
+  },
   "2026-12-20": {
     "path": "service-scripts/2026-12-20.pdf",
     "modifiedTime": "2026-12-12T00:45:08.758Z",
@@ -33,13 +40,6 @@
     "isCommunion": false,
     "coffeeHourRoom": "Forecourt",
     "speakerInfo": "<strong>Speakers - 4 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Alexis Matino\nLAV4: Gavin Gregorio"
-  },
-  "2026-12-13": {
-    "path": "service-scripts/2026-12-13.pdf",
-    "modifiedTime": "2026-12-10T21:34:37.474Z",
-    "isCommunion": false,
-    "coffeeHourRoom": "Barnum",
-    "speakerInfo": "<strong>Speakers - 4 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Claire Kelly\nLAV4: Max Bull"
   },
   "2026-12-24 11pm": {
     "path": "service-scripts/2026-12-24 11pm.pdf",
