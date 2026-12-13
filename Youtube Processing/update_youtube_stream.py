@@ -225,6 +225,13 @@ def main():
         if not key:
             print("  No OW has been processed for this stream's service. Skipping.")
             continue
+        # Matching the time isn't enough: only the stream made for this
+        # service (or, before one is recorded, one already carrying its
+        # title) gets its title/description. Another event's stream that
+        # day keeps whatever it was given.
+        if not service_keys.stream_belongs(key, stream['id'], stream['title']):
+            print(f"  Not {key}'s stream (not the one recorded for it, and its title differs). Leaving it alone.")
+            continue
         folder = service_keys.service_dir(key)
 
         # If timings were pushed, we usually want to update even if it's the service day

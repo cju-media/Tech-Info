@@ -153,7 +153,7 @@ def attempt(what, done, call, max_retries=4, backoff_seconds=3):
 START_TOLERANCE_MINUTES = 30
 
 
-def find_stream_for_service(service, target_date, start_time, la_tz, date_only=False):
+def find_stream_for_service(service, target_date, start_time, la_tz, date_only=False, belongs=None):
     """(video_id, in_playlist) for the broadcast of the service on target_date
     starting at start_time ("HH:MM").
 
@@ -165,6 +165,10 @@ def find_stream_for_service(service, target_date, start_time, la_tz, date_only=F
     for the service's.
     Christmas Eve's 5:30, 8pm and 11pm are each found only by their own time.
 
+    belongs(video_id, title), when given, must also accept the broadcast
+    (service_keys.stream_belongs): another event's stream at a nearby time is
+    not this service's, and the service gets a new stream of its own.
+
     Returns (None, False) when there isn't one. Checks the playlist first,
     then falls back to our own broadcasts. That fallback matters: adding a
     new broadcast to the playlist is a separate API call that can fail on its
@@ -175,7 +179,9 @@ def find_stream_for_service(service, target_date, start_time, la_tz, date_only=F
     missing playlist entry without a second lookup."""
     wanted = la_tz.localize(datetime.combine(target_date, datetime.strptime(start_time, "%H:%M").time()))
 
-    def matches(scheduled_start_time):
+    def matches(scheduled_start_time, video_id=None, title=None):
+        if belongs and not belongs(video_id, title):
+            return False
         start_la = dateutil.parser.parse(scheduled_start_time).astimezone(la_tz)
         if start_la.date() != target_date:
             return False
@@ -190,7 +196,8 @@ def find_stream_for_service(service, target_date, start_time, la_tz, date_only=F
             ).execute()
             for video in video_response.get('items', []):
                 scheduled_start_time = (video.get('liveStreamingDetails') or {}).get('scheduledStartTime')
-                if scheduled_start_time and matches(scheduled_start_time):
+                if scheduled_start_time and matches(scheduled_start_time, video['id'],
+                                                    (video.get('snippet') or {}).get('title')):
                     return video['id']
         return None
 
@@ -213,7 +220,8 @@ def find_stream_for_service(service, target_date, start_time, la_tz, date_only=F
         ).execute()
         for broadcast in broadcast_response.get('items', []):
             scheduled_start_time = broadcast.get('snippet', {}).get('scheduledStartTime')
-            if scheduled_start_time and matches(scheduled_start_time):
+            if scheduled_start_time and matches(scheduled_start_time, broadcast['id'],
+                                                broadcast.get('snippet', {}).get('title')):
                 print(f"Found broadcast {broadcast['id']} for {target_date} {start_time} outside the playlist.")
                 return broadcast['id'], False
         return None, False
@@ -497,7 +505,14 @@ def main():
     if not service:
         return
 
-    existing_id, in_playlist = find_stream_for_service(service, target_date, start_time, la_tz, date_only)
+    # Only a stream that is this service's own counts as already made (see
+    # service_keys.stream_belongs). Another event scheduled that day -- even
+    # at the same time -- has a different title, so the service still gets a
+    # new stream and the other one is never touched.
+    expected_title = override_title or (service_keys.title_for(key) if key else None)
+    belongs = lambda video_id, title: service_keys.stream_belongs(key, video_id, title, expected_title)  # noqa: E731
+    existing_id, in_playlist = find_stream_for_service(service, target_date, start_time, la_tz, date_only,
+                                                       belongs)
     if existing_id:
         print(f"A stream already exists for {target_date} {start_time} (video {existing_id}). Skipping creation.")
         if key:

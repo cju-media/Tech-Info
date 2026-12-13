@@ -213,6 +213,25 @@ def write_stream(key, video_id):
         _write_json(os.path.join(service_dir(key), STREAM_FILE), data)
 
 
+def stream_belongs(key, video_id, title, expected_title=None):
+    """Whether the YouTube stream (video_id, title) is this service's own.
+
+    Being scheduled near the service's time is not enough: on 12/13/26 a
+    4:15pm wedding stream was taken for Advent 3's, retitled, and the 10:30
+    stream was never made. A stream is the service's only when it's the one
+    create_youtube_stream.py recorded for it (stream.json), or, before any is
+    recorded, when its title already is the service's title (a stream
+    someone made by hand from the OW). Anything else -- a wedding, a memorial,
+    a concert -- is left alone, and the service gets a stream of its own."""
+    if not key:
+        return False
+    recorded = (read_stream(key) or {}).get("video_id")
+    if recorded:
+        return recorded == video_id
+    want = (expected_title or title_for(key) or "").strip().casefold()
+    return bool(want) and (title or "").strip().casefold() == want
+
+
 def list_services():
     """Every service with generated titles, as (key, date, time), in start order."""
     found = []
