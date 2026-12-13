@@ -292,6 +292,65 @@ class StreamMatching(ServicesDir):
         self.assertFalse(cys.verify_content_ready("2026-12-24_2000", D(2026, 12, 24), D(2026, 12, 27))[0])
 
 
+class StreamOwnership(ServicesDir):
+    """A service only ever takes over its own stream, never another event's."""
+
+    def youtube(self, broadcasts):
+        items = [{"id": i, "snippet": {"title": t}, "liveStreamingDetails": {"scheduledStartTime": at_}}
+                 for i, (t, at_) in broadcasts.items()]
+        call = lambda result: types.SimpleNamespace(execute=lambda: result)  # noqa: E731
+        return types.SimpleNamespace(
+            playlistItems=lambda: types.SimpleNamespace(list=lambda **k: call(
+                {"items": [{"snippet": {"resourceId": {"videoId": i}}} for i in broadcasts]})),
+            videos=lambda: types.SimpleNamespace(list=lambda **k: call({"items": items})),
+            liveBroadcasts=lambda: types.SimpleNamespace(list=lambda **k: call({"items": []})))
+
+    def find(self, key, broadcasts, time="10:30"):
+        import pytz
+        belongs = lambda vid, title: sk.stream_belongs(key, vid, title)  # noqa: E731
+        return cys.find_stream_for_service(self.youtube(broadcasts), D(2026, 12, 13), time,
+                                           pytz.timezone("America/Los_Angeles"), True, belongs)[0]
+
+    def test_another_events_stream_at_the_service_time_is_not_reused(self):
+        self.add("2026-12-13", title="Advent 3 || The Door of Joy")
+        wedding = {"wed": ("The Wedding of Sarah and Elijah", "2026-12-13T18:30:00Z")}
+        self.assertIsNone(self.find("2026-12-13", wedding))
+        self.assertFalse(sk.stream_belongs("2026-12-13", "wed", "The Wedding of Sarah and Elijah"))
+
+    def test_a_hand_made_stream_with_the_ow_title_is_reused(self):
+        self.add("2026-12-13", title="Advent 3 || The Door of Joy")
+        streams = {"wed": ("The Wedding of Sarah and Elijah", "2026-12-13T18:30:00Z"),
+                   "svc": ("Advent 3 || The Door of Joy ", "2026-12-13T18:30:00Z")}
+        self.assertEqual(self.find("2026-12-13", streams), "svc")
+
+    def test_the_recorded_stream_is_reused_even_after_the_title_changes(self):
+        self.add("2026-12-13", title="Advent 3 || The Door of Joy (revised)")
+        sk.write_stream("2026-12-13", "svc")
+        streams = {"svc": ("Advent 3 || The Door of Joy", "2026-12-13T18:30:00Z")}
+        self.assertEqual(self.find("2026-12-13", streams), "svc")
+        # once one is recorded, a same-titled copy is not the service's
+        self.assertFalse(sk.stream_belongs("2026-12-13", "copy", "Advent 3 || The Door of Joy (revised)"))
+
+    def test_updater_leaves_another_events_stream_alone(self):
+        self.add("2026-12-13", title="Advent 3 || The Door of Joy")
+        sk.write_stream("2026-12-13", "svc")
+        wedding = {"id": "wed", "title": "The Wedding", "description": "Vows at 4:15",
+                   "scheduledStartTime": "2026-12-13T18:30:00Z", "actualEndTime": None,
+                   "categoryId": "29", "tags": []}
+        updates = []
+        yt = types.SimpleNamespace(videos=lambda: types.SimpleNamespace(
+            update=lambda **k: updates.append(k) or types.SimpleNamespace(execute=lambda: None)))
+        with mock.patch.object(uys, "get_youtube_service", return_value=yt), \
+                mock.patch.object(uys, "get_upcoming_streams", return_value=[wedding]), \
+                mock.patch.object(uys, "load_push_state", return_value={}), \
+                mock.patch.object(uys, "save_push_state"), \
+                mock.patch.object(uys, "datetime", wraps=datetime.datetime) as dt, \
+                mock.patch.dict(os.environ, {"FORCE_UPDATE": "true"}):
+            dt.now = lambda tz=None: at(2026, 12, 12, 9)
+            uys.main()
+        self.assertEqual(updates, [])
+
+
 class TimingsAttribution(ServicesDir):
     """update_youtube_stream.attribute_timings: one timings.txt, three streams ending in an evening."""
 
