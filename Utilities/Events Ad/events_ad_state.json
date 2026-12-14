@@ -18,15 +18,11 @@
   ],
   "card_events": [
     {
-      "name": "The Resonance Collective presents Rumi\u2019s Wedding Night with Yuval Ron Ensemble",
-      "start": "2026-12-13T19:00:00-08:00"
-    },
-    {
       "name": "Adrienne Bawa's Sound Bath Meditation",
       "start": "2026-12-21T18:30:00-08:00"
     }
   ],
-  "card_fingerprint": "2fd1fec6d34d67738c58b6ead74dd8191368c9879ed47b668a04ed5b4deaac99",
+  "card_fingerprint": "13c22ba2af6926f94afdcef7e12c654e3917542a1436cf785901cfd96ec312d8",
   "classified": {
     "Adrienne Bawa's Sound Bath Meditation|2026-12-21T18:30:00-08:00": {
       "category": "WELLNESS",
@@ -313,6 +309,6 @@
       "recurring": false
     }
   },
-  "page_fingerprint": "23f7ccc71bdc2d081a7a67e077f781c66ea3e3c88145e99963114ed69cc87c40",
-  "updated_at": "2026-12-06T21:47:24-08:00"
+  "page_fingerprint": "ae1efed0173983019e2caff9b193b25658f23ddfc597a21efb0b8ea49bdaa4ef",
+  "updated_at": "2026-12-13T19:47:27-08:00"
 }
