@@ -1,46 +1,52 @@
 {
     "su-1-31-2027-worship-service": [
         "Marc",
-        "Danny",
-        "Saad"
+        "Saad",
+        "Jaffe",
+        "Danny"
     ],
     "su-1-24-2027-worship-service": [
-        "Danny",
-        "Saad"
+        "Saad",
+        "Jaffe",
+        "Danny"
     ],
     "su-1-17-2027-worship-service": [
         "Marc",
-        "Danny",
-        "Saad"
+        "Saad",
+        "Jaffe",
+        "Danny"
     ],
     "sa-1-16-2027-wei-chuan-wang-yanting-li-wedding": [
         "Marc",
+        "Jaffe",
         "Danny"
     ],
     "su-1-10-2027-worship-service": [
         "Marc",
+        "Jaffe",
         "Danny",
         "Kaspar"
     ],
     "su-1-3-2027-worship-service": [
         "Marc",
-        "Saad"
+        "Saad",
+        "Jaffe"
     ],
     "su-12-27-2026-worship-service": [
         "Marc",
-        "Jaffe",
-        "Saad"
+        "Saad",
+        "Jaffe"
     ],
     "th-12-24-2026-christmas-eve-11pm-service": [
-        "Danny",
-        "Jaffe"
+        "Jaffe",
+        "Danny"
     ],
     "th-12-24-2026-christmas-eve-8pm-service": [
         "Jaffe"
     ],
     "th-12-24-2026-christmas-eve-fkf-service": [
-        "Jaffe",
-        "Saad"
+        "Saad",
+        "Jaffe"
     ],
     "tu-12-22-2026-christmas-eve-8pm-rehearsal": [
         "Danny"
@@ -52,34 +58,18 @@
         "Jaffe"
     ],
     "su-12-20-2026-pageant-dress-rehearsal": [
-        "Jaffe",
-        "Saad"
+        "Saad",
+        "Jaffe"
     ],
     "su-12-20-2026-worship-service": [
         "Marc",
-        "Jaffe",
-        "Saad"
+        "Saad",
+        "Jaffe"
     ],
     "sa-12-19-2026-shuai-zhang-xuan-wu-wedding": [
         "Saad"
     ],
     "fr-12-18-2026-winter-sing": [
         "Kaspar"
-    ],
-    "su-12-13-2026-resonance-collective-concert": [
-        "Marc",
-        "Jaffe",
-        "Saad"
-    ],
-    "su-12-13-2026-wedding-ceremony": [
-        "Saad"
-    ],
-    "su-12-13-2026-children-s-christmas-eve-service-rehearsal": [
-        "Saad"
-    ],
-    "su-12-13-2026-worship-service": [
-        "Marc",
-        "Jaffe",
-        "Saad"
     ]
 }
