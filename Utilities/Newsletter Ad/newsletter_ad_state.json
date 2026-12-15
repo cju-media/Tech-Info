@@ -1,48 +1,69 @@
 {
-  "issue_fingerprint": "000410565d748102dbd7c0effe7d4d57c30732088447369256cd94c1359ae92e",
-  "issue_title": "The Meetinghouse This Week - November 19th, 2026",
-  "issue_url": "https://conta.cc/4AIdODY",
+  "issue_fingerprint": "503ac218b83da5373a8345a090c194486b664eaa9f5331e9026d29bd680cdb49",
+  "issue_title": "The Meetinghouse This Week - December 10th, 2026",
+  "issue_url": "https://conta.cc/3VOCmML",
   "items": [
     {
-      "blurb": "Children decorate Advent candles and prepare for the upcoming holiday season.",
-      "date": "2026-11-22",
-      "title": "Kids Advent Candle Crafting",
-      "when": "Sunday, Nov 22 | 11am"
-    },
-    {
-      "blurb": "Join us for a fried chicken and macaroni salad lunch in the Barnum Room.",
-      "date": "2026-11-22",
-      "title": "Collaboratives Friendsgiving Lunch",
-      "when": "Sunday, Nov 22 | 12:30pm"
-    },
-    {
-      "blurb": "Explore Celtic spirituality and natural rhythms in a weekly Zoom group.",
-      "date": "2026-11-24",
-      "title": "Book Conversations With Rev. Michael",
+      "blurb": "Join a weekly Zoom discussion on John Philip Newell's book on Celtic spirituality.",
+      "date": "2026-12-15",
+      "title": "Book Conversations with Rev. Michael",
       "when": "Tuesdays | 7pm"
     },
     {
-      "blurb": "Enjoy craft stations, hot cocoa, carols, and cookies for all ages.",
-      "date": "2026-11-29",
-      "title": "Advent Festival & Fair Trade Market",
-      "when": "Sunday, Nov 29 | 12pm"
+      "blurb": "Gather in person or on Zoom for our final study of the Lord's Prayer.",
+      "date": "2026-12-17",
+      "title": "Not Your Grandma's Bible Study",
+      "when": "Thursday, Dec 17 | 6pm"
     },
     {
-      "blurb": "Join a guided walk at Ascot Hills Park with silence, prayer, and reflection.",
-      "date": "2026-12-12",
-      "title": "Advent Creation Walk",
-      "when": "Saturday, Dec 12 | 9am"
+      "blurb": "Help harvest produce and herbs from our gardens for food pantry neighbors.",
+      "date": "2026-12-20",
+      "title": "Harvesting Sunday",
+      "when": "Sunday, Dec 20 | 8:30am"
     },
     {
-      "blurb": "Children and youth are invited to sign up for roles in the holiday pageant.",
+      "blurb": "Explore the community gardens and urban farm on a guided monthly tour.",
+      "date": "2026-12-20",
+      "title": "Tour the Gardens & Urban Farm",
+      "when": "Sunday, Dec 20 | 12:30pm"
+    },
+    {
+      "blurb": "Submit dedications for Christmas Eve program wreaths and flowers by December 20.",
+      "date": "2026-12-20",
+      "title": "Holiday Dedications Deadline",
+      "when": "Sunday, Dec 20"
+    },
+    {
+      "blurb": "Children of all ages are welcome to join in speaking or non-speaking roles.",
       "date": "2026-12-24",
-      "title": "Christmas Eve Pageant Signups",
-      "when": "Thursday, Dec 24"
+      "title": "Children's Christmas Eve Pageant",
+      "when": "Thursday, Dec 24 | 2:45pm"
     }
   ],
   "published": {
     "at": "2026-12-14",
-    "items": [],
-    "md5": "108d47c979c0296a2bb5049d5d597e25"
+    "items": [
+      {
+        "date": "2026-12-15",
+        "title": "Book Conversations with Rev. Michael",
+        "when": "Tuesdays | 7pm"
+      },
+      {
+        "date": "2026-12-17",
+        "title": "Not Your Grandma's Bible Study",
+        "when": "Thursday, Dec 17 | 6pm"
+      },
+      {
+        "date": "2026-12-20",
+        "title": "Harvesting Sunday",
+        "when": "Sunday, Dec 20 | 8:30am"
+      },
+      {
+        "date": "2026-12-20",
+        "title": "Tour the Gardens & Urban Farm",
+        "when": "Sunday, Dec 20 | 12:30pm"
+      }
+    ],
+    "md5": "ba10a051ef605c1280df1eb0a56c9bce"
   }
 }
