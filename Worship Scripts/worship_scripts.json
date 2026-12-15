@@ -1,10 +1,10 @@
 {
   "2027-01-03": {
     "path": "service-scripts/2027-01-03.pdf",
-    "modifiedTime": "2026-12-14T01:22:30.652Z",
+    "modifiedTime": "2026-12-14T17:50:08.340Z",
     "isCommunion": false,
     "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 1 Lavs total</strong>\nLAV2: Michael"
+    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV2: Michael\nLAV3: Lisa Domke"
   },
   "2027-02-07": {
     "path": "service-scripts/2027-02-07.pdf",
@@ -13,39 +13,39 @@
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 1 Lavs total</strong>\nLAV2: Michael"
   },
-  "2026-12-24 8pm": {
-    "path": "service-scripts/2026-12-24 8pm.pdf",
-    "modifiedTime": "2026-12-14T01:47:37.829Z",
+  "2026-12-20": {
+    "path": "service-scripts/2026-12-20.pdf",
+    "modifiedTime": "2026-12-15T00:49:46.318Z",
     "isCommunion": false,
     "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman"
+    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLAV3: Rev. Jerod Yates"
+  },
+  "2026-12-27": {
+    "path": "service-scripts/2026-12-27.pdf",
+    "modifiedTime": "2026-12-14T18:46:53.991Z",
+    "isCommunion": true,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 4 Lavs total</strong>\nLAV2: Rev. Michael Lehman\nLAV3: Doug Hart\nLAV4: Sylvia Cardona\nLAV5: Brandon Harris"
   },
   "2026-12-24 11pm": {
     "path": "service-scripts/2026-12-24 11pm.pdf",
-    "modifiedTime": "2026-12-14T01:46:12.805Z",
+    "modifiedTime": "2026-12-14T18:39:28.790Z",
     "isCommunion": true,
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 8 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLAV3: Dr. Christoph Bull\nLAV4: Dr. Ianthe Marini\nLAV5: Tiffany Ho\nLAV6: Molly Pease\nLAV7: Frank Hobbs\nLAV8: Scott Graff"
   },
   "2026-12-24 5pm": {
     "path": "service-scripts/2026-12-24 5pm.pdf",
-    "modifiedTime": "2026-12-14T01:26:22.074Z",
+    "modifiedTime": "2026-12-14T18:12:26.730Z",
     "isCommunion": false,
     "coffeeHourRoom": "Forecourt",
     "speakerInfo": "<strong>Speakers - 4 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Alexis Matino\nLAV4: Gavin Gregorio"
   },
-  "2026-12-27": {
-    "path": "service-scripts/2026-12-27.pdf",
-    "modifiedTime": "2026-12-13T21:27:28.549Z",
-    "isCommunion": true,
-    "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV1: Brandon Harris\nLAV2: Rev. Michael Lehman"
-  },
-  "2026-12-20": {
-    "path": "service-scripts/2026-12-20.pdf",
-    "modifiedTime": "2026-12-12T00:45:08.758Z",
+  "2026-12-24 8pm": {
+    "path": "service-scripts/2026-12-24 8pm.pdf",
+    "modifiedTime": "2026-12-14T17:45:43.325Z",
     "isCommunion": false,
     "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Rev. Jerod Yates"
+    "speakerInfo": "<strong>Speakers - 5 Lavs total</strong>\nLAV1: Laura\nLAV2: Michael\nLAV3: Doug Hart\nLAV4: Cynthia Siadat\nLAV5: Dr. Jay Prewitt"
   }
 }
