@@ -8,6 +8,10 @@ on:
     workflows: ['Check Worship Scripts']
     types: [completed]
   schedule:
+    # Friday check, ~8am and ~11am Pacific: texts Cameron if the church
+    # calendar and the worship script name different Coffee Hour rooms
+    # (once per Sunday; see push_coffee_hour.py). Not forced.
+    - cron: '23 16,19 * * 5'
     # Sunday-morning backstop (forced push), ~7:30-10:30am Pacific.
     # Off-the-hour minutes because GitHub drops many :00/:15/:30/:45 runs
     # (on 2026-09-27 only 1 of 16 old slots fired). 14-17 UTC = 7-10am PDT;
@@ -31,5 +35,7 @@ jobs:
           # workflow_run's SHA can predate the checker's own JSON commit.
           ref: main
 
+      # Room comes from the church calendar's Sunday set-up entry when it
+      # has one, else the worship script, else Mayflower Courtyard.
       - name: Push Coffee Hour text to Content Display server
-        run: python3 "Worship Scripts/worship workflows/push_coffee_hour.py" ${{ github.event_name != 'workflow_run' && '--force' || '' }}
+        run: python3 "Worship Scripts/worship workflows/push_coffee_hour.py" ${{ (github.event_name == 'workflow_dispatch' || github.event.schedule == '7,37 14-17 * * 0') && '--force' || '' }}

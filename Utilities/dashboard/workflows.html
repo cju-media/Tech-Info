@@ -349,7 +349,7 @@ S1(["cju-media/OW<br/>OW PDF + index.json"])
     click B1 href "#youtube_description" "Compiles extracted titles from service_titles_checker into Description.txt and chapters.txt"
     click F1 href "#update_youtube_stream" "Pushes compiled description and timings to the upcoming YouTube livestream. No standalone cron: already runs ~hourly via the youtube_description chain, so a separate poll would just duplicate the run"
     click J1 href "#archive_service_files" "Weekly Monday snapshot that copies the past week's chapters/timings/description/title files into Archives/"
-    click K4 href "#push_coffee_hour" "Reads the Coffee Hour room from worship_scripts.json and POSTs it to the Content Display control server on the self-hosted runner"
+    click K4 href "#push_coffee_hour" "Reads the Coffee Hour room from the church calendar (else worship_scripts.json) and POSTs it to the Content Display control server on the self-hosted runner; texts Cameron on Fridays if the two disagree"
     click E1 href "#imessage_notifications" "Sends iMessage reminders/updates via self-hosted macOS runner (osascript). Also handles ad-hoc test messages via a manual-dispatch input, folded in from the former standalone test_imessage workflow"
             </div>
             </div>
