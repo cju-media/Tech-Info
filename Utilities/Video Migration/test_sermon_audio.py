@@ -34,6 +34,10 @@ TIMINGS = """00:00 Announcements
 1:43:40 Postroll Chat"""
 
 
+# 2026-12-13: the item after the sermon was tapped 18 seconds in.
+KNOWN_BAD_WEEKS = {"2026-12-13"}
+
+
 class ParseTimestampTests(unittest.TestCase):
     def test_minutes_and_seconds(self):
         self.assertEqual(parse_timestamp("56:01"), 56 * 60 + 1)
@@ -71,7 +75,7 @@ class FindSermonSpanTests(unittest.TestCase):
         checked = 0
         for week in sorted(os.listdir(archives)):
             path = os.path.join(archives, week, "timings.txt")
-            if not os.path.exists(path):
+            if not os.path.exists(path) or week in KNOWN_BAD_WEEKS:
                 continue
             with open(path, encoding="utf-8") as f:
                 span = find_sermon_span(f.read())

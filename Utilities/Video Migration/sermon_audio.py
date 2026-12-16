@@ -27,6 +27,10 @@ END_PAD_SECONDS = 0
 # follow "the video uploaded, but ..." in the text migrate_videos.py sends.
 NOTES = []
 
+# Where the latest cut_sermon call got its times: 'description', 'timings' or
+# 'audio'. migrate_videos.py uploads an 'audio' cut privately for a person to check.
+RESULT = {'source': None}
+
 FADE_IN_SECONDS = 1
 FADE_OUT_SECONDS = 2
 
@@ -58,6 +62,13 @@ MAX_SPEECH_AFTER_GAP_SECONDS = 30
 # publishing the cut would put a wrong video on a public channel.
 MIN_SERMON_SECONDS = 3 * 60
 MAX_SERMON_SECONDS = 75 * 60
+
+# Finding the sermon by ear, when neither the description nor timings.txt has a
+# usable Sermon line. Gemini gets the whole service for rough times, then a clip
+# of BOUNDARY_WINDOW_SECONDS either side of each end to place it exactly.
+BOUNDARY_WINDOW_SECONDS = 3 * 60
+FILE_READY_TIMEOUT_SECONDS = 5 * 60
+GEMINI_BASE = 'https://generativelanguage.googleapis.com'
 
 _TIMING_LINE = re.compile(r'^\s*((?:\d+:)?\d{1,2}:\d{2})\s+(.*\S)\s*$')
 _SERMON_ITEM = re.compile(r'^Sermon\b', re.IGNORECASE)
@@ -216,18 +227,13 @@ def parse_speech_segments(text):
     return sorted(seg for seg in segments if seg[1] > seg[0])
 
 
-def ask_gemini_for_speech(clip_path, api_key, retries=3):
-    """Speech segments (seconds into the clip) as Gemini hears them."""
-    with open(clip_path, 'rb') as f:
-        audio = base64.b64encode(f.read()).decode()
+def _ask_gemini(prompt, audio_part, api_key, retries=3):
+    """Gemini's text reply to a prompt about one piece of audio."""
     body = {
-        'contents': [{'parts': [
-            {'text': SPEECH_PROMPT},
-            {'inline_data': {'mime_type': 'audio/mp3', 'data': audio}},
-        ]}],
+        'contents': [{'parts': [{'text': prompt}, audio_part]}],
         'generationConfig': {'temperature': 0},
     }
-    url = f'https://generativelanguage.googleapis.com/v1beta/models/{GEMINI_MODEL}:generateContent'
+    url = f'{GEMINI_BASE}/v1beta/models/{GEMINI_MODEL}:generateContent'
     for attempt in range(1, retries + 1):
         response = requests.post(url, headers={'x-goog-api-key': api_key}, json=body, timeout=300)
         if response.status_code == 429 or response.status_code >= 500:
@@ -237,7 +243,19 @@ def ask_gemini_for_speech(clip_path, api_key, retries=3):
         response.raise_for_status()
         break
     parts = response.json()['candidates'][0]['content']['parts']
-    return parse_speech_segments(''.join(part.get('text', '') for part in parts))
+    return ''.join(part.get('text', '') for part in parts)
+
+
+def _inline_audio(clip_path):
+    with open(clip_path, 'rb') as f:
+        audio = base64.b64encode(f.read()).decode()
+    return {'inline_data': {'mime_type': 'audio/mp3', 'data': audio}}
+
+
+def ask_gemini_for_speech(clip_path, api_key, retries=3):
+    """Speech segments (seconds into the clip) as Gemini hears them."""
+    return parse_speech_segments(
+        _ask_gemini(SPEECH_PROMPT, _inline_audio(clip_path), api_key, retries))
 
 
 def speech_end_before_music(segments, clip_length):
@@ -313,6 +331,185 @@ def trim_trailing_silence(audio_path, start, end):
     return new_end
 
 
+SERVICE_PROMPT = """This audio is a complete church service: organ music, hymns, choir \
+anthems, prayers, scripture readings, announcements and one sermon.
+
+Find the sermon: one preacher talking at length (usually 10 to 30 minutes), after the \
+scripture readings. {hint}Prayers, readings, welcomes, announcements and choir music are \
+NOT the sermon.
+
+Give the time the preacher starts the sermon and the time they finish it, measured from \
+the beginning of the audio and written as "H:MM:SS". If you cannot find a sermon, use null \
+for both.
+
+Respond with ONLY compact JSON, no markdown fences:
+{{"start": "1:05:10", "end": "1:21:40"}}"""
+
+START_PROMPT = """This is a short clip from a church service. Somewhere in it a preacher \
+begins the sermon. {hint}Before that there may be a scripture reading, a prayer or music, \
+which are NOT the sermon.
+
+Give the time of the preacher's first words of the sermon, measured from the beginning of \
+this clip and written as "MM:SS". If the sermon does not begin in this clip, use null.
+
+Respond with ONLY compact JSON, no markdown fences:
+{{"time": "02:15"}}"""
+
+END_PROMPT = """This is a short clip from a church service. Somewhere in it a preacher \
+finishes the sermon. {hint}After that there may be music, a prayer or another speaker, \
+which are NOT the sermon. A closing "Amen" by the preacher is part of the sermon.
+
+Give the time of the preacher's last words of the sermon, measured from the beginning of \
+this clip and written as "MM:SS". If the sermon does not end in this clip, use null.
+
+Respond with ONLY compact JSON, no markdown fences:
+{{"time": "02:15"}}"""
+
+
+def parse_times(text, *keys):
+    """The named times in Gemini's JSON reply, in seconds; ValueError if any is missing."""
+    cleaned = re.sub(r'^```(?:json)?|```$', '', text.strip(), flags=re.M).strip()
+    try:
+        reply = json.loads(cleaned)
+        values = [reply[key] for key in keys]
+        if any(value is None for value in values):
+            raise ValueError("Gemini did not hear it")
+        return [_seconds(value) for value in values]
+    except (ValueError, KeyError, TypeError) as e:
+        raise ValueError(f"no usable time in Gemini's reply {text[:200]!r}") from e
+
+
+def _extract_mp3(audio_path, out_path, bitrate, start=None, length=None):
+    window = [] if start is None else ['-ss', str(start), '-t', str(length)]
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *window, '-i', audio_path,
+                    '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'libmp3lame', '-b:a', bitrate, out_path],
+                   check=True)
+
+
+def _upload_to_gemini(path, api_key):
+    """Upload through the Files API (a whole service is too big to send inline).
+    Returns the file resource once Gemini has finished processing it."""
+    headers = {'x-goog-api-key': api_key}
+    started = requests.post(f'{GEMINI_BASE}/upload/v1beta/files', headers={
+        **headers,
+        'X-Goog-Upload-Protocol': 'resumable',
+        'X-Goog-Upload-Command': 'start',
+        'X-Goog-Upload-Header-Content-Length': str(os.path.getsize(path)),
+        'X-Goog-Upload-Header-Content-Type': 'audio/mp3',
+    }, json={'file': {'display_name': 'service-audio'}}, timeout=60)
+    started.raise_for_status()
+    with open(path, 'rb') as f:
+        sent = requests.post(started.headers['X-Goog-Upload-URL'], headers={
+            **headers, 'X-Goog-Upload-Offset': '0', 'X-Goog-Upload-Command': 'upload, finalize',
+        }, data=f, timeout=600)
+    sent.raise_for_status()
+    info = sent.json()['file']
+
+    deadline = time.monotonic() + FILE_READY_TIMEOUT_SECONDS
+    while info.get('state') == 'PROCESSING':
+        if time.monotonic() > deadline:
+            raise ValueError("Gemini took too long to process the audio")
+        time.sleep(5)
+        polled = requests.get(f"{GEMINI_BASE}/v1beta/{info['name']}", headers=headers, timeout=60)
+        polled.raise_for_status()
+        info = polled.json()
+    if info.get('state') != 'ACTIVE':
+        raise ValueError(f"Gemini could not process the audio (state {info.get('state')})")
+    return info
+
+
+def ask_gemini_for_sermon(audio_path, hint, api_key):
+    """Rough (start, end) of the sermon in the whole service, in seconds."""
+    with tempfile.TemporaryDirectory() as work_dir:
+        path = os.path.join(work_dir, 'service.mp3')
+        _extract_mp3(audio_path, path, '24k')
+        info = _upload_to_gemini(path, api_key)
+        try:
+            reply = _ask_gemini(SERVICE_PROMPT.format(hint=hint), {
+                'file_data': {'mime_type': 'audio/mp3', 'file_uri': info['uri']}}, api_key)
+        finally:
+            try:  # Gemini deletes it after 48 hours anyway.
+                requests.delete(f"{GEMINI_BASE}/v1beta/{info['name']}",
+                                headers={'x-goog-api-key': api_key}, timeout=30)
+            except requests.RequestException:
+                pass
+    start, end = parse_times(reply, 'start', 'end')
+    return start, end
+
+
+def ask_gemini_for_boundary(audio_path, around, duration, prompt, api_key):
+    """The exact start or end of the sermon, near `around` seconds."""
+    window_start = max(around - BOUNDARY_WINDOW_SECONDS, 0)
+    length = min(around + BOUNDARY_WINDOW_SECONDS, duration) - window_start
+    with tempfile.TemporaryDirectory() as work_dir:
+        path = os.path.join(work_dir, 'clip.mp3')
+        _extract_mp3(audio_path, path, '48k', window_start, length)
+        offset, = parse_times(_ask_gemini(prompt, _inline_audio(path), api_key), 'time')
+    if offset > length:
+        raise ValueError(f"Gemini gave {offset:.0f}s in a {length:.0f}s clip")
+    return window_start + offset
+
+
+def find_sermon_by_ear(audio_path, sermon_title=''):
+    """(start, end) of the sermon from the audio alone. Raises ValueError if Gemini
+    can't find it or its rough and exact answers don't agree."""
+    api_key = os.environ.get('GEMINI_API_KEY')
+    if not api_key:
+        raise ValueError("GEMINI_API_KEY is not set")
+    hint = f'Its title and preacher are: {sermon_title}. ' if sermon_title else ''
+    duration = probe_duration(audio_path)
+    try:
+        rough_start, rough_end = ask_gemini_for_sermon(audio_path, hint, api_key)
+        print(f"Gemini hears the sermon at about {rough_start:.0f}s-{rough_end:.0f}s.")
+        if rough_end > duration + 5:
+            raise ValueError("Gemini's times run past the end of the stream")
+        check_span(rough_start, rough_end)
+        start = ask_gemini_for_boundary(
+            audio_path, rough_start, duration, START_PROMPT.format(hint=hint), api_key)
+        end = ask_gemini_for_boundary(
+            audio_path, rough_end, duration, END_PROMPT.format(hint=hint), api_key)
+    except (requests.RequestException, subprocess.CalledProcessError, KeyError, IndexError) as e:
+        raise ValueError(f"asking Gemini failed ({e})") from e
+    start, end = max(start - 1, 0), min(end + SPEECH_TAIL_PAD_SECONDS, duration)
+    check_span(start, end)
+    return start, end
+
+
+def choose_sermon_span(timings_text, audio_path, description='', sermon_title=''):
+    """(start, end, source) from the first place that has a plausible sermon.
+
+    The livestream's YouTube description comes first: its chapters start as a copy
+    of timings.txt, and mistakes tend to get corrected there and not in timings.txt.
+    Then timings.txt itself, then the audio. Raises ValueError naming every reason.
+    """
+    problems = []
+    for source, label, text in (('description', 'YouTube description', description),
+                                ('timings', 'timings.txt', timings_text)):
+        span = find_sermon_span(text or '')
+        if span is None:
+            problems.append(f"{label}: no Sermon line")
+        else:
+            start, end, _item = span
+            if end is None:
+                end = int(probe_duration(audio_path))
+            start, end = apply_pads(start, end)
+            try:
+                check_span(start, end)
+                print(f"Sermon times from the {label}: {start}s-{end}s.")
+                return start, end, source
+            except ValueError as e:
+                problems.append(f"{label}: {e}")
+        print(f"Can't use the {problems[-1]}")
+
+    try:
+        start, end = find_sermon_by_ear(audio_path, sermon_title)
+    except ValueError as e:
+        problems.append(f"listening to the audio: {e}")
+        raise ValueError("; ".join(problems)) from e
+    print(f"Sermon times from listening to the audio: {start:.0f}s-{end:.0f}s.")
+    return start, end, 'audio'
+
+
 def render_sermon_video(audio_path, image_path, start, end, out_path):
     """Write an mp4 of audio_path[start:end] over image_path."""
     duration = end - start
@@ -338,20 +535,19 @@ def render_sermon_video(audio_path, image_path, start, end, out_path):
     return out_path
 
 
-def cut_sermon(timings_text, audio_path, image_path, out_path):
-    """Find the sermon in timings_text, cut it from audio_path, render to out_path.
+def cut_sermon(timings_text, audio_path, image_path, out_path, description='', sermon_title=''):
+    """Find the sermon (see choose_sermon_span), cut it from audio_path, render to out_path.
 
-    Raises ValueError if there is no Sermon line or the span is implausible.
+    Raises ValueError if no source gives a plausible sermon.
     """
     NOTES.clear()
-    span = find_sermon_span(timings_text)
-    if span is None:
-        raise ValueError("No Sermon line in timings.txt")
-    start, end, _item = span
-    if end is None:
-        end = int(probe_duration(audio_path))
-    start, end = apply_pads(start, end)
-    check_span(start, end)
+    RESULT['source'] = None
+    start, end, RESULT['source'] = choose_sermon_span(
+        timings_text, audio_path, description, sermon_title)
+    if RESULT['source'] == 'audio':
+        NOTES.append("the timestamps were unusable, so the sermon was found by listening to the "
+                     "stream. It is PRIVATE: check that it starts and ends in the right place, "
+                     "then make it public in YouTube Studio.")
     end = trim_after_speech(audio_path, start, end)
     end = trim_trailing_silence(audio_path, start, end)
     return render_sermon_video(audio_path, image_path, start, end, out_path)

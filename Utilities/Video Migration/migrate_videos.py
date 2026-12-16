@@ -114,6 +114,18 @@ def find_worship_stream_url(youtube_service, service_date):
     return None
 
 
+def fetch_stream_description(youtube_service, stream_url):
+    """The livestream's current YouTube description (its chapters may have been
+    corrected by hand), or '' if it can't be read."""
+    try:
+        items = youtube_service.videos().list(
+            part='snippet', id=stream_url.split('v=')[-1]).execute().get('items', [])
+        return items[0]['snippet'].get('description', '') if items else ''
+    except Exception as e:
+        print(f"Could not read the livestream's description: {e}")
+        return ''
+
+
 def resolve_stream_link(description, youtube_service, service_date, service_date_str):
     """Swap the "Watch the Service:" placeholder for the real stream URL.
 
@@ -291,7 +303,7 @@ def find_timings_path(service_date, service_date_str):
     return None
 
 
-def build_sermon_video(youtube_service, service_date, service_date_str):
+def build_sermon_video(youtube_service, service_date, service_date_str, sermon_title=''):
     """Render the sermon mp4 (the podcast image over the sermon's slice of the
     livestream audio). Returns its path, or None after telling the iMessage notifier why
     there is nothing to upload."""
@@ -306,11 +318,12 @@ def build_sermon_video(youtube_service, service_date, service_date_str):
         })
 
     timings_path = find_timings_path(service_date, service_date_str)
-    if not timings_path:
-        skip('timings', f"no archived timings.txt for {service_date_str} to find the sermon in")
-        return None
-    with open(timings_path, encoding='utf-8') as f:
-        timings_text = f.read()
+    timings_text = ''
+    if timings_path:
+        with open(timings_path, encoding='utf-8') as f:
+            timings_text = f.read()
+    else:
+        print(f"No timings.txt for {service_date_str}; relying on the YouTube description or the audio.")
 
     stream_url = find_worship_stream_url(youtube_service, service_date)
     if not stream_url:
@@ -330,7 +343,9 @@ def build_sermon_video(youtube_service, service_date, service_date_str):
         audio_path = sermon_audio.download_stream_audio(stream_url, work_dir, cookies_path)
         out_path = os.path.join('/tmp', f"sermon-{service_date_str}.mp4")
         print("Cutting the sermon and rendering the video...")
-        sermon_audio.cut_sermon(timings_text, audio_path, PODCAST_IMAGE, out_path)
+        sermon_audio.cut_sermon(timings_text, audio_path, PODCAST_IMAGE, out_path,
+                                description=fetch_stream_description(youtube_service, stream_url),
+                                sermon_title=sermon_title)
         return out_path
     except (ValueError, RuntimeError, subprocess.CalledProcessError) as e:
         stderr = (getattr(e, 'stderr', '') or '').strip().splitlines()
@@ -446,13 +461,17 @@ def main():
 
             if not already_uploaded:
                 local_video_path = build_sermon_video(
-                    youtube_service, sunday_date.date(), sunday_str_formatted
+                    youtube_service, sunday_date.date(), sunday_str_formatted,
+                    sermon_title=video_title.split('||')[0].strip()
                 )
                 if not local_video_path:
                     return
 
                 print("Sermon video rendered. Starting YouTube upload...")
                 privacy_status = 'private' if TEST_RUN else os.environ.get('YOUTUBE_PRIVACY_STATUS', 'public')
+                if sermon_audio.RESULT['source'] == 'audio':
+                    # Found by ear: a person checks it before the public sees it.
+                    privacy_status = 'private'
                 upload_title = f"[TEST] {video_title}" if TEST_RUN else video_title
 
                 try:
