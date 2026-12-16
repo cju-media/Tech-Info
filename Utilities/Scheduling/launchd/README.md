@@ -29,8 +29,9 @@ in Los Angeles year round. The cron entries had to list both `17:xx` and
 | `org.fccla.events-card` | `generate_events_ad.yml` | hourly `:47` |
 | `org.fccla.server-health` | `server_health.yml` | every 10 min (`:04 :14 :24 :34 :44 :54`) |
 | `org.fccla.service-titles` | `service_titles_checker.yml` | every 30 min (`:02 :32`) — moves the live titles/chapters/streams on to the next service; Christmas Eve switches at 7pm and 10pm |
+| `org.fccla.sermon-video` | `video_migration.yml` | Mon 9:00am — the sermon upload to YouTube |
 
-All six call the same `dispatch_workflow.py`; they differ only in label,
+All seven call the same `dispatch_workflow.py`; they differ only in label,
 workflow name, log path and schedule.
 
 ## Install (on the self-hosted Mac)
@@ -117,6 +118,7 @@ Each timer sits on its own minute so they never fire together:
 
 | Minute | Timer |
 | --- | --- |
+| `:00` (Mon 9am only) | sermon video |
 | `:11` `:26` `:41` `:56` | rotation |
 | `:27` | service card |
 | `:37` | weather card |

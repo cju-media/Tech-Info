@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Fires Video Migration, the Monday sermon upload to YouTube, on time.
+
+  The workflow asks GitHub for 17:00 UTC on Mondays. Between 2026-11-02 and
+  2026-12-07 GitHub started it between 3:45pm and 11:26pm Pacific instead.
+  The job runs on the self-hosted Mac, but the clock was still GitHub's; this
+  moves the clock onto the Mac too.
+
+  Mondays at 9:00am, local time. The dispatch passes no inputs, so the run
+  uses the workflow's defaults: public, the last Sunday, not a test.
+
+  GitHub's own schedule stays as a backstop. When it fires later the same
+  day, migrate_videos.py finds the title already in the playlist and skips
+  the upload.
+
+  Install: see README.md in this directory.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>org.fccla.sermon-video</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>/Users/soundteam/Documents/Tech-Info/Utilities/Scheduling/launchd/dispatch_workflow.py</string>
+        <string>video_migration.yml</string>
+    </array>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Weekday</key><integer>1</integer>
+        <key>Hour</key><integer>9</integer>
+        <key>Minute</key><integer>0</integer>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StandardOutPath</key>
+    <string>/Users/soundteam/Library/Logs/fccla-sermon-video.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/soundteam/Library/Logs/fccla-sermon-video.log</string>
+</dict>
+</plist>

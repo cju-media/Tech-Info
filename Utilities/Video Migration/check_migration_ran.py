@@ -16,9 +16,10 @@ import urllib.request
 from datetime import datetime, timedelta, timezone
 
 WORKFLOW_FILE = 'video_migration.yml'
-# GitHub starts the 17:00 UTC Monday cron 5-6 hours late in practice (22:21-23:24 UTC
-# the last three weeks), so look back far enough to see it from Monday evening.
-LOOKBACK = timedelta(hours=14)
+# The launchd timer starts the migration at 9am Pacific Monday, and GitHub has started
+# this check as late as 23:59 UTC Tuesday. 36 hours spans both, and is still far short
+# of the previous Monday's run.
+LOOKBACK = timedelta(hours=36)
 QUEUED_TOO_LONG = timedelta(minutes=30)
 RUNNING_TOO_LONG = timedelta(minutes=90)
 

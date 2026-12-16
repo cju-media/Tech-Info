@@ -386,7 +386,7 @@ All under `.github/workflows/`. Most also expose `workflow_dispatch` with a
 | `dedupe_events_folder.yml` | manual | ubuntu |
 | `process_uploads.yml` | push to `Utilities/uploads_queue/**` | ubuntu |
 | `rf_coordination.yml` | Wed 17:00 UTC | ubuntu |
-| `video_migration.yml` | Mon 17:00 UTC | ubuntu |
+| `video_migration.yml` | Mon 9:00am Pacific from Studio Mini's launchd timer (`org.fccla.sermon-video`); Mon 17:00 UTC cron as a backstop | self-hosted macOS |
 | `collect_montage_photos.yml` | every 6 hours | ubuntu |
 | `montage_folder_reminder.yml` | daily in July (sends once a year) | ubuntu |
 | `refile_montage_photos.yml` | manual | ubuntu |
