@@ -41,13 +41,8 @@
     }
   ],
   "published": {
-    "at": "2026-12-15",
+    "at": "2026-12-16",
     "items": [
-      {
-        "date": "2026-12-15",
-        "title": "Book Conversations with Rev. Michael",
-        "when": "Tuesdays | 7pm"
-      },
       {
         "date": "2026-12-17",
         "title": "Not Your Grandma's Bible Study",
@@ -62,8 +57,13 @@
         "date": "2026-12-20",
         "title": "Tour the Gardens & Urban Farm",
         "when": "Sunday, Dec 20 | 12:30pm"
+      },
+      {
+        "date": "2026-12-20",
+        "title": "Holiday Dedications Deadline",
+        "when": "Sunday, Dec 20"
       }
     ],
-    "md5": "ba10a051ef605c1280df1eb0a56c9bce"
+    "md5": "c93e66437e1dd6d63dff0073107bc9f0"
   }
 }
