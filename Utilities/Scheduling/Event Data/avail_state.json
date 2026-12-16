@@ -1,41 +1,41 @@
 {
     "su-1-31-2027-worship-service": [
-        "Marc",
-        "Jaffe",
         "Saad",
-        "Danny"
+        "Jaffe",
+        "Danny",
+        "Marc"
     ],
     "su-1-24-2027-worship-service": [
         "Jaffe",
-        "Saad",
-        "Danny"
-    ],
-    "su-1-17-2027-worship-service": [
-        "Marc",
-        "Jaffe",
-        "Saad",
-        "Danny"
-    ],
-    "sa-1-16-2027-wei-chuan-wang-yanting-li-wedding": [
-        "Marc",
-        "Kaspar",
-        "Jaffe",
-        "Danny"
-    ],
-    "su-1-10-2027-worship-service": [
-        "Marc",
-        "Jaffe",
-        "Kaspar",
-        "Danny"
-    ],
-    "su-1-3-2027-worship-service": [
-        "Marc",
-        "Jaffe",
+        "Danny",
         "Saad"
     ],
-    "su-12-27-2026-worship-service": [
-        "Marc",
+    "su-1-17-2027-worship-service": [
+        "Saad",
         "Jaffe",
+        "Danny",
+        "Marc"
+    ],
+    "sa-1-16-2027-wei-chuan-wang-yanting-li-wedding": [
+        "Jaffe",
+        "Kaspar",
+        "Danny",
+        "Marc"
+    ],
+    "su-1-10-2027-worship-service": [
+        "Jaffe",
+        "Danny",
+        "Kaspar",
+        "Marc"
+    ],
+    "su-1-3-2027-worship-service": [
+        "Saad",
+        "Jaffe",
+        "Marc"
+    ],
+    "su-12-27-2026-worship-service": [
+        "Jaffe",
+        "Marc",
         "Saad"
     ],
     "th-12-24-2026-christmas-eve-11pm-service": [
@@ -63,8 +63,8 @@
         "Saad"
     ],
     "su-12-20-2026-worship-service": [
-        "Marc",
         "Jaffe",
+        "Marc",
         "Saad"
     ],
     "sa-12-19-2026-shuai-zhang-xuan-wu-wedding": [
