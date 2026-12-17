@@ -1,9 +1,9 @@
 {
   "last_run": {
-    "at": "2026-12-17T10:21:34-08:00",
-    "trigger": "upload",
-    "status": "built",
-    "message": "Title graphics for Sunday, December 20 are ready to pick (link below).\n1 red #A00B00 \u00b7 2 deeper red #700800 \u00b7 3 lighter red #D10E00"
+    "at": "2026-12-17T10:24:48-08:00",
+    "trigger": "pick",
+    "status": "picked",
+    "message": "Using #A00B00 (red) for Sunday, December 20. Saved to iCloud (12-20-26). Sent to Drive (Worship Service + Sermon Series). The livestream gets it as soon as this week's title and description are ready (the description needs the worship script)."
   },
   "builds": {
     "12-20-26": {
@@ -54,7 +54,13 @@
           "sermon": "fccla/status/12-20-26_1217-1021/3-sermon.jpg"
         }
       ],
-      "pick": null,
+      "pick": {
+        "n": 1,
+        "hex": "#A00B00",
+        "label": "red, 98% of the photo's color",
+        "at": "2026-12-17T10:24:48-08:00",
+        "drive": "sent"
+      },
       "heading": [
         "Advent 4",
         "Through the Advent Door",
