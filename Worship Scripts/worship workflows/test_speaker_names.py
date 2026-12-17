@@ -62,6 +62,17 @@ class NormalizeSpeakerInfo(unittest.TestCase):
         self.assertEqual(uws.normalize_speaker_info(""), "")
 
 
+class LavTotal(unittest.TestCase):
+    def test_only_lav_lines_are_counted(self):
+        body = "\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLectern: Doug Hart, Cynthia Siadat"
+        self.assertEqual(uws.fix_lav_total(HEAD + body),
+                         "<strong>Speakers - 2 Lavs total</strong>" + body)
+
+    def test_text_without_heading_is_unchanged(self):
+        self.assertEqual(uws.fix_lav_total("LAV1: A"), "LAV1: A")
+        self.assertEqual(uws.fix_lav_total(""), "")
+
+
 DAY = (datetime.now() + timedelta(days=4)).strftime("%Y-%m-%d")
 OLD = "LAV1: Rev. Laura Vail Fregin\nLAV3: Rev. Jerod Yates"
 NEW = OLD + "\nLAV4: Claire Kelly\nLAV5: Emma Hawkes"

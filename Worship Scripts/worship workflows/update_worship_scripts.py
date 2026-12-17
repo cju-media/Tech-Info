@@ -32,7 +32,7 @@ STAFF_SHORT_NAMES = {
 
 # Bump when the speaker instructions in get_speaker_info change, so scripts that
 # were already read get read once more even though the doc itself hasn't changed.
-SPEAKER_RULES_VERSION = 2
+SPEAKER_RULES_VERSION = 3
 
 
 def normalize_speaker_info(speaker_info):
@@ -58,6 +58,13 @@ def normalize_speaker_info(speaker_info):
                     line = m.group(1) + STAFF_SHORT_NAMES[name]
         out.append(line)
     return '\n'.join(out)
+
+
+def fix_lav_total(speaker_info):
+    """Make the 'Speakers - N Lavs total' heading match the LAV lines under it, so
+    people listed on a lectern or handheld mic aren't counted."""
+    lavs = len(re.findall(r'^\s*LAV\d+:', speaker_info, re.MULTILINE))
+    return re.sub(r'(Speakers - )\d+( Lavs? total)', rf'\g<1>{lavs}\g<2>', speaker_info, count=1)
 
 
 from google.oauth2 import service_account
@@ -214,7 +221,8 @@ def get_speaker_info(text, date_str):
        use "None".
 
     3. List EVERY person who has a speaking part anywhere in the service, from the
-       first page to the last. Each of them needs a microphone.
+       first page to the last. Each of them needs a lav, unless the script's own
+       mic notes say otherwise (see "Mic notes" below).
        The "Preaching" and "Worship Leading" (or Worship Leaders) lines on the first
        page are only a starting point: they often leave out people who speak later.
        Go through the whole script section by section and also include anyone who:
@@ -248,6 +256,24 @@ def get_speaker_info(text, date_str):
          printed in the text. Never guess or complete a name that isn't written there.
        - Any additional speakers should be numbered sequentially in any order (LAV3, LAV4, etc.).
 
+       Mic notes: some scripts, mostly for special services, say which microphones
+       are planned, e.g. "2 Minister Mics", "All Speakers from Lectern", "2 handheld
+       mics on stands for Quintet to speak", "3 Minister Lavs" or "Scott stage left
+       mic #7". When there are notes like these, follow them:
+       - "Minister Mics" and "Minister Lavs" are lavs.
+       - A speaker the notes put on the lectern mic, a handheld or a mic on a stand
+         gets NO LAV line. List them on a "Lectern:" or "Handheld:" line instead,
+         with any mic numbers given. Ministers with a minister mic keep their LAV
+         line even if a note says all speakers use the lectern.
+       - If the notes give a number of lavs but don't say who wears them, don't
+         guess: still give every speaker who isn't on another mic a LAV line.
+       - Add a "Script mic notes:" line copying the notes about speakers' mics.
+       - Mics only for singing or instruments don't count. Leave them out.
+       A stage direction that only says where someone stands, such as "[Jerod to
+       lectern]", is NOT a mic note: that person still gets a LAV line.
+       If there are no mic notes, leave out the "Lectern:", "Handheld:" and
+       "Script mic notes:" lines completely.
+
     Format the output EXACTLY like this, on multiple lines, with nothing before the
     first line and nothing after the last:
     Communion: [Yes or No]
@@ -256,6 +282,9 @@ def get_speaker_info(text, date_str):
     LAV1: [Name]
     LAV2: [Name]
     LAV3: [Name]
+    Lectern: [Names, only if the mic notes put them there]
+    Handheld: [Names and mic numbers, only if the mic notes put them there]
+    Script mic notes: [only if there are any]
 
     Text:
     {text}
@@ -288,7 +317,7 @@ def get_speaker_info(text, date_str):
 
             # Whatever's left (the LAV assignment block) is what downstream
             # consumers of speakerInfo expect.
-            result = normalize_speaker_info('\n'.join(lines).strip())
+            result = fix_lav_total(normalize_speaker_info('\n'.join(lines).strip()))
 
             return is_communion, coffee_hour_room, result
 
