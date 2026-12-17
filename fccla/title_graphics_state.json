@@ -1,77 +1,71 @@
 {
   "last_run": {
-    "at": "2026-12-10T13:51:26-08:00",
+    "at": "2026-12-17T10:21:34-08:00",
     "trigger": "upload",
-    "status": "unchanged",
-    "message": "The new OW for Sunday, December 13 reads the same as the graphics in use (#010B48), with the same photo, so the thumbnails weren't rebuilt. To rebuild them anyway, upload the OW again with \"Rebuild title graphics\" ticked."
+    "status": "built",
+    "message": "Title graphics for Sunday, December 20 are ready to pick (link below).\n1 red #A00B00 \u00b7 2 deeper red #700800 \u00b7 3 lighter red #D10E00"
   },
   "builds": {
-    "12-13-26": {
-      "id": "12-13-26_1210-1331",
-      "week": "12-13-26",
-      "dateText": "December 13, 2026",
+    "12-20-26": {
+      "id": "12-20-26_1217-1021",
+      "week": "12-20-26",
+      "dateText": "December 20, 2026",
       "time": null,
       "both": true,
       "fields": {
         "heading": [
-          "Advent 3",
+          "Advent 4",
           "Through the Advent Door",
-          "The Door of Joy"
+          "The Door of Love"
         ],
-        "dateText": "December 13, 2026",
-        "preacher": "Rev. Lehman",
-        "title": "The Door of Joy"
+        "dateText": "December 20, 2026",
+        "preacher": "Rev. Laura Vail Fregin",
+        "title": "The Door of Love"
       },
       "ow": {
-        "name": "12.13.26_OW_FINAL.pdf",
-        "sha": "21e5c16e28d9541b0f825b469cb49b249accc0e4"
+        "name": "12.20.26_OW_Draft.pdf",
+        "sha": "2cf86cf5632ab59b4a2dce015a8d2b093345f72f"
       },
-      "built_at": "2026-12-10T13:31:12-08:00",
+      "built_at": "2026-12-17T10:21:34-08:00",
       "notes": [],
       "options": [
         {
           "n": 1,
-          "hex": "#010B48",
-          "label": "blue, 66% of the photo's color",
+          "hex": "#A00B00",
+          "label": "red, 98% of the photo's color",
           "problems": [],
-          "service": "fccla/status/12-13-26_1210-1331/1-service.jpg",
-          "sermon": "fccla/status/12-13-26_1210-1331/1-sermon.jpg"
+          "service": "fccla/status/12-20-26_1217-1021/1-service.jpg",
+          "sermon": "fccla/status/12-20-26_1217-1021/1-sermon.jpg"
         },
         {
           "n": 2,
-          "hex": "#A2580E",
-          "label": "orange, 19% of the photo's color",
+          "hex": "#700800",
+          "label": "deeper red",
           "problems": [],
-          "service": "fccla/status/12-13-26_1210-1331/2-service.jpg",
-          "sermon": "fccla/status/12-13-26_1210-1331/2-sermon.jpg"
+          "service": "fccla/status/12-20-26_1217-1021/2-service.jpg",
+          "sermon": "fccla/status/12-20-26_1217-1021/2-sermon.jpg"
         },
         {
           "n": 3,
-          "hex": "#010832",
-          "label": "deeper blue",
+          "hex": "#D10E00",
+          "label": "lighter red",
           "problems": [],
-          "service": "fccla/status/12-13-26_1210-1331/3-service.jpg",
-          "sermon": "fccla/status/12-13-26_1210-1331/3-sermon.jpg"
+          "service": "fccla/status/12-20-26_1217-1021/3-service.jpg",
+          "sermon": "fccla/status/12-20-26_1217-1021/3-sermon.jpg"
         }
       ],
-      "pick": {
-        "n": 1,
-        "hex": "#010B48",
-        "label": "blue, 66% of the photo's color",
-        "at": "2026-12-10T13:35:40-08:00",
-        "drive": "sent"
-      },
+      "pick": null,
       "heading": [
-        "Advent 3",
+        "Advent 4",
         "Through the Advent Door",
-        "The Door of Joy"
+        "The Door of Love"
       ],
-      "title": "The Door of Joy",
-      "preacher": "Rev. Lehman",
-      "cover": "fccla/status/12-13-26_1210-1331/cover.jpg"
+      "title": "The Door of Love",
+      "preacher": "Rev. Laura Vail Fregin",
+      "cover": "fccla/status/12-20-26_1217-1021/cover.jpg"
     }
   },
   "seen": {
-    "12.13.26_OW_FINAL.pdf": "21e5c16e28d9541b0f825b469cb49b249accc0e4"
+    "12.20.26_OW_Draft.pdf": "2cf86cf5632ab59b4a2dce015a8d2b093345f72f"
   }
 }
