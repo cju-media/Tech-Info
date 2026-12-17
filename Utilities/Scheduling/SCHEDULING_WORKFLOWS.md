@@ -48,6 +48,10 @@ The unified workflow checks the time and triggers the following modes automatica
   from outside the team. Events whose assignee has no number in
   `team_phones.json` are listed under "Assigned but not textable". The digest
   is suppressed only when the window genuinely contains no events.
+- **On a Sunday the digest ends with communion and Food@First**: whether there
+  is one, where, and whether it needs TVs. `food_at_first.py` reads that from
+  the church's Outlook calendar; it says so when the answer is a guess or
+  unknown. Custom Notes saved on the schedule page replace the whole line.
 - If `day_before` and `night` both come due in the same run, the `night` nudge is
   skipped — `day_before` already covers every one of tomorrow's shifts.
 

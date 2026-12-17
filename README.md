@@ -173,6 +173,14 @@ Supporting scripts:
   in the sheet's Tech column (smart chips, linked words) to `tech_links.json`,
   which `index.html` shows as buttons on the matching event. The public sheet
   feed the page uses returns only the link text, not its address.
+- **`food_at_first.py`** (`sync_food_at_first.yml`, every 3 hours) — works out
+  from the Outlook calendar whether a date has a Food@First, whether it needs
+  TVs, and where it is, into `food_at_first.json` for the Notes box in
+  `index.html`. `send_weekly_schedule.py` uses the same rules, reading the
+  calendar live, for the Sunday line in the iMessage digest. The source is that
+  Sunday's "M/D Facilities Set Up" event, only posted some weeks; otherwise the
+  text is a labelled guess (usually 1st and 3rd Sundays). Custom Notes saved
+  from the page's edit mode replace it.
 - **`draft_upcoming_events.py`** (`draft_upcoming_events.yml`, daily) — builds a
   copy-paste draft of upcoming events (Outlook `.ics` feed via Gemini, plus
   synthesized weekly "Worship Service" rows) into `event_draft.json`; nothing
@@ -386,6 +394,7 @@ All under `.github/workflows/`. Most also expose `workflow_dispatch` with a
 | `mark_past_sheet_events.yml` | daily 09:00 UTC | ubuntu |
 | `sync_calendar_notes.yml` | daily 09:30 UTC | ubuntu |
 | `sync_tech_links.yml` | hourly | ubuntu |
+| `sync_food_at_first.yml` | every 3 hours | ubuntu |
 | `draft_upcoming_events.yml` | daily 09:45 UTC | ubuntu |
 | `cleanup_events_folder.yml` | daily 09:15 UTC | ubuntu |
 | `dedupe_events_folder.yml` | manual | ubuntu |
@@ -590,6 +599,8 @@ S4(["Google Sheet<br/>Team Schedule"])
     M4[move_draft_to_sheet]
     M5[sync_tech_links]
     T5[("tech_links.json")]
+    M6[sync_food_at_first]
+    T6[("food_at_first.json")]
     T4[("event_draft.json")]
     E1[imessage_notifications]
     S4 --> M1
@@ -604,8 +615,10 @@ S4(["Google Sheet<br/>Team Schedule"])
     M4 -->|Inserts rows in date order| S4
     S4 -->|Tech column links| M5
     M5 --> T5
-    class M1,M2,M3,M4,M5,E1 wf
-    class S4,S6,T4,T5 ext
+    S6 -->|"Food@First, TVs, location"| M6
+    M6 --> T6
+    class M1,M2,M3,M4,M5,M6,E1 wf
+    class S4,S6,T4,T5,T6 ext
     classDef wf fill:#edf2e0,stroke:#6d9a00,stroke-width:1.5px
     classDef ext fill:#fff,stroke:#888,stroke-dasharray:4 3
     linkStyle default stroke:#6d9a00,stroke-width:2px

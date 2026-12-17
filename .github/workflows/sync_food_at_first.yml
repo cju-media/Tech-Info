@@ -1,0 +1,59 @@
+name: Sync Food at First
+
+# Reads Food@First / TV / location info from the church's Outlook calendar
+# for the Tech Info page.
+
+on:
+  schedule:
+    - cron: '50 */3 * * *'  # Every 3 hours; commits only when something changed
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Dry run (log the dates, write nothing)'
+        required: false
+        default: 'true'
+        type: choice
+        options:
+          - 'true'
+          - 'false'
+
+permissions:
+  contents: write
+
+jobs:
+  sync-food-at-first:
+    runs-on: ubuntu-latest
+    env:
+      DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true') && '1' || '0' }}
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # PAT so the commit fires pages_deployment's push trigger (a
+          # default-GITHUB_TOKEN commit does not); index.html fetches
+          # food_at_first.json from Pages.
+          token: ${{ secrets.PAT }}
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Read Food at First from the church calendar
+        env:
+          TZ: America/Los_Angeles
+        run: cd "Utilities/Scheduling/Event Data" && python food_at_first.py
+
+      - name: Commit changed dates
+        if: ${{ env.DRY_RUN == '0' }}
+        run: |
+          status="Utilities/Scheduling/Event Data/food_at_first.json"
+          git add "$status"
+          if ! git diff --cached --quiet -- "$status"; then
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git commit -m "chore: Update Food at First status"
+            git pull --rebase origin ${{ github.ref_name }}
+            git push
+          fi

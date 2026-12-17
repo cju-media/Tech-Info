@@ -133,7 +133,7 @@ def fetch_events():
     Fest, staff meetings) reuse one UID across every occurrence, so the
     date is needed to key each instance separately and stably."""
     req = urllib.request.Request(ICS_URL, headers={'User-Agent': 'Mozilla/5.0'})
-    with urllib.request.urlopen(req) as response:
+    with urllib.request.urlopen(req, timeout=60) as response:
         raw = response.read().decode('utf-8')
 
     raw = raw.replace('\r\n', '\n')

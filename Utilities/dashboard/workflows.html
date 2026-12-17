@@ -450,6 +450,8 @@ S4(["Google Sheet<br/>Team Schedule"])
     M4[move_draft_to_sheet]
     M5[sync_tech_links]
     T5[("tech_links.json")]
+    M6[sync_food_at_first]
+    T6[("food_at_first.json")]
     T4[("event_draft.json")]
     E1[imessage_notifications]
     S4 --> M1
@@ -464,8 +466,10 @@ S4(["Google Sheet<br/>Team Schedule"])
     M4 -->|Inserts rows in date order| S4
     S4 -->|Tech column links| M5
     M5 --> T5
-    class M1,M2,M3,M4,M5,E1 wf
-    class S4,S6,T4,T5 ext
+    S6 -->|"Food@First, TVs, location"| M6
+    M6 --> T6
+    class M1,M2,M3,M4,M5,M6,E1 wf
+    class S4,S6,T4,T5,T6 ext
     classDef wf fill:#edf2e0,stroke:#6d9a00,stroke-width:1.5px
     classDef ext fill:#fff,stroke:#888,stroke-dasharray:4 3
     linkStyle default stroke:#6d9a00,stroke-width:2px
@@ -473,6 +477,7 @@ S4(["Google Sheet<br/>Team Schedule"])
     click M2 href "#sync_calendar_notes" "Daily: copies each Outlook calendar event description into column L (Event Notes) of the sheet, matched by Gemini"
     click M3 href "#draft_upcoming_events" "Daily: builds a copy-paste draft of upcoming events from the Outlook feed into event_draft.json"
     click M5 href "#sync_tech_links" "Hourly: publishes links from the sheet's Tech column to tech_links.json, shown as buttons on the Tech Info page"
+    click M6 href "#sync_food_at_first" "Every 3 hours: reads whether each Sunday has a Food@First, its TVs and its location from the Outlook calendar into food_at_first.json, shown on the Tech Info page"
     click M4 href "#move_draft_to_sheet" "Manual dispatch from event-draft.html: inserts checked-out draft rows into the sheet and removes them from event_draft.json"
     click E1 href "#imessage_notifications" "Sends iMessage reminders/updates via self-hosted macOS runner (osascript). Also handles ad-hoc test messages via a manual-dispatch input, folded in from the former standalone test_imessage workflow"
             </div>
