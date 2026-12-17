@@ -1,43 +1,43 @@
 {
-  "issue_fingerprint": "503ac218b83da5373a8345a090c194486b664eaa9f5331e9026d29bd680cdb49",
-  "issue_title": "The Meetinghouse This Week - December 10th, 2026",
-  "issue_url": "https://conta.cc/3VOCmML",
+  "issue_fingerprint": "d684ea48be9602412ec8374091cc8ce5dfc43e84b764e9de0ff91553d23c61f2",
+  "issue_title": "The Meetinghouse This Week - December 17th, 2026",
+  "issue_url": "https://conta.cc/4D6Dqwt",
   "items": [
     {
-      "blurb": "Join a weekly Zoom discussion on John Philip Newell's book on Celtic spirituality.",
-      "date": "2026-12-15",
-      "title": "Book Conversations with Rev. Michael",
-      "when": "Tuesdays | 7pm"
-    },
-    {
-      "blurb": "Gather in person or on Zoom for our final study of the Lord's Prayer.",
+      "blurb": "Explore the Lord's Prayer at this year's final Bible study gathering.",
       "date": "2026-12-17",
       "title": "Not Your Grandma's Bible Study",
       "when": "Thursday, Dec 17 | 6pm"
     },
     {
-      "blurb": "Help harvest produce and herbs from our gardens for food pantry neighbors.",
+      "blurb": "Help harvest fresh produce and herbs for local families.",
       "date": "2026-12-20",
-      "title": "Harvesting Sunday",
+      "title": "Garden Harvesting Sunday",
       "when": "Sunday, Dec 20 | 8:30am"
     },
     {
-      "blurb": "Explore the community gardens and urban farm on a guided monthly tour.",
+      "blurb": "Commemorate loved ones or special occasions in the Christmas Eve program.",
+      "date": "2026-12-20",
+      "title": "Holiday Wreath & Flower Dedications",
+      "when": "By Sunday, Dec 20 | 12:30pm"
+    },
+    {
+      "blurb": "Take a guided walk through the community gardens and urban farm.",
       "date": "2026-12-20",
       "title": "Tour the Gardens & Urban Farm",
       "when": "Sunday, Dec 20 | 12:30pm"
     },
     {
-      "blurb": "Submit dedications for Christmas Eve program wreaths and flowers by December 20.",
+      "blurb": "Children participating in the pageant practice with costumes and props.",
       "date": "2026-12-20",
-      "title": "Holiday Dedications Deadline",
-      "when": "Sunday, Dec 20"
+      "title": "Christmas Pageant Dress Rehearsal",
+      "when": "Sunday, Dec 20 | 1pm"
     },
     {
-      "blurb": "Children of all ages are welcome to join in speaking or non-speaking roles.",
-      "date": "2026-12-24",
-      "title": "Children's Christmas Eve Pageant",
-      "when": "Thursday, Dec 24 | 2:45pm"
+      "blurb": "Sing carols and celebrate Christmas in an intimate chapel setting.",
+      "date": "2026-12-27",
+      "title": "Christmastide Service in Shatto Chapel",
+      "when": "Sunday, Dec 27 | 10:30am"
     }
   ],
   "published": {
@@ -50,20 +50,20 @@
       },
       {
         "date": "2026-12-20",
-        "title": "Harvesting Sunday",
+        "title": "Garden Harvesting Sunday",
         "when": "Sunday, Dec 20 | 8:30am"
+      },
+      {
+        "date": "2026-12-20",
+        "title": "Holiday Wreath & Flower Dedications",
+        "when": "By Sunday, Dec 20 | 12:30pm"
       },
       {
         "date": "2026-12-20",
         "title": "Tour the Gardens & Urban Farm",
         "when": "Sunday, Dec 20 | 12:30pm"
-      },
-      {
-        "date": "2026-12-20",
-        "title": "Holiday Dedications Deadline",
-        "when": "Sunday, Dec 20"
       }
     ],
-    "md5": "c93e66437e1dd6d63dff0073107bc9f0"
+    "md5": "42ffad84ad151de85e8e8df448d6c221"
   }
 }
