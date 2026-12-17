@@ -1,6 +1,6 @@
 {
   "last_run": {
-    "at": "2026-12-17T10:59:30-08:00",
+    "at": "2026-12-17T11:42:30-08:00",
     "trigger": "upload",
     "status": "unchanged",
     "message": "The new OW for Sunday, December 20 reads the same as the graphics in use (#A00B00), with the same photo, so the thumbnails weren't rebuilt. To rebuild them anyway, upload the OW again with \"Rebuild title graphics\" ticked."
@@ -23,8 +23,8 @@
         "title": "The Door of Love"
       },
       "ow": {
-        "name": "12.20.26_OW_Draft.pdf",
-        "sha": "1754ff26139e64b1f7031d4308c18c09a38e9497"
+        "name": "12.20.26_OW_FINAL.pdf",
+        "sha": "505c356de6005c7a3e4305cf3a8efe5d09b41afd"
       },
       "built_at": "2026-12-17T10:21:34-08:00",
       "notes": [],
@@ -129,6 +129,7 @@
   },
   "seen": {
     "12.20.26_OW_Draft.pdf": "1754ff26139e64b1f7031d4308c18c09a38e9497",
-    "12.24.26_5pm_OW_Draft.pdf": "77ce9c1ee25100ed3fc64a3c9082bf567ddd4443"
+    "12.24.26_5pm_OW_Draft.pdf": "77ce9c1ee25100ed3fc64a3c9082bf567ddd4443",
+    "12.20.26_OW_FINAL.pdf": "505c356de6005c7a3e4305cf3a8efe5d09b41afd"
   }
 }
