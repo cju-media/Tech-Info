@@ -1,0 +1,22 @@
+name: One-off 5pm Christmas Eve stream
+on:
+  push:
+    branches: [oneoff-xmas-eve-5pm]
+permissions: {}
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install -q google-api-python-client google-auth tzdata
+      - name: Run (output is encrypted; this repo's logs are public)
+        env:
+          YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
+        run: |
+          rc=0; python create.py > out.txt 2>&1 || rc=$?
+          openssl cms -encrypt -aes256 -binary -in out.txt -outform PEM cert.pem | sed 's/^/ENC|/'
+          exit $rc
