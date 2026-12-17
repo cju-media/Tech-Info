@@ -6,28 +6,40 @@
         ],
         "Danny": [
             "tu-12-22-2026-christmas-eve-8pm-rehearsal",
-            "th-12-24-2026-christmas-eve-11pm-service"
+            "th-12-24-2026-christmas-eve-11pm-service",
+            "su-1-17-2027-worship-service",
+            "su-1-24-2027-worship-service"
         ],
         "Jaffe": [
             "su-12-20-2026-worship-service",
             "mo-12-21-2026-kenneth-maggie-hsu-wedding",
             "th-12-24-2026-christmas-eve-11pm-service",
             "th-12-24-2026-christmas-eve-8pm-service",
-            "th-12-24-2026-christmas-eve-fkf-service"
+            "th-12-24-2026-christmas-eve-fkf-service",
+            "su-1-10-2027-worship-service",
+            "su-1-24-2027-worship-service"
         ],
         "Kaspar": [
-            "fr-12-18-2026-winter-sing"
+            "th-12-17-2026-winter-sing-rehearsal",
+            "fr-12-18-2026-winter-sing",
+            "su-1-10-2027-worship-service",
+            "sa-1-16-2027-wei-chuan-wang-yanting-li-wedding"
         ],
         "Marc": [
             "su-12-20-2026-worship-service",
-            "su-12-27-2026-worship-service"
+            "su-12-27-2026-worship-service",
+            "su-1-3-2027-worship-service",
+            "su-1-31-2027-worship-service"
         ],
         "Saad": [
             "sa-12-19-2026-shuai-zhang-xuan-wu-wedding",
             "su-12-20-2026-pageant-dress-rehearsal",
             "mo-12-21-2026-sound-bath-meditation",
             "th-12-24-2026-christmas-eve-fkf-service",
-            "su-12-27-2026-worship-service"
+            "su-12-27-2026-worship-service",
+            "su-1-3-2027-worship-service",
+            "su-1-17-2027-worship-service",
+            "su-1-31-2027-worship-service"
         ]
     },
     "event_details": {
@@ -114,6 +126,11 @@
         "fr-12-18-2026-winter-sing": {
             "date": "2026-12-18",
             "name": "Winter Sing",
+            "call_time": "7:00am-11:00am"
+        },
+        "th-12-17-2026-winter-sing-rehearsal": {
+            "date": "2026-12-17",
+            "name": "Winter Sing Rehearsal",
             "call_time": "7:00am-11:00am"
         }
     }
