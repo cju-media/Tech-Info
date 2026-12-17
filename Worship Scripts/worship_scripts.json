@@ -2,42 +2,42 @@
   "2027-01-10": {
     "path": "service-scripts/2027-01-10.pdf",
     "modifiedTime": "2026-12-16T23:12:39.416Z",
-    "isCommunion": false,
+    "isCommunion": true,
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Jason Lambert\nLAV3: Katherine Lambert",
-    "speakerRulesVersion": 2
+    "speakerRulesVersion": 3
   },
   "2027-01-03": {
     "path": "service-scripts/2027-01-03.pdf",
     "modifiedTime": "2026-12-16T23:08:25.185Z",
     "isCommunion": false,
     "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV1: Lisa Domke\nLAV2: Rev. Michael Lehman",
-    "speakerRulesVersion": 2
+    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV2: Rev. Michael Lehman\nLAV3: Lisa Domke",
+    "speakerRulesVersion": 3
   },
   "2027-02-07": {
     "path": "service-scripts/2027-02-07.pdf",
     "modifiedTime": "2026-12-01T21:09:47.064Z",
-    "isCommunion": false,
+    "isCommunion": true,
     "coffeeHourRoom": null,
-    "speakerInfo": "Speakers - 1 Lavs total\nLAV2: Rev. Michael Lehman",
-    "speakerRulesVersion": 2
+    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman",
+    "speakerRulesVersion": 3
   },
   "2026-12-24 11pm": {
     "path": "service-scripts/2026-12-24 11pm.pdf",
     "modifiedTime": "2026-12-17T05:08:30.589Z",
     "isCommunion": true,
     "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 7 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLAV3: Scott Graff\nLAV4: Dr. Ianthe Marini\nLAV5: Tiffany Ho\nLAV6: Molly Pease\nLAV7: Frank Hobbs",
-    "speakerRulesVersion": 2
+    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nHandheld: Scott Graff (mic #7), Ianthe Marini (mic #8), Tiffany Ho (mic #7), Molly Pease (mic #8), Frank Hobbs (mic #7, mic #8)\nScript mic notes: 2 Minister Mics, 2 handheld mics on stands for Quintet to speak (7 and 8 on stages left and right)",
+    "speakerRulesVersion": 3
   },
   "2026-12-24 8pm": {
     "path": "service-scripts/2026-12-24 8pm.pdf",
     "modifiedTime": "2026-12-17T05:07:22.289Z",
     "isCommunion": false,
     "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 5 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLAV3: Doug Hart\nLAV4: Cynthia Siadat\nLAV5: Dr. Jay Prewitt",
-    "speakerRulesVersion": 2
+    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLectern: Doug Hart, Cynthia Siadat, Dr. Jay Prewitt\nScript mic notes: +2 Minister Mics, +All Speakers from Lectern",
+    "speakerRulesVersion": 3
   },
   "2026-12-27": {
     "path": "service-scripts/2026-12-27.pdf",
@@ -45,22 +45,22 @@
     "isCommunion": true,
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV2: Rev. Michael Lehman\nLAV3: Doug Hart\nLAV4: Sylvia Cardona",
-    "speakerRulesVersion": 2
+    "speakerRulesVersion": 3
   },
   "2026-12-20": {
     "path": "service-scripts/2026-12-20.pdf",
     "modifiedTime": "2026-12-16T21:05:52.173Z",
     "isCommunion": false,
     "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 5 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLAV3: Rev. Jerod Yates\nLAV4: Emma Hawkes\nLAV5: Claire Kelly",
-    "speakerRulesVersion": 2
+    "speakerInfo": "<strong>Speakers - 5 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLAV3: Rev. Jerod Yates\nLAV4: Claire Kelly\nLAV5: Emma Hawkes",
+    "speakerRulesVersion": 3
   },
   "2026-12-24 5pm": {
     "path": "service-scripts/2026-12-24 5pm.pdf",
     "modifiedTime": "2026-12-16T21:03:58.149Z",
     "isCommunion": false,
     "coffeeHourRoom": "Forecourt",
-    "speakerInfo": "<strong>Speakers - 7 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLAV3: Alexis Matino\nLAV4: Gavin Gregorio\nLAV5: Hilary Wagner\nLAV6: Nick Wagner\nLAV7: Claire Kelly",
-    "speakerRulesVersion": 2
+    "speakerInfo": "<strong>Speakers - 7 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLAV3: Alexis Matino\nLAV4: Gavin Gregorio\nLAV5: Hilary Wagner\nLAV6: Nick Wagner\nLAV7: Claire Kelly\nScript mic notes: 5 Wireless Microphones, 3 Minister Lavs",
+    "speakerRulesVersion": 3
   }
 }
