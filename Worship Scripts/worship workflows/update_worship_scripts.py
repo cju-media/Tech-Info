@@ -12,6 +12,53 @@ from google.genai import types
 
 ROOT_FOLDER_ID = '1LW_e2qjwXiI5m-TOqbLiuurTO7XzZ4OT'
 
+# The two ministers, as they're printed in the order of service. Gemini is only
+# trusted to spot that they're speaking: it has made up surnames for them
+# ("Rev. Laura Vance Fry", "Rev. Michael Livingston") or dropped them, so every
+# LAV line naming either one is rewritten to these.
+# (lav, first name, surname, full name)
+MINISTERS = [
+    ('1', 'laura', 'fregin', 'Rev. Laura Vail Fregin'),
+    ('2', 'michael', 'lehman', 'Rev. Michael Lehman'),
+]
+
+# Staff the scripts often refer to by first name or initials alone, so their full
+# name may not be printed anywhere in that week's text. Matched against the whole
+# name on a LAV line, so "Claire Smith" is left alone.
+STAFF_SHORT_NAMES = {
+    'claire': 'Claire Kelly',
+    'ck': 'Claire Kelly',
+}
+
+# Bump when the speaker instructions in get_speaker_info change, so scripts that
+# were already read get read once more even though the doc itself hasn't changed.
+SPEAKER_RULES_VERSION = 2
+
+
+def normalize_speaker_info(speaker_info):
+    """Rewrite each 'LAVn: ...' line naming one of the MINISTERS to that
+    minister's full name. A line counts as naming them if it has their real
+    surname, or their first name on their own LAV (Laura on LAV1, Michael on
+    LAV2, the way the prompt assigns them), so a guest Michael on LAV3 keeps
+    his own name. STAFF_SHORT_NAMES are spelled out too. Other lines are left as
+    they are."""
+    if not speaker_info:
+        return speaker_info
+    out = []
+    for line in speaker_info.split('\n'):
+        m = re.match(r'^(\s*LAV(\d+):\s*)(.*?)\s*$', line)
+        if m:
+            lav, name = m.group(2), m.group(3).lower()
+            for slot, first, last, full in MINISTERS:
+                if re.search(rf'\b{last}\b', name) or (lav == slot and re.search(rf'\b{first}\b', name)):
+                    line = m.group(1) + full
+                    break
+            else:
+                if name in STAFF_SHORT_NAMES:
+                    line = m.group(1) + STAFF_SHORT_NAMES[name]
+        out.append(line)
+    return '\n'.join(out)
+
 
 from google.oauth2 import service_account
 
@@ -166,13 +213,39 @@ def get_speaker_info(text, date_str):
        it (e.g. "Mayflower Courtyard"). If there is no Coffee Hour mention that week,
        use "None".
 
-    3. Extract the names of the people doing the "Worship Leading" (or Worship Leader)
-       and the "Sermon" (or Preaching) from the text below.
-       Note that the key of who is speaking is usually located on the first page, but the full context of the service script is provided below.
+    3. List EVERY person who has a speaking part anywhere in the service, from the
+       first page to the last. Each of them needs a microphone.
+       The "Preaching" and "Worship Leading" (or Worship Leaders) lines on the first
+       page are only a starting point: they often leave out people who speak later.
+       Go through the whole script section by section and also include anyone who:
+       - is named or initialed beside a spoken section, such as the Words of
+         Gathering, candle lighting, a prayer, a reading, the Invitation to
+         Generosity, a children's message or the Blessing (e.g. "Words of Gathering
+         CK and Emma Hawkes" means both of them speak);
+       - has lines of their own, marked with a name or initials and a colon
+         (e.g. "Emma: ..." or "CK: ...").
+       People are often called by their full name in one place and by first name or
+       initials in another ("Rev. Jerod Yates", "Jerod", "JY"). Match these up, list
+       each person only once, and use the fullest form of the name in the text.
+       LVF is Rev. Laura Vail Fregin, ML is Rev. Michael Lehman, and CK or Claire is
+       Claire Kelly.
+
+       Do NOT include:
+       - people who only play, sing, conduct or direct music, light candles, or serve
+         as deacons or ushers, unless they also have spoken words;
+       - people only mentioned in an announcement, or invited up during the
+         announcements to share something;
+       - authors, composers, artists, Bible characters, or groups such as "All",
+         "Both" or "Choir";
+       - anyone the script says is away.
 
        Instead of just listing the names, you need to assign them to microphones based on these rules:
-       - If Laura is speaking, she is always LAV1.
-       - If Michael is speaking, he is always LAV2.
+       - If Rev. Laura Vail Fregin is speaking, she is always LAV1. Write her name
+         exactly as "Rev. Laura Vail Fregin".
+       - If Rev. Michael Lehman is speaking, he is always LAV2. Write his name
+         exactly as "Rev. Michael Lehman".
+       - Apart from the names given above, copy every speaker's name exactly as
+         printed in the text. Never guess or complete a name that isn't written there.
        - Any additional speakers should be numbered sequentially in any order (LAV3, LAV4, etc.).
 
     Format the output EXACTLY like this, on multiple lines, with nothing before the
@@ -215,7 +288,7 @@ def get_speaker_info(text, date_str):
 
             # Whatever's left (the LAV assignment block) is what downstream
             # consumers of speakerInfo expect.
-            result = '\n'.join(lines).strip()
+            result = normalize_speaker_info('\n'.join(lines).strip())
 
             return is_communion, coffee_hour_room, result
 
@@ -527,12 +600,20 @@ def main():
             if date_str in worship_scripts:
                 old_modified_time = worship_scripts[date_str].get('modifiedTime')
 
-                # Only download/process if the file is new/modified
-                if old_modified_time == modified_time:
+                # Only download/process if the file is new/modified, or was last
+                # read under older speaker rules (hand-edited entries keep their list)
+                rules_current = (worship_scripts[date_str].get('manualOverride')
+                                 or worship_scripts[date_str].get('speakerRulesVersion') == SPEAKER_RULES_VERSION)
+                if old_modified_time == modified_time and rules_current:
                     # File hasn't changed, skip download but keep in new state
                     # Ensure we don't lose old custom properties if they aren't fully merged.
                     # Actually, worship_scripts[date_str] already has everything from the file.
                     worship_scripts_new[date_str] = worship_scripts[date_str]
+                    # Fix names Gemini got wrong on an earlier run, without
+                    # spending a Gemini call (hand-edited entries are left alone).
+                    entry = worship_scripts_new[date_str]
+                    if not entry.get('manualOverride') and entry.get('speakerInfo'):
+                        entry['speakerInfo'] = normalize_speaker_info(entry['speakerInfo'])
                     print(f"Skipping {date_str} (No changes since last run)")
                     should_download = False
 
@@ -554,6 +635,8 @@ def main():
                         'coffeeHourRoom': coffee_hour_room,
                         'speakerInfo': speaker_info
                     }
+                    if speaker_info is not None:
+                        new_entry['speakerRulesVersion'] = SPEAKER_RULES_VERSION
 
                     # Preserve manual overrides and other keys if they exist
                     if date_str in worship_scripts:
@@ -563,6 +646,11 @@ def main():
                             new_entry['speakerInfo'] = old_entry.get('speakerInfo', speaker_info)
                             if 'customNotes' in old_entry:
                                 new_entry['customNotes'] = old_entry['customNotes']
+                        elif speaker_info is None and old_entry.get('speakerInfo'):
+                            # Gemini was unavailable: keep the last good list. With no
+                            # speakerRulesVersion on it, the next run tries again.
+                            new_entry['speakerInfo'] = normalize_speaker_info(old_entry['speakerInfo'])
+                            new_entry['isCommunion'] = old_entry.get('isCommunion', is_communion)
                         # coffeeHourRoom has no manual-override flag of its own;
                         # only fall back to the previously recorded value when
                         # this run didn't extract one at all.
