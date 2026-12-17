@@ -796,7 +796,9 @@
             return `<span class="tech-content" data-sheet-row="${event.sheetRow}">${techInnerHtml(event)}</span>`;
         }
 
-        window.openModal = function(eventId) {
+        // fromLink: the URL already points at this event (direct link, back/forward), so
+        // replace its history entry. Adding one would make Back land on the link again.
+        window.openModal = function(eventId, fromLink = false) {
             const event = allEvents.find(e => e.id === eventId);
             if (!event) return;
 
@@ -805,6 +807,7 @@
             const modalLink = document.getElementById('event-modal-sheet-link');
 
             modalBody.innerHTML = ''; // Clear previous content
+            modalBody.scrollTop = 0;
 
             const rowData = [
                 { label: 'Date', value: event.dateStr },
@@ -1062,7 +1065,9 @@
 
 
             // Update URL hash without scrolling
-            history.pushState(null, null, isEditMode ? `#edit-${eventId}` : `#${eventId}`);
+            const eventHash = isEditMode ? `#edit-${eventId}` : `#${eventId}`;
+            if (fromLink) history.replaceState(null, null, eventHash);
+            else history.pushState(null, null, eventHash);
 
 
             // Calculate center position based on current scroll
@@ -1203,6 +1208,53 @@
                     closeModal();
                 }
             }
+        });
+
+        // Open the modal the URL hash points at: an event id, or #service / #worship / #today.
+        // Returns false if the hash names an event that isn't in the loaded schedule.
+        let scheduleLoaded = false;
+        function openModalFromHash() {
+            let hashId = '';
+            try {
+                hashId = decodeURIComponent(window.location.hash.substring(1));
+            } catch (err) {
+                console.error('Unreadable link:', err);
+            }
+            if (hashId === 'edit') hashId = '';
+            else if (hashId.startsWith('edit-')) hashId = hashId.substring(5);
+
+            // Worked out now, not at load: the page can sit open in a tab for days
+            const today = new Date();
+            today.setHours(0, 0, 0, 0);
+            const upcoming = currentEvents.filter(e => e.dateObj >= today);
+            let event;
+            if (hashId === 'service' || hashId === 'worship') {
+                event = upcoming.find(e => e.name && e.name.toString().toLowerCase().includes('worship service'));
+            } else if (hashId === 'today') {
+                event = upcoming.find(e => e.dateObj.getTime() === today.getTime()) || upcoming[0];
+            } else if (hashId) {
+                event = allEvents.find(e => e.id === hashId);
+            }
+
+            if (event) {
+                openModal(event.id, true);
+                return true;
+            }
+            document.getElementById('event-modal-overlay').classList.remove('active');
+            return !/\d{1,2}-\d{1,2}-\d{2,4}/.test(hashId);
+        }
+
+        // Opening a direct link while this page is already open (the norm on iOS, which
+        // reuses the tab) only changes the hash; the page doesn't reload. Back/forward
+        // between modals lands here too.
+        window.addEventListener('hashchange', function() {
+            if (!scheduleLoaded) return; // the first load reads the hash itself
+            if (!isEditMode && window.location.hash.startsWith('#edit')) {
+                window.location.reload(); // edit mode is only set up at page load
+                return;
+            }
+            // An event we don't know was probably added since this tab loaded the schedule
+            if (!openModalFromHash()) window.location.reload();
         });
 
         // Define the JSONP callback attached to window
@@ -1422,25 +1474,8 @@
                 switchView('grid');
 
                 // Check for hash in URL to auto-open modal
-                if (window.location.hash) {
-                    let hashId = decodeURIComponent(window.location.hash.substring(1));
-                    if (hashId === 'edit') hashId = '';
-                    else if (hashId.startsWith('edit-')) hashId = hashId.substring(5);
-
-                    if (hashId === 'service' || hashId === 'worship') {
-                        const nextService = currentEvents.find(e => e.name && e.name.toLowerCase().includes('worship service'));
-                        if (nextService) hashId = nextService.id;
-                        else hashId = '';
-                    } else if (hashId === 'today') {
-                        const todayEvent = currentEvents.find(e => e.dateObj.getTime() === today.getTime()) || currentEvents[0];
-                        if (todayEvent) hashId = todayEvent.id;
-                        else hashId = '';
-                    }
-
-                    if (hashId) {
-                        openModal(hashId);
-                    }
-                }
+                scheduleLoaded = true;
+                openModalFromHash();
 
             } catch (err) {
                 console.error(err);
