@@ -752,6 +752,18 @@
             return (isCommunion ? 'Communion Sunday\n' : '') + food;
         }
 
+        // Christmas Eve has several services on one date, so their scripts are keyed by
+        // time too ("2026-12-24 8pm", see script_key in update_worship_scripts.py).
+        // Returns the time in a service's name the way those keys write it ("8pm",
+        // "5:30pm"), or null for a name with no time, or a rehearsal.
+        function serviceTimeFromName(name) {
+            name = String(name || '');
+            if (!/\bservice\b/i.test(name) || /rehears/i.test(name)) return null;
+            const m = name.match(/\b(\d{1,2})(?::?(\d{2}))?\s*(am|pm)\b/i);
+            if (!m || m[1] < 1 || m[1] > 12) return null;
+            return Number(m[1]) + (m[2] && m[2] !== '00' ? ':' + m[2] : '') + m[3].toLowerCase();
+        }
+
         // Links in the sheet's Tech column (see techInnerHtml)
         let techLinks = [];
         fetch('https://cju-media.github.io/Tech-Info/Utilities/Scheduling/Event Data/tech_links.json')
@@ -897,7 +909,7 @@
             const existingCalNotesBr = document.getElementById('event-modal-calnotes-br');
             if (existingCalNotesBr) existingCalNotesBr.remove();
 
-            const isWorshipService = event.name && event.name.toLowerCase().includes('worship service');
+            let isWorshipService = event.name && event.name.toLowerCase().includes('worship service');
             let dateKey = null;
             if (event.dateObj) {
                 const year = event.dateObj.getFullYear();
@@ -906,9 +918,19 @@
                 dateKey = `${year}-${month}-${day}`;
             }
 
+            // The worship_scripts.json entry for this event: its date, or its date and
+            // time when that service has a script of its own (Christmas Eve).
+            let scriptKey = dateKey;
+            const serviceTime = serviceTimeFromName(event.name);
+            const isTimedService = !!(dateKey && serviceTime && worshipScripts[`${dateKey} ${serviceTime}`]);
+            if (isTimedService) {
+                scriptKey = `${dateKey} ${serviceTime}`;
+                isWorshipService = true;
+            }
+
             let customRfWarning = null;
-            if (dateKey && worshipScripts[dateKey] && worshipScripts[dateKey].customRfWarning !== undefined) {
-                customRfWarning = worshipScripts[dateKey].customRfWarning;
+            if (scriptKey && worshipScripts[scriptKey] && worshipScripts[scriptKey].customRfWarning !== undefined) {
+                customRfWarning = worshipScripts[scriptKey].customRfWarning;
             }
 
             // Find if any public event is on the same day for RF coordination overlap checking
@@ -938,11 +960,16 @@
                 let isCommunion = false;
                 let speakerInfo = null;
                 let customNotes = null;
-                if (worshipScripts[dateKey]) {
-                    isCommunion = worshipScripts[dateKey].isCommunion === true;
-                    speakerInfo = worshipScripts[dateKey].speakerInfo;
-                    customNotes = worshipScripts[dateKey].customNotes;
+                if (worshipScripts[scriptKey]) {
+                    isCommunion = worshipScripts[scriptKey].isCommunion === true;
+                    speakerInfo = worshipScripts[scriptKey].speakerInfo;
+                    customNotes = worshipScripts[scriptKey].customNotes;
                 }
+
+                // Food at First and the Coffee Hour TVs are Sunday-only
+                const defaultNotes = isTimedService
+                    ? (isCommunion ? 'Communion' : '')
+                    : defaultSundayNotes(dateKey, isCommunion);
 
                 const notesSection = document.createElement('div');
                 notesSection.id = 'event-modal-notes';
@@ -958,13 +985,13 @@
 
                 if (isEditMode) {
                     notesSection.innerHTML = `
-                        <strong>Edit Overrides for ${dateKey}</strong><br><br>
+                        <strong>Edit Overrides for ${scriptKey}</strong><br><br>
 
                         <label style="display:block;text-align:left;font-weight:bold;">Custom RF Warning (HTML allowed):</label>
                         <textarea id="edit-rf-warning" style="width:100%;height:80px;margin-bottom:10px;">${customRfWarning !== null ? customRfWarning : defaultRfWarning}</textarea>
 
                         <label style="display:block;text-align:left;font-weight:bold;">Custom Notes:</label>
-                        <textarea id="edit-custom-notes" style="width:100%;height:60px;margin-bottom:10px;">${customNotes !== null && customNotes !== undefined ? customNotes : escapeHtml(defaultSundayNotes(dateKey, isCommunion))}</textarea>
+                        <textarea id="edit-custom-notes" style="width:100%;height:60px;margin-bottom:10px;">${customNotes !== null && customNotes !== undefined ? customNotes : escapeHtml(defaultNotes)}</textarea>
 
                         <label style="display:block;text-align:left;font-weight:bold;">Speaker Info (HTML allowed):</label>
                         <textarea id="edit-speaker-info" style="width:100%;height:100px;margin-bottom:10px;">${speakerInfo || ''}</textarea>
@@ -974,7 +1001,7 @@
                         <div style="width:100%;margin-bottom:10px;padding:6px;background:#fff;border:1px solid #ccc;border-radius:4px;text-align:left;box-sizing:border-box;">${techHtml(event)}</div>
                         ` : ''}
 
-                        <button onclick="saveOverrides(event, '${dateKey}', true)" class="event-modal-sheet-button" style="background-color:#dc3545;width:100%;">Save Overrides</button>
+                        <button onclick="saveOverrides(event, '${scriptKey}', true)" class="event-modal-sheet-button" style="background-color:#dc3545;width:100%;">Save Overrides</button>
                     `;
                     buttonContainer.insertBefore(notesSection, buttonContainer.firstChild);
                 } else {
@@ -988,7 +1015,7 @@
                     if (customNotes !== null && customNotes !== undefined) {
                          notesHtml += customNotes;
                     } else {
-                        notesHtml += formatMultiline(escapeHtml(defaultSundayNotes(dateKey, isCommunion)));
+                        notesHtml += formatMultiline(escapeHtml(defaultNotes));
                     }
 
                     if (speakerInfo) {
@@ -1007,10 +1034,10 @@
                 }
 
 
-                if (dateKey && worshipScripts[dateKey]) {
+                if (scriptKey && worshipScripts[scriptKey]) {
                     const scriptBtn = document.createElement('a');
                     scriptBtn.id = 'event-modal-script-link';
-                    const path = typeof worshipScripts[dateKey] === 'string' ? worshipScripts[dateKey] : worshipScripts[dateKey].path;
+                    const path = typeof worshipScripts[scriptKey] === 'string' ? worshipScripts[scriptKey] : worshipScripts[scriptKey].path;
                     scriptBtn.href = 'https://cju-media.github.io/Tech-Info/Worship Scripts/' + path;
                     scriptBtn.target = '_blank';
                     scriptBtn.className = 'event-modal-sheet-button';
@@ -1029,7 +1056,8 @@
                 const owMonth = String(event.dateObj.getMonth() + 1);
                 const owDay = String(event.dateObj.getDate());
                 const owYear = String(event.dateObj.getFullYear()).slice(-2);
-                const owDateKey = `${owMonth}-${owDay}-${owYear}`;
+                // Timed services have their own OW too ("12-24-26-8pm", "12-24-26-530pm")
+                const owDateKey = `${owMonth}-${owDay}-${owYear}` + (isTimedService ? `-${serviceTime.replace(':', '')}` : '');
 
                 if (owScripts[owDateKey]) {
                     const owBtn = document.createElement('a');
