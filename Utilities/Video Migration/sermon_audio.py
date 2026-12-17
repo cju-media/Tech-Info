@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 import time
+from concurrent.futures import ThreadPoolExecutor
 
 import requests
 
@@ -64,10 +65,14 @@ MIN_SERMON_SECONDS = 3 * 60
 MAX_SERMON_SECONDS = 75 * 60
 
 # Finding the sermon by ear, when neither the description nor timings.txt has a
-# usable Sermon line. Gemini gets the whole service for rough times, then a clip
-# of BOUNDARY_WINDOW_SECONDS either side of each end to place it exactly.
+# usable Sermon line. Gemini labels the service in pieces of CHUNK_SECONDS (asked
+# about two hours at once, it puts times many minutes off), and sermon stretches
+# less than SERMON_GAP_SECONDS apart are joined. Then a clip of
+# BOUNDARY_WINDOW_SECONDS either side of each end places it exactly.
+CHUNK_SECONDS = 10 * 60
+CHUNK_WORKERS = 4
+SERMON_GAP_SECONDS = 90
 BOUNDARY_WINDOW_SECONDS = 3 * 60
-FILE_READY_TIMEOUT_SECONDS = 5 * 60
 GEMINI_BASE = 'https://generativelanguage.googleapis.com'
 
 _TIMING_LINE = re.compile(r'^\s*((?:\d+:)?\d{1,2}:\d{2})\s+(.*\S)\s*$')
@@ -231,7 +236,7 @@ def _ask_gemini(prompt, audio_part, api_key, retries=3):
     """Gemini's text reply to a prompt about one piece of audio."""
     body = {
         'contents': [{'parts': [{'text': prompt}, audio_part]}],
-        'generationConfig': {'temperature': 0},
+        'generationConfig': {'temperature': 0, 'responseMimeType': 'application/json'},
     }
     url = f'{GEMINI_BASE}/v1beta/models/{GEMINI_MODEL}:generateContent'
     for attempt in range(1, retries + 1):
@@ -243,7 +248,7 @@ def _ask_gemini(prompt, audio_part, api_key, retries=3):
         response.raise_for_status()
         break
     parts = response.json()['candidates'][0]['content']['parts']
-    return ''.join(part.get('text', '') for part in parts)
+    return ''.join(part.get('text', '') for part in parts if not part.get('thought'))
 
 
 def _inline_audio(clip_path):
@@ -331,19 +336,23 @@ def trim_trailing_silence(audio_path, start, end):
     return new_end
 
 
-SERVICE_PROMPT = """This audio is a complete church service: organ music, hymns, choir \
-anthems, prayers, scripture readings, announcements and one sermon.
+CHUNK_PROMPT = """This is one piece of a recording of a church service. The service has \
+organ music, hymns, choir anthems, prayers, scripture readings, announcements and one sermon \
+(one preacher talking at length, usually 10 to 30 minutes). {hint}This piece may hold all, \
+part or none of the sermon, and it may begin or end in the middle of it.
 
-Find the sermon: one preacher talking at length (usually 10 to 30 minutes), after the \
-scripture readings. {hint}Prayers, readings, welcomes, announcements and choir music are \
-NOT the sermon.
-
-Give the time the preacher starts the sermon and the time they finish it, measured from \
-the beginning of the audio and written as "H:MM:SS". If you cannot find a sermon, use null \
-for both.
+List everything in this piece in order, as stretches with start and end times measured from \
+the beginning of this piece and written as "MM:SS". Give each stretch one kind:
+- "sermon": the preacher preaching (reflecting, teaching, telling stories), including a \
+scripture or poem quoted partway through and a closing "Amen"
+- "reading": a scripture or other text read aloud before the sermon
+- "prayer": prayers, including the prayers of the people and the offering prayer
+- "talk": welcomes, announcements, introductions and conversation
+- "music": singing, choir, organ or other instruments
+- "silence"
 
 Respond with ONLY compact JSON, no markdown fences:
-{{"start": "1:05:10", "end": "1:21:40"}}"""
+{{"stretches": [{{"start": "00:00", "end": "03:10", "kind": "music"}}]}}"""
 
 START_PROMPT = """This is a short clip from a church service. Somewhere in it a preacher \
 begins the sermon. {hint}Before that there may be a scripture reading, a prayer or music, \
@@ -379,62 +388,54 @@ def parse_times(text, *keys):
         raise ValueError(f"no usable time in Gemini's reply {text[:200]!r}") from e
 
 
-def _extract_mp3(audio_path, out_path, bitrate, start=None, length=None):
-    window = [] if start is None else ['-ss', str(start), '-t', str(length)]
-    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', *window, '-i', audio_path,
+def _extract_mp3(audio_path, out_path, bitrate, start, length):
+    subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-ss', str(start), '-t', str(length), '-i', audio_path,
                     '-vn', '-ac', '1', '-ar', '16000', '-c:a', 'libmp3lame', '-b:a', bitrate, out_path],
                    check=True)
 
 
-def _upload_to_gemini(path, api_key):
-    """Upload through the Files API (a whole service is too big to send inline).
-    Returns the file resource once Gemini has finished processing it."""
-    headers = {'x-goog-api-key': api_key}
-    started = requests.post(f'{GEMINI_BASE}/upload/v1beta/files', headers={
-        **headers,
-        'X-Goog-Upload-Protocol': 'resumable',
-        'X-Goog-Upload-Command': 'start',
-        'X-Goog-Upload-Header-Content-Length': str(os.path.getsize(path)),
-        'X-Goog-Upload-Header-Content-Type': 'audio/mp3',
-    }, json={'file': {'display_name': 'service-audio'}}, timeout=60)
-    started.raise_for_status()
-    with open(path, 'rb') as f:
-        sent = requests.post(started.headers['X-Goog-Upload-URL'], headers={
-            **headers, 'X-Goog-Upload-Offset': '0', 'X-Goog-Upload-Command': 'upload, finalize',
-        }, data=f, timeout=600)
-    sent.raise_for_status()
-    info = sent.json()['file']
-
-    deadline = time.monotonic() + FILE_READY_TIMEOUT_SECONDS
-    while info.get('state') == 'PROCESSING':
-        if time.monotonic() > deadline:
-            raise ValueError("Gemini took too long to process the audio")
-        time.sleep(5)
-        polled = requests.get(f"{GEMINI_BASE}/v1beta/{info['name']}", headers=headers, timeout=60)
-        polled.raise_for_status()
-        info = polled.json()
-    if info.get('state') != 'ACTIVE':
-        raise ValueError(f"Gemini could not process the audio (state {info.get('state')})")
-    return info
+def parse_sermon_stretches(text, length):
+    """[(start, end), ...] of the "sermon" stretches in one piece; ValueError if unusable."""
+    cleaned = re.sub(r'^```(?:json)?|```$', '', text.strip(), flags=re.M).strip()
+    try:
+        stretches = [(_seconds(row['start']), _seconds(row['end']))
+                     for row in json.loads(cleaned)['stretches'] if row['kind'] == 'sermon']
+    except (ValueError, KeyError, TypeError) as e:
+        raise ValueError(f"could not read Gemini's labels {text[:200]!r}") from e
+    return [(a, min(b, length)) for a, b in stretches if a < min(b, length)]
 
 
-def ask_gemini_for_sermon(audio_path, hint, api_key):
-    """Rough (start, end) of the sermon in the whole service, in seconds."""
-    with tempfile.TemporaryDirectory() as work_dir:
-        path = os.path.join(work_dir, 'service.mp3')
-        _extract_mp3(audio_path, path, '24k')
-        info = _upload_to_gemini(path, api_key)
-        try:
-            reply = _ask_gemini(SERVICE_PROMPT.format(hint=hint), {
-                'file_data': {'mime_type': 'audio/mp3', 'file_uri': info['uri']}}, api_key)
-        finally:
-            try:  # Gemini deletes it after 48 hours anyway.
-                requests.delete(f"{GEMINI_BASE}/v1beta/{info['name']}",
-                                headers={'x-goog-api-key': api_key}, timeout=30)
-            except requests.RequestException:
-                pass
-    start, end = parse_times(reply, 'start', 'end')
+def longest_sermon(stretches):
+    """The longest run of sermon stretches, joining gaps under SERMON_GAP_SECONDS."""
+    runs = []
+    for start, end in sorted(stretches):
+        if runs and start - runs[-1][1] <= SERMON_GAP_SECONDS:
+            runs[-1][1] = max(runs[-1][1], end)
+        else:
+            runs.append([start, end])
+    if not runs:
+        raise ValueError("Gemini heard no sermon")
+    start, end = max(runs, key=lambda run: run[1] - run[0])
     return start, end
+
+
+def ask_gemini_for_sermon(audio_path, hint, duration, api_key):
+    """Rough (start, end) of the sermon in the whole service, in seconds."""
+    def label(offset):
+        length = min(CHUNK_SECONDS, duration - offset)
+        with tempfile.TemporaryDirectory() as work_dir:
+            path = os.path.join(work_dir, 'piece.mp3')
+            _extract_mp3(audio_path, path, '48k', offset, length)
+            found = parse_sermon_stretches(
+                _ask_gemini(CHUNK_PROMPT.format(hint=hint), _inline_audio(path), api_key), length)
+        return [(offset + a, offset + b) for a, b in found]
+
+    offsets = range(0, int(duration), CHUNK_SECONDS)
+    with ThreadPoolExecutor(max_workers=CHUNK_WORKERS) as pool:
+        stretches = [stretch for found in pool.map(label, offsets) for stretch in found]
+    print("Gemini labelled as sermon: {}".format(
+        ", ".join(f"{a:.0f}-{b:.0f}" for a, b in stretches) or "nothing"))
+    return longest_sermon(stretches)
 
 
 def ask_gemini_for_boundary(audio_path, around, duration, prompt, api_key):
@@ -459,10 +460,8 @@ def find_sermon_by_ear(audio_path, sermon_title=''):
     hint = f'Its title and preacher are: {sermon_title}. ' if sermon_title else ''
     duration = probe_duration(audio_path)
     try:
-        rough_start, rough_end = ask_gemini_for_sermon(audio_path, hint, api_key)
+        rough_start, rough_end = ask_gemini_for_sermon(audio_path, hint, duration, api_key)
         print(f"Gemini hears the sermon at about {rough_start:.0f}s-{rough_end:.0f}s.")
-        if rough_end > duration + 5:
-            raise ValueError("Gemini's times run past the end of the stream")
         check_span(rough_start, rough_end)
         start = ask_gemini_for_boundary(
             audio_path, rough_start, duration, START_PROMPT.format(hint=hint), api_key)

@@ -9,7 +9,8 @@ import unittest
 from unittest import mock
 
 import sermon_audio
-from sermon_audio import choose_sermon_span, find_sermon_by_ear, parse_times
+from sermon_audio import (choose_sermon_span, find_sermon_by_ear, longest_sermon,
+                          parse_sermon_stretches, parse_times)
 
 # 2026-12-13: the next item was tapped 18 seconds into the sermon. The YouTube
 # description was corrected by hand; timings.txt was not.
@@ -74,6 +75,39 @@ class ParseTimesTests(unittest.TestCase):
                 parse_times(reply, 'time')
 
 
+class StretchTests(unittest.TestCase):
+    def test_keeps_only_sermon_and_clamps_to_the_piece(self):
+        reply = ('{"stretches": [{"start": "00:00", "end": "03:00", "kind": "reading"},'
+                 '{"start": "03:10", "end": "10:30", "kind": "sermon"}]}')
+        self.assertEqual(parse_sermon_stretches(reply, 600), [(190, 600)])
+
+    def test_garbage_is_an_error(self):
+        for reply in ('no idea', '{}', '{"stretches": [{"kind": "sermon"}]}'):
+            with self.assertRaises(ValueError):
+                parse_sermon_stretches(reply, 600)
+
+    def test_joins_across_pieces_and_ignores_a_stray_stretch(self):
+        self.assertEqual(longest_sermon([(100, 160), (4146, 4200), (4200, 4790), (4830, 4842)]),
+                         (4146, 4842))
+
+    def test_a_long_gap_is_not_joined(self):
+        self.assertEqual(longest_sermon([(0, 300), (500, 1300)]), (500, 1300))
+
+    def test_no_sermon_is_an_error(self):
+        with self.assertRaises(ValueError):
+            longest_sermon([])
+
+    def test_pieces_are_offset_into_the_service(self):
+        replies = {0: '{"stretches": []}',
+                   600: '{"stretches": [{"start": "05:00", "end": "10:00", "kind": "sermon"}]}',
+                   1200: '{"stretches": [{"start": "00:00", "end": "04:00", "kind": "sermon"}]}'}
+        with mock.patch.object(sermon_audio, '_extract_mp3',
+                               side_effect=lambda a, out, b, start, n: open(out, 'w').write(str(start))), \
+                mock.patch.object(sermon_audio, '_inline_audio', side_effect=lambda p: int(open(p).read())), \
+                mock.patch.object(sermon_audio, '_ask_gemini', side_effect=lambda q, piece, k: replies[piece]):
+            self.assertEqual(sermon_audio.ask_gemini_for_sermon('audio', '', 1500.0, 'k'), (900, 1440))
+
+
 class FindByEarTests(unittest.TestCase):
     def find(self, rough, replies, key='k'):
         """Run with Gemini's rough span and its replies for the two boundary clips."""
@@ -100,9 +134,8 @@ class FindByEarTests(unittest.TestCase):
             self.find((4140, 4970), ['{"time": "09:00"}'])
 
     def test_implausible_rough_times_are_an_error(self):
-        for rough in ((4140, 4150), (4140, 9999)):
-            with self.assertRaises(ValueError):
-                self.find(rough, [])
+        with self.assertRaises(ValueError):
+            self.find((4140, 4150), [])
 
     def test_network_failure_is_a_value_error(self):
         with self.assertRaises(ValueError):
