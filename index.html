@@ -371,6 +371,25 @@
         .event-modal-sheet-button:hover {
             background-color: #218838;
         }
+        .tech-link-button {
+            background-color: #007bff;
+            color: white !important;
+            padding: 8px 14px;
+            margin: 4px 0;
+            text-decoration: none !important;
+            border-radius: 5px;
+            font-size: 14px;
+            font-weight: bold;
+            display: inline-block;
+            max-width: 100%;
+            box-sizing: border-box;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            transition: background-color 0.3s;
+        }
+        .tech-link-button:hover {
+            background-color: #0056b3;
+        }
 
         @media screen and (max-width: 768px) {
             .upcoming-events-table {
@@ -706,6 +725,19 @@
             })
             .catch(error => console.error('Error fetching OW scripts:', error));
 
+        // Links in the sheet's Tech column (see techInnerHtml)
+        let techLinks = [];
+        fetch('https://cju-media.github.io/Tech-Info/Utilities/Scheduling/Event Data/tech_links.json')
+            .then(response => response.json())
+            .then(data => {
+                techLinks = data;
+                document.querySelectorAll('.tech-content').forEach(el => {
+                    const event = allEvents.find(e => e.sheetRow === Number(el.dataset.sheetRow));
+                    if (event) el.innerHTML = techInnerHtml(event);
+                });
+            })
+            .catch(error => console.error('Error fetching tech links:', error));
+
 
         window.applyFilter = function() {
             const filterValue = document.getElementById('assignment-filter').value.toLowerCase();
@@ -720,6 +752,48 @@
         // literal newlines; convert those to <br> the same way speakerInfo already is.
         function formatMultiline(text) {
             return (text || '').toString().replace(/\r\n|\n/g, '<br>');
+        }
+
+        function escapeHtml(text) {
+            return text.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        }
+
+        function techLinkButton(label, url) {
+            // stopPropagation: on a card, the click would also open the event modal
+            return `<a class="tech-link-button" href="${escapeHtml(url)}" target="_blank" rel="noopener" onclick="event.stopPropagation()">${escapeHtml(label)}</a>`;
+        }
+
+        // Plain Tech text, with any bare URL typed into the cell turned into a button.
+        function techTextHtml(text) {
+            return text.split(/(https?:\/\/[^\s<>"]*[^\s<>".,;:!?)\]])/i).map((part, i) => {
+                if (i % 2 === 0) return formatMultiline(escapeHtml(part));
+                const label = /^https?:\/\/docs\.google\.com\/document\//i.test(part)
+                    ? 'Open Google Doc'
+                    : 'Open ' + part.replace(/^https?:\/\/(www\.)?/i, '').split(/[\/?#]/)[0];
+                return techLinkButton(label, part);
+            }).join('');
+        }
+
+        // Tech cell as HTML with its links as buttons. The gviz feed drops the target of
+        // smart chips and linked words, so those come from tech_links.json (sync_tech_links.py).
+        function techInnerHtml(event) {
+            const same = (a, b) => String(a).replace(/\s+/g, ' ').trim() === String(b).replace(/\s+/g, ' ').trim();
+            const entry = techLinks.find(e => same(e.date, event.dateStr) && same(e.event, event.name) && same(e.tech, event.tech));
+            let rest = String(event.tech || '');
+            let html = '';
+            (entry ? entry.links : []).forEach(link => {
+                const at = rest.indexOf(link.text);
+                if (at === -1 || !/^https?:\/\//i.test(link.url)) return;
+                html += techTextHtml(rest.slice(0, at));
+                html += /^https?:\/\//i.test(link.text) ? techTextHtml(link.url) : techLinkButton(link.text, link.url);
+                rest = rest.slice(at + link.text.length);
+            });
+            return html + techTextHtml(rest);
+        }
+
+        // The wrapper lets the tech_links.json fetch fill in anything already on screen.
+        function techHtml(event) {
+            return `<span class="tech-content" data-sheet-row="${event.sheetRow}">${techInnerHtml(event)}</span>`;
         }
 
         window.openModal = function(eventId) {
@@ -867,7 +941,7 @@
 
                         ${hasTech ? `
                         <label style="display:block;text-align:left;font-weight:bold;">Tech (from schedule sheet, read-only):</label>
-                        <div style="width:100%;margin-bottom:10px;padding:6px;background:#fff;border:1px solid #ccc;border-radius:4px;text-align:left;box-sizing:border-box;">${formatMultiline(event.tech)}</div>
+                        <div style="width:100%;margin-bottom:10px;padding:6px;background:#fff;border:1px solid #ccc;border-radius:4px;text-align:left;box-sizing:border-box;">${techHtml(event)}</div>
                         ` : ''}
 
                         <button onclick="saveOverrides(event, '${dateKey}', true)" class="event-modal-sheet-button" style="background-color:#dc3545;width:100%;">Save Overrides</button>
@@ -897,7 +971,7 @@
 
                     // Tech goes last, directly under Mic Assignment (the speakerInfo block above)
                     if (hasTech) {
-                        notesHtml += '<hr style="margin: 10px 0; border: 0; border-top: 1px solid #ddd;"><strong>Tech:</strong><br>' + formatMultiline(event.tech);
+                        notesHtml += '<hr style="margin: 10px 0; border: 0; border-top: 1px solid #ddd;"><strong>Tech:</strong><br>' + techHtml(event);
                     }
 
                     notesSection.innerHTML = notesHtml;
@@ -960,7 +1034,7 @@
                 techSection.style.borderRadius = '5px';
                 techSection.style.fontSize = '14px';
                 techSection.style.textAlign = 'center';
-                techSection.innerHTML = '<strong>Tech:</strong><br>' + formatMultiline(event.tech);
+                techSection.innerHTML = '<strong>Tech:</strong><br>' + techHtml(event);
                 buttonContainer.insertBefore(techSection, buttonContainer.firstChild);
             }
 
@@ -1309,7 +1383,11 @@
 
                                 const valueDiv = document.createElement('div');
                                 valueDiv.className = 'event-card-value';
-                                valueDiv.textContent = item.value;
+                                if (item.label === 'Tech') {
+                                    valueDiv.innerHTML = techHtml(event);
+                                } else {
+                                    valueDiv.textContent = item.value;
+                                }
 
                                 cardRow.appendChild(labelDiv);
                                 cardRow.appendChild(valueDiv);

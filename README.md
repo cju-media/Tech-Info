@@ -169,6 +169,10 @@ Supporting scripts:
   published Outlook calendar event's description into column L ("Event Notes")
   of the sheet; Gemini matches calendar events to sheet rows, cached in
   `calendar_notes_state.json`.
+- **`sync_tech_links.py`** (`sync_tech_links.yml`, hourly) — publishes the links
+  in the sheet's Tech column (smart chips, linked words) to `tech_links.json`,
+  which `index.html` shows as buttons on the matching event. The public sheet
+  feed the page uses returns only the link text, not its address.
 - **`draft_upcoming_events.py`** (`draft_upcoming_events.yml`, daily) — builds a
   copy-paste draft of upcoming events (Outlook `.ics` feed via Gemini, plus
   synthesized weekly "Worship Service" rows) into `event_draft.json`; nothing
@@ -381,6 +385,7 @@ All under `.github/workflows/`. Most also expose `workflow_dispatch` with a
 | `imessage_notifications.yml` | hourly; many `repository_dispatch` types | self-hosted macOS |
 | `mark_past_sheet_events.yml` | daily 09:00 UTC | ubuntu |
 | `sync_calendar_notes.yml` | daily 09:30 UTC | ubuntu |
+| `sync_tech_links.yml` | hourly | ubuntu |
 | `draft_upcoming_events.yml` | daily 09:45 UTC | ubuntu |
 | `cleanup_events_folder.yml` | daily 09:15 UTC | ubuntu |
 | `dedupe_events_folder.yml` | manual | ubuntu |
@@ -583,6 +588,8 @@ S4(["Google Sheet<br/>Team Schedule"])
     M2[sync_calendar_notes]
     M3[draft_upcoming_events]
     M4[move_draft_to_sheet]
+    M5[sync_tech_links]
+    T5[("tech_links.json")]
     T4[("event_draft.json")]
     E1[imessage_notifications]
     S4 --> M1
@@ -595,8 +602,10 @@ S4(["Google Sheet<br/>Team Schedule"])
     M3 --> T4
     T4 -->|"event-draft.html: check out rows"| M4
     M4 -->|Inserts rows in date order| S4
-    class M1,M2,M3,M4,E1 wf
-    class S4,S6,T4 ext
+    S4 -->|Tech column links| M5
+    M5 --> T5
+    class M1,M2,M3,M4,M5,E1 wf
+    class S4,S6,T4,T5 ext
     classDef wf fill:#edf2e0,stroke:#6d9a00,stroke-width:1.5px
     classDef ext fill:#fff,stroke:#888,stroke-dasharray:4 3
     linkStyle default stroke:#6d9a00,stroke-width:2px

@@ -448,6 +448,8 @@ S4(["Google Sheet<br/>Team Schedule"])
     M2[sync_calendar_notes]
     M3[draft_upcoming_events]
     M4[move_draft_to_sheet]
+    M5[sync_tech_links]
+    T5[("tech_links.json")]
     T4[("event_draft.json")]
     E1[imessage_notifications]
     S4 --> M1
@@ -460,14 +462,17 @@ S4(["Google Sheet<br/>Team Schedule"])
     M3 --> T4
     T4 -->|"event-draft.html: check out rows"| M4
     M4 -->|Inserts rows in date order| S4
-    class M1,M2,M3,M4,E1 wf
-    class S4,S6,T4 ext
+    S4 -->|Tech column links| M5
+    M5 --> T5
+    class M1,M2,M3,M4,M5,E1 wf
+    class S4,S6,T4,T5 ext
     classDef wf fill:#edf2e0,stroke:#6d9a00,stroke-width:1.5px
     classDef ext fill:#fff,stroke:#888,stroke-dasharray:4 3
     linkStyle default stroke:#6d9a00,stroke-width:2px
     click M1 href "#mark_past_sheet_events" "Daily: strikes through and reddens past-dated rows on the master Tech Schedule sheet"
     click M2 href "#sync_calendar_notes" "Daily: copies each Outlook calendar event description into column L (Event Notes) of the sheet, matched by Gemini"
     click M3 href "#draft_upcoming_events" "Daily: builds a copy-paste draft of upcoming events from the Outlook feed into event_draft.json"
+    click M5 href "#sync_tech_links" "Hourly: publishes links from the sheet's Tech column to tech_links.json, shown as buttons on the Tech Info page"
     click M4 href "#move_draft_to_sheet" "Manual dispatch from event-draft.html: inserts checked-out draft rows into the sheet and removes them from event_draft.json"
     click E1 href "#imessage_notifications" "Sends iMessage reminders/updates via self-hosted macOS runner (osascript). Also handles ad-hoc test messages via a manual-dispatch input, folded in from the former standalone test_imessage workflow"
             </div>
