@@ -1,9 +1,9 @@
 {
   "last_run": {
-    "at": "2026-12-17T18:25:41-08:00",
+    "at": "2026-12-17T18:26:17-08:00",
     "trigger": "manual",
     "status": "picked",
-    "message": "Using #114F8F (blue) for Thursday, December 24 at 5pm. Saved to iCloud (12-24-26 5pm). Sent to Drive (Worship Service, for that service's own folder and livestream; there's no Sermon Series graphic for it). The livestream gets it as soon as its title and description are ready."
+    "message": "Using #114E8E (blue) for Thursday, December 24 at 8pm. Saved to iCloud (12-24-26 8pm). Sent to Drive (Worship Service, for that service's own folder and livestream; there's no Sermon Series graphic for it). The livestream gets it as soon as its title and description are ready."
   },
   "builds": {
     "12-20-26": {
@@ -175,7 +175,13 @@
           "service": "fccla/status/12-24-26_8pm_1217-1819/3-service.jpg"
         }
       ],
-      "pick": null,
+      "pick": {
+        "n": 1,
+        "hex": "#114E8E",
+        "label": "blue, 44% of the photo's color",
+        "at": "2026-12-17T18:26:17-08:00",
+        "drive": "sent"
+      },
       "heading": [
         "Candlelight Christmas Eve"
       ],
