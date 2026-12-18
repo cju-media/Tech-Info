@@ -1,9 +1,9 @@
 {
   "last_run": {
-    "at": "2026-12-17T18:47:49-08:00",
-    "trigger": "manual",
-    "status": "built",
-    "message": "Title graphics for Thursday, December 24 at 11pm (Worship Service only) are ready to pick (link below).\n1 blue #114E8E \u00b7 2 orange #D77F45 \u00b7 3 green #106F4A"
+    "at": "2026-12-17T18:50:57-08:00",
+    "trigger": "pick",
+    "status": "picked",
+    "message": "Using #D77F45 (orange) for Thursday, December 24 at 11pm. Saved to iCloud (12-24-26 11pm). Sent to Drive (Worship Service, for that service's own folder and livestream; there's no Sermon Series graphic for it). The livestream gets it as soon as its title and description are ready."
   },
   "builds": {
     "12-20-26": {
@@ -232,7 +232,13 @@
           "service": "fccla/status/12-24-26_11pm_1217-1847/3-service.jpg"
         }
       ],
-      "pick": null,
+      "pick": {
+        "n": 2,
+        "hex": "#D77F45",
+        "label": "orange, 24% of the photo's color",
+        "at": "2026-12-17T18:50:57-08:00",
+        "drive": "sent"
+      },
       "heading": [
         "Christmas Eve Candlelight & Communion"
       ],
