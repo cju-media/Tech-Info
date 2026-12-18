@@ -15,12 +15,11 @@
             "mo-12-21-2026-kenneth-maggie-hsu-wedding",
             "th-12-24-2026-christmas-eve-11pm-service",
             "th-12-24-2026-christmas-eve-8pm-service",
-            "th-12-24-2026-christmas-eve-fkf-service",
+            "th-12-24-2026-christmas-eve-5pm-service",
             "su-1-10-2027-worship-service",
             "su-1-24-2027-worship-service"
         ],
         "Kaspar": [
-            "th-12-17-2026-winter-sing-rehearsal",
             "fr-12-18-2026-winter-sing",
             "su-1-10-2027-worship-service",
             "sa-1-16-2027-wei-chuan-wang-yanting-li-wedding"
@@ -35,7 +34,7 @@
             "sa-12-19-2026-shuai-zhang-xuan-wu-wedding",
             "su-12-20-2026-pageant-dress-rehearsal",
             "mo-12-21-2026-sound-bath-meditation",
-            "th-12-24-2026-christmas-eve-fkf-service",
+            "th-12-24-2026-christmas-eve-5pm-service",
             "su-12-27-2026-worship-service",
             "su-1-3-2027-worship-service",
             "su-1-17-2027-worship-service",
@@ -63,10 +62,20 @@
             "name": "Wei-Chuan Wang & Yanting Li Wedding",
             "call_time": "11:00am-2:00pm"
         },
+        "fr-1-15-2027-afghan-music-trio-concert": {
+            "date": "2027-01-15",
+            "name": "Afghan Music Trio Concert",
+            "call_time": "4:30pm-9:00pm"
+        },
         "su-1-10-2027-worship-service": {
             "date": "2027-01-10",
             "name": "Worship Service",
             "call_time": "8:45am-12:30pm"
+        },
+        "we-1-6-2027-weiqian-jiang-lan-zhang-wedding": {
+            "date": "2027-01-06",
+            "name": "Weiqian Jiang & Lan Zhang Wedding",
+            "call_time": "11:00am-2:00pm"
         },
         "su-1-3-2027-worship-service": {
             "date": "2027-01-03",
@@ -88,9 +97,9 @@
             "name": "Christmas Eve 8pm Service",
             "call_time": "5:00pm-10:00pm"
         },
-        "th-12-24-2026-christmas-eve-fkf-service": {
+        "th-12-24-2026-christmas-eve-5pm-service": {
             "date": "2026-12-24",
-            "name": "Christmas Eve FKF Service",
+            "name": "Christmas Eve 5pm Service",
             "call_time": "2:00pm-6:00pm"
         },
         "tu-12-22-2026-christmas-eve-8pm-rehearsal": {
@@ -127,11 +136,6 @@
             "date": "2026-12-18",
             "name": "Winter Sing",
             "call_time": "7:30am-11:00am"
-        },
-        "th-12-17-2026-winter-sing-rehearsal": {
-            "date": "2026-12-17",
-            "name": "Winter Sing Rehearsal",
-            "call_time": "7:00am-11:00am"
         }
     }
 }
