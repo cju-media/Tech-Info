@@ -118,7 +118,7 @@
         "",
         ""
       ],
-      "note": "from calendar: VOX Femina concert: Her City. Her\u00a0Song."
+      "note": "from calendar: VOX Femina concert: Her City. Her Song."
     },
     {
       "kind": "event",
@@ -220,7 +220,7 @@
         "",
         ""
       ],
-      "note": "from calendar: Film screening:\u00a0Land of Canaan"
+      "note": "from calendar: Film screening: Land of Canaan"
     },
     {
       "kind": "event",
@@ -318,62 +318,11 @@
         "1",
         "",
         "",
-        "3:00pm \u2014 Vendors Access to Ceremony Area (Main Sanctuary)/ Wedding Party Arrival / Pre-Ceremony Prep & Photos\n3:45pm \u2014 Invite Time / Guests Begin to Arrive\n4:00pm  \u2014 Organ Prelude\n4:15pm \u2014 Processional and Actual Ceremony\n5:00pm \u2014 Post-Ceremony Photos",
+        "3:00pm — Vendors Access to Ceremony Area (Main Sanctuary)/ Wedding Party Arrival / Pre-Ceremony Prep & Photos\n3:45pm — Invite Time / Guests Begin to Arrive\n4:00pm  — Organ Prelude\n4:15pm — Processional and Actual Ceremony\n5:00pm — Post-Ceremony Photos",
         "",
         "Weddings"
       ],
       "note": "from calendar: Ceremony: Jianqiang Li & Meiru Qu"
-    },
-    {
-      "kind": "divider",
-      "cells": [
-        "JANUARY",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        "",
-        ""
-      ],
-      "note": ""
-    },
-    {
-      "kind": "event",
-      "cells": [
-        "FR 1/15/2027",
-        "Afghan Music Trio Concert",
-        "Sanctuary / Forecourt",
-        "4:30pm-9:00pm",
-        "Concert",
-        "1",
-        "",
-        "",
-        "4.30 load and soundcheck\nDoors 6.30\nShow 7.30 to 9pm",
-        "",
-        ""
-      ],
-      "note": "from calendar: Hold for concert: Afghan music trio"
-    },
-    {
-      "kind": "event",
-      "cells": [
-        "WE 1/6/2027",
-        "Weiqian Jiang & Lan Zhang Wedding",
-        "Sanctuary / Forecourt",
-        "11:00am-2:00pm",
-        "Wedding",
-        "1",
-        "",
-        "",
-        "11am Access to venue\n12pm Organ prelude\n12:15 Actual\n2pm Hard Out",
-        "",
-        "Weddings"
-      ],
-      "note": "from calendar: Ceremony | 1.06.27 Weiqian Jiang & Lan Zhang"
     },
     {
       "kind": "divider",
