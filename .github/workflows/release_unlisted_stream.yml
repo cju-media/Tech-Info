@@ -50,4 +50,6 @@ jobs:
         env:
           YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
           ORDER_NOT_AFTER: '2026-12-31'
+          # The 5pm children's service (unlisted; link already public on the OW page) shows 3-6pm 12/24.
+          SHOW_BETWEEN: ykDHiyGqRv0 2026-12-24T15:00 2026-12-24T18:00
         run: python "Youtube Processing/order_worship_playlist.py"

@@ -32,6 +32,13 @@ class FakeYT:
                                         "snippet": {"position": i, "title": "T " + v,
                                                     "resourceId": {"kind": "youtube#video", "videoId": v}}}
                                        for i, v in enumerate(fake.order)]})
+            def insert(self, part, body):
+                fake.order.insert(body["snippet"]["position"], body["snippet"]["resourceId"]["videoId"])
+                fake.updates.append(("insert", body["snippet"]["resourceId"]["videoId"]))
+                return Call({})
+            def delete(self, id):
+                fake.order.remove(id[3:]); fake.updates.append(("delete", id[3:]))
+                return Call({})
             def update(self, part, body):
                 v = body["snippet"]["resourceId"]["videoId"]
                 fake.updates.append((v, body["snippet"]["position"]))
@@ -92,6 +99,45 @@ class Order(unittest.TestCase):
         yt = FakeYT(["n27", "e11", "e8"], XMAS_EVE)
         owp.main(datetime.datetime(2027, 12, 24, 19, 0, tzinfo=owp.TZ), yt)
         self.assertEqual(yt.updates, [])
+
+
+FIVE = video("e5", "upcoming", "2026-12-25T00:45:00Z")
+WIN = "e5 2026-12-24T15:00 2026-12-24T18:00"
+
+
+def at(h, m=0, d=24):
+    return datetime.datetime(2026, 12, d, h, m, tzinfo=owp.TZ)
+
+
+class Window(unittest.TestCase):
+    def setUp(self):
+        os.environ["ORDER_NOT_AFTER"] = "2026-12-31"
+        os.environ["SHOW_BETWEEN"] = WIN
+
+    def tearDown(self):
+        del os.environ["SHOW_BETWEEN"]
+
+    def test_before_3pm_the_8pm_is_on_top_and_the_5pm_is_out(self):
+        yt = FakeYT(["n27", "e11", "e8", "a4"], XMAS_EVE + [FIVE])
+        owp.main(at(14, 59), yt)
+        self.assertEqual(yt.order[0], "e8"); self.assertNotIn("e5", yt.order)
+
+    def test_at_3pm_the_5pm_goes_on_top(self):
+        yt = FakeYT(["e8", "n27", "e11", "a4"], XMAS_EVE + [FIVE])
+        owp.main(at(15), yt)
+        self.assertEqual(yt.order[0], "e5")
+
+    def test_during_the_window_it_stays_on_top_even_live(self):
+        five = video("e5", "live", "2026-12-25T00:45:00Z", "2026-12-25T00:44:00Z")
+        yt = FakeYT(["e5", "e8", "e11"], XMAS_EVE + [five])
+        owp.main(at(17, 30), yt)
+        self.assertEqual(yt.updates, [])
+
+    def test_at_6pm_it_comes_out_and_the_8pm_goes_on_top(self):
+        five = video("e5", "live", "2026-12-25T00:45:00Z", "2026-12-25T00:44:00Z")
+        yt = FakeYT(["e5", "e11", "e8"], XMAS_EVE + [five])
+        owp.main(at(18), yt)
+        self.assertNotIn("e5", yt.order); self.assertEqual(yt.order[0], "e8")
 
 
 if __name__ == "__main__":

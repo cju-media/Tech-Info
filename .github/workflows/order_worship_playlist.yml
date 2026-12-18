@@ -12,6 +12,8 @@ on:
   workflow_dispatch:
   schedule:
     - cron: '30 1 21 12 *'    # 5:30pm PST 12/20, after the release
+    - cron: '0 23 24 12 *'    # 3:00pm 12/24, the 5pm goes on top
+    - cron: '0 2 25 12 *'     # 6:00pm 12/24, the 5pm comes out
     - cron: '0 3 25 12 *'     # 7:00pm 12/24
     - cron: '0 6 25 12 *'     # 10:00pm 12/24
     - cron: '45 8 25 12 *'    # 12:45am 12/25
@@ -36,6 +38,8 @@ jobs:
         env:
           YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
           ORDER_NOT_AFTER: '2026-12-31'
+          # The 5pm children's service (unlisted; link already public on the OW page) shows 3-6pm 12/24.
+          SHOW_BETWEEN: ykDHiyGqRv0 2026-12-24T15:00 2026-12-24T18:00
         run: python "Youtube Processing/order_worship_playlist.py"
       - name: Refresh the Watch Stream button's redirect
         continue-on-error: true
