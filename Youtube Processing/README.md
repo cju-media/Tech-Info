@@ -71,3 +71,19 @@ Every OW gets its own generated folder, `Worship Scripts/services/<key>/` (title
 - **Thumbnails:** drop each one on the dashboard. The livestream settings list the upcoming services and pre-select the next one without a thumbnail; left untouched, the uploader works out the service itself from the filename (`..._12-24-26_530pm.jpg`), else by having Gemini read the date, time and name on the image, and holds the thumbnail and sends a text if it can't tell. Pick a service in the settings to skip the check. Each service gets its own Drive folder (`12-24-2026 5:30pm`) and its own stream, created as soon as its OW has been processed.
 - **Live set:** `service-titles/`, `Description.txt` and `chapters.txt` hold the next service, switching an hour before the next one starts (or 3 hours after the last one started), never mid-stream. On Christmas Eve that's 5:30 → 8pm at 7pm → 11pm at 10pm → the Sunday at 2am.
 - **Timings:** each push is filed under the stream that ended most recently, so the server works the same on any day a service streams; it follows the soonest upcoming stream and stays on one that just ended until its timings are pushed.
+
+## Unlisted Streams Released Later
+
+A stream can be made by hand, unlisted and kept off the worship playlist, and
+made public later. `.github/workflows/release_unlisted_stream.yml` runs
+`release_unlisted_stream.py` on a schedule: it finds the stream by its exact
+title and scheduled start (so the unlisted link never goes in this public
+repo), makes it public and adds it to the playlist. Running it again changes
+nothing, and after `RELEASE_NOT_AFTER` it does nothing, so a yearly cron is
+harmless. To release a different stream, change the workflow's `RELEASE_*`
+values and its cron (UTC).
+
+Set up for Christmas Eve 2026: the 8pm "Candlelight Christmas Eve" stream is
+released Sunday 12/20 at 5pm Pacific. The 5pm "A Children's Christmas Eve"
+stream stays unlisted for good; its Watch Service link on the OW page comes
+from `manual_streams.json` in cju-media/OW.

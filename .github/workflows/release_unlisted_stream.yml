@@ -1,0 +1,39 @@
+name: Release Unlisted Stream
+
+# Makes a hand-made unlisted stream public and adds it to the worship playlist
+# at a set time (Youtube Processing/release_unlisted_stream.py). The stream is
+# found by its exact title and scheduled start, so its link never appears here.
+#
+# Christmas Eve 2026, 8pm "Candlelight Christmas Eve": released Sunday 12/20 at
+# 5pm Pacific. Cron is UTC: 01:00 UTC on 12/21 is 5:00pm PST on 12/20. GitHub
+# can start scheduled runs late at busy times, sometimes by up to an hour.
+# To release another stream, change the env values and the cron (and
+# RELEASE_NOT_AFTER, which stops next year's cron from doing anything).
+on:
+  schedule:
+    - cron: '0 1 21 12 *'
+  workflow_dispatch:
+
+concurrency:
+  group: release-unlisted-stream
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q google-api-python-client google-auth tzdata
+      - name: Release the stream
+        env:
+          YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
+          RELEASE_TITLE: Candlelight Christmas Eve
+          RELEASE_START: '2026-12-24T20:00'
+          RELEASE_NOT_AFTER: '2026-12-31'
+        run: python "Youtube Processing/release_unlisted_stream.py"
