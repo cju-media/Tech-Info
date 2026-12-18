@@ -2,14 +2,17 @@ import json, os
 from google.oauth2.credentials import Credentials
 from googleapiclient.discovery import build
 yt=build("youtube","v3",credentials=Credentials.from_authorized_user_info(json.loads(os.environ["YOUTUBE_CREDENTIALS_JSON"])))
-VID="HUKKir8EBRM"
-b=yt.liveBroadcasts().list(part="id,snippet",id=VID).execute()["items"][0]
-sn=b["snippet"]
-print("before:",sn["scheduledStartTime"])
-yt.liveBroadcasts().update(part="snippet",body={"id":VID,"snippet":{"title":sn["title"],"description":sn.get("description",""),
-    "scheduledStartTime":"2026-12-24T22:30:00-08:00"}}).execute()
-b=yt.liveBroadcasts().list(part="snippet,status,contentDetails",id=VID).execute()["items"][0]
-v=yt.videos().list(part="snippet,status",id=VID).execute()["items"][0]
-print(json.dumps({"start":b["snippet"]["scheduledStartTime"],"title":v["snippet"]["title"],"privacy":v["status"]["privacyStatus"],
-  "category":v["snippet"]["categoryId"],"latency":b["contentDetails"].get("latencyPreference"),"dvr":b["contentDetails"].get("enableDvr"),
-  "boundStream":bool(b["contentDetails"].get("boundStreamId")),"descHasLink":"12-24-26-11pm" in v["snippet"]["description"]}))
+PL="PLGtiSp5WvUc_I0M_vvfSdGY9dJ43ZofXs"
+items,page=[],None
+while True:
+    r=yt.playlistItems().list(part="snippet,status,contentDetails",playlistId=PL,maxResults=50,pageToken=page).execute()
+    items+=r["items"]; page=r.get("nextPageToken")
+    if not page or len(items)>=150: break
+print("total listed:",len(items), "of", r["pageInfo"]["totalResults"])
+ids=[i["contentDetails"]["videoId"] for i in items[:12]]
+vs={v["id"]:v for v in yt.videos().list(part="snippet,status,liveStreamingDetails",id=",".join(ids)).execute()["items"]}
+for i in items[:12]:
+    v=vs.get(i["contentDetails"]["videoId"],{})
+    print(i["snippet"]["position"], i["snippet"]["title"][:60], "| added", i["snippet"]["publishedAt"][:16], "| sched", (v.get("liveStreamingDetails") or {}).get("scheduledStartTime"), "| actual", (v.get("liveStreamingDetails") or {}).get("actualStartTime"), "|", v.get("snippet",{}).get("liveBroadcastContent"))
+print("--- last 3")
+for i in items[-3:]: print(i["snippet"]["position"], i["snippet"]["title"][:60], "| added", i["snippet"]["publishedAt"][:16])
