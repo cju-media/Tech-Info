@@ -15,8 +15,11 @@ class Call:
 
 
 class FakeYouTube:
+    """Privacy and playlist membership per video; privacy / in_playlist are every video's start."""
     def __init__(self, broadcasts, privacy="unlisted", in_playlist=False):
-        self.broadcasts, self.privacy, self.in_playlist = broadcasts, privacy, in_playlist
+        self.broadcasts = broadcasts
+        self.privacy = {b["id"]: privacy for b in broadcasts}
+        self.playlist = {b["id"] for b in broadcasts} if in_playlist else set()
         self.updates, self.inserts = [], []
 
     def liveBroadcasts(self):
@@ -29,19 +32,19 @@ class FakeYouTube:
     def videos(self):
         fake = self
         class V:
-            def list(self, **kw):
-                return Call({"items": [{"status": {"privacyStatus": fake.privacy, "embeddable": True,
+            def list(self, id, **kw):
+                return Call({"items": [{"status": {"privacyStatus": fake.privacy[id], "embeddable": True,
                                                    "selfDeclaredMadeForKids": False}}]})
             def update(self, part, body):
-                fake.updates.append(body); fake.privacy = body["status"]["privacyStatus"]; return Call({})
+                fake.updates.append(body); fake.privacy[body["id"]] = body["status"]["privacyStatus"]; return Call({})
         return V()
 
     def playlistItems(self):
         fake = self
         class P:
-            def list(self, **kw): return Call({"items": [{"id": "x"}] if fake.in_playlist else []})
+            def list(self, videoId, **kw): return Call({"items": [{"id": "x"}] if videoId in fake.playlist else []})
             def insert(self, part, body):
-                fake.inserts.append(body); fake.in_playlist = True; return Call({})
+                fake.inserts.append(body); fake.playlist.add(body["snippet"]["resourceId"]["videoId"]); return Call({})
         return P()
 
 
@@ -75,6 +78,28 @@ class Release(unittest.TestCase):
                          privacy="public", in_playlist=True)
         self.assertEqual(rel.main(SUNDAY, yt), 0)
         self.assertEqual((yt.updates, yt.inserts), ([], []))
+
+    def test_start_moved_by_hand_is_still_found(self):
+        yt = FakeYouTube([broadcast("b", "Candlelight Christmas Eve", "2026-12-25T03:30:00Z")])   # 7:30pm
+        self.assertEqual(rel.main(SUNDAY, yt), 0)
+        self.assertEqual(yt.updates[0]["id"], "b")
+
+    def test_several_streams(self):
+        os.environ.pop("RELEASE_TITLE"); os.environ.pop("RELEASE_START")
+        os.environ["RELEASE_STREAMS"] = ("Candlelight Christmas Eve @ 2026-12-24T20:00\n"
+                                         "Christmas Eve Candlelight & Communion @ 2026-12-24T23:00\n")
+        yt = FakeYouTube([broadcast("b", "Candlelight Christmas Eve", "2026-12-25T03:30:00Z"),
+                          broadcast("f", "Christmas Eve Candlelight & Communion", "2026-12-25T07:00:00Z"),
+                          broadcast("a", "A Children\u2019s Christmas Eve", "2026-12-25T00:45:00Z")])
+        self.assertEqual(rel.main(SUNDAY, yt), 0)
+        self.assertEqual([u["id"] for u in yt.updates], ["b", "f"])
+
+    def test_one_missing_still_releases_the_other_and_fails(self):
+        os.environ["RELEASE_STREAMS"] = ("Candlelight Christmas Eve @ 2026-12-24T20:00\n"
+                                         "Christmas Eve Candlelight & Communion @ 2026-12-24T23:00")
+        yt = FakeYouTube([broadcast("f", "Christmas Eve Candlelight & Communion", "2026-12-25T07:00:00Z")])
+        self.assertEqual(rel.main(SUNDAY, yt), 1)
+        self.assertEqual([u["id"] for u in yt.updates], ["f"])
 
     def test_wrong_time_or_title_is_not_touched(self):
         yt = FakeYouTube([broadcast("c", "Candlelight Christmas Eve", "2026-12-25T07:00:00Z"),

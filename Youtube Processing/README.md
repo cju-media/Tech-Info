@@ -83,7 +83,10 @@ nothing, and after `RELEASE_NOT_AFTER` it does nothing, so a yearly cron is
 harmless. To release a different stream, change the workflow's `RELEASE_*`
 values and its cron (UTC).
 
-Set up for Christmas Eve 2026: the 8pm "Candlelight Christmas Eve" stream is
-released Sunday 12/20 at 5pm Pacific. The 5pm "A Children's Christmas Eve"
+Each stream is a line of `RELEASE_STREAMS` (`Title @ 2026-12-24T20:00`); its
+start may be off by up to `RELEASE_WINDOW` minutes, so one moved by hand is
+still found. Set up for Christmas Eve 2026: the 8pm "Candlelight Christmas
+Eve" and the 11pm "Christmas Eve Candlelight & Communion" streams are released
+Sunday 12/20 at 5pm Pacific. The 5pm "A Children's Christmas Eve"
 stream stays unlisted for good; its Watch Service link on the OW page comes
 from `manual_streams.json` in cju-media/OW.
