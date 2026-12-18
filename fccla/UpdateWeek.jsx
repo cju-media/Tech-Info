@@ -663,9 +663,8 @@ function updateHeading(doc, tf, D, maxW, headerTF, dateTF) {
     var style = middleStyle(tf);
 
     // A lone line (a title and nothing else) too long to sit beside its rules is split into a top
-    // line and one under it, as done by hand for "Fulfilling The Dream / For Freedom". Without rules
-    // (titleOnly), only when it would otherwise shrink below 80%.
-    if (want.length == 1 && (rules.length || titleOnly(D)) && tf.kind == TextType.AREATEXT) {
+    // line and one under it, as done by hand for "Fulfilling The Dream / For Freedom".
+    if (want.length == 1 && rules.length && tf.kind == TextType.AREATEXT) {
         var probe = want[0], cut = balancedBreak(probe);
         if (cut > 0 && tooWideForTop(tf, old, probe, rules, ext0)) {
             want = [probe.substring(0, cut), probe.substring(cut + 1)];
@@ -693,6 +692,8 @@ function updateHeading(doc, tf, D, maxW, headerTF, dateTF) {
         if (n != m || oldText[i] != want[i]) L("  " + roles[i] + ": " + (n == m ? oldText[i] + " -> " : "") + want[i]);
     if (n != m) L("  heading: " + m + " line" + (m == 1 ? "" : "s") + " -> " + n + " (was " + oldText.join(" / ") + ")");
 
+    if (titleOnly(D)) { fillTitle(tf, want.join(" "), headerTF, dateTF, maxW); return; }
+
     // fit every line again (all were put back to full size), top to bottom
     if (tf.kind != TextType.AREATEXT) { fitWidth(tf, maxW); return; }
     cur = splitLines(tf.contents);
@@ -702,6 +703,65 @@ function updateHeading(doc, tf, D, maxW, headerTF, dateTF) {
         if (ext2) moveRules(rules, ext0, fitBetweenRules(tf, s0.start, s0.len, "line 1", roles[0], rules, ext0, ext2), roles[0]);
     }
     centerMiddle(tf, n, dateTF, roles);
+}
+
+// A heading that is just the title (Christmas Eve) fills the space between the header bar and the
+// date: on one line or two (split at the middle, whichever lets it be bigger), as large as fits
+// FILL_W of the panel's width and FILL_H of that space's height, centered in it. The frame becomes
+// point text first, so the bigger type can't be pushed out of last week's box.
+var FILL_W = 0.92, FILL_H = 0.72, FILL_MAX = 3;          // FILL_MAX: at most 3x last week's size
+function fillTitle(tf, title, headerTF, dateTF, maxW) {
+    if (!headerTF || !dateTF) { P("the header or the date wasn't found, so the title isn't enlarged"); return; }
+    if (tf.kind == TextType.AREATEXT) {
+        // The conversion replaces the frame, and the old reference goes stale: find the new one.
+        var doc = app.activeDocument, was = strip(tf.contents.replace(/[\r\u0003]+/g, " ")), found = null;
+        try { tf.convertAreaObjectToPointObject(); }
+        catch (e) { P("couldn't make the title point text (" + e + "), so it isn't enlarged"); return; }
+        for (var f = 0; f < doc.textFrames.length && !found; f++) {
+            var c = doc.textFrames[f];
+            if (c.kind == TextType.POINTTEXT && strip(c.contents.replace(/[\r\u0003]+/g, " ")) == was) found = c;
+        }
+        if (!found) { P("lost the title after making it point text, so it isn't enlarged"); return; }
+        tf = found;
+    }
+    var hb = glyphBounds(headerTF), hBottom = 1e9, k;
+    for (k = 0; k < hb.length; k++) hBottom = Math.min(hBottom, hb[k][3]);
+    var top = hBottom - 35, bottom = glyphTop(dateTF) + 45;   // under the header bar, over the date
+    var cx = (tf.geometricBounds[0] + tf.geometricBounds[2]) / 2, size0 = tf.characters[0].characterAttributes.size;
+    var room = top - bottom, cut = balancedBreak(title), best = null;
+    if (room < 40) { P("no room between the header and the date to enlarge the title"); return; }
+    function setText(t) {
+        replaceAt(tf, 0, tf.contents.length, t);
+        for (var i = 0; i < tf.characters.length; i++) {
+            var a = tf.characters[i].characterAttributes;
+            a.size = size0; a.autoLeading = false; a.leading = size0 * 1.1;
+        }
+    }
+    function block() {
+        var g = glyphBounds(tf), b = [1e9, -1e9, -1e9, 1e9];
+        for (var i = 0; i < g.length; i++) {
+            b[0] = Math.min(b[0], g[i][0]); b[1] = Math.max(b[1], g[i][1]);
+            b[2] = Math.max(b[2], g[i][2]); b[3] = Math.min(b[3], g[i][3]);
+        }
+        return g.length ? b : null;
+    }
+    var options = [title];
+    if (cut > 0) options.push(title.substring(0, cut) + "\r" + title.substring(cut + 1));
+    for (k = 0; k < options.length; k++) {
+        setText(options[k]);
+        var b = block();
+        if (!b) continue;
+        var f = Math.min(maxW * FILL_W / (b[2] - b[0]), room * FILL_H / (b[1] - b[3]), FILL_MAX);
+        if (!best || f > best.f * 1.03) best = { text: options[k], f: f };   // two lines only if clearly bigger
+    }
+    if (!best) { P("couldn't measure the title, so it isn't enlarged"); return; }
+    setText(best.text);
+    scaleChars(tf, 0, tf.characters.length, best.f);
+    var c = block();
+    tf.translate(cx - (c[0] + c[2]) / 2, (top + bottom) / 2 - (c[1] + c[3]) / 2);
+    var lines = best.text.split("\r").length;
+    L("  title fills the space above the date: " + (lines == 1 ? "one line" : "two lines") + " at " +
+      Math.round(size0 * best.f) + "pt (was " + Math.round(size0) + "pt), centered between the header and the date");
 }
 
 // Would this text, as the top line, shrink below 80% to fit the panel and keep its rules at MIN_RULE?
