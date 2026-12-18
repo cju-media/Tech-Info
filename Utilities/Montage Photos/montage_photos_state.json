@@ -336,6 +336,15 @@
       "source": "https://files.constantcontact.com/fc7c4b5b001/82d6ec06-3edb-4c92-a72a-bf7931f75077.jpg?rdr=true",
       "subcategory": "Underwater World"
     },
+    "1e3340c27bf6d30ad22abc965601260158fb8979bf01c0e0294b97b7602da871": {
+      "category": "Worship",
+      "drive_id": "15IzUrZGQDRS8MEV9dLb78rolfDSzrSMD",
+      "issue": "https://conta.cc/4D6Dqwt",
+      "keep": true,
+      "name": "2026-12-17 Decorated Christmas tree in Shatto Chapel.jpg",
+      "source": "https://files.constantcontact.com/fc7c4b5b001/cebe5cee-b1c5-44f0-a378-c9d9f55c5fec.jpg?rdr=true",
+      "subcategory": "Advent"
+    },
     "1e352895d734bc23675bfd4bcc7784a6a103fb661c16ef717bba7d2507c9b6eb": {
       "issue": "https://conta.cc/4dR3aRE",
       "keep": false,
@@ -769,6 +778,15 @@
       "keep": false,
       "source": "https://files.constantcontact.com/fc7c4b5b001/e46c98be-9f38-4d60-9d1a-2664b78718a3.png?rdr=true"
     },
+    "490a3bc3d77854122ffbc389f92310fe7a10da365af8c50fe15a773888cc1305": {
+      "category": "First Kids Firsts",
+      "drive_id": "1oXg1Uh5xgDqWUFe1-Uou7nOALwh3ZOAj",
+      "issue": "https://conta.cc/4D6Dqwt",
+      "keep": true,
+      "name": "2026-12-17 Youth rehearsing music together in room.png",
+      "source": "https://files.constantcontact.com/fc7c4b5b001/e66e2bb1-e10b-46fc-9aaf-668a40e09d08.png?rdr=true",
+      "subcategory": "Music Sunday"
+    },
     "49d7847ef91021e1e39f16c1ad29fa0966528a9786c210b381b56f4b9a16c7b6": {
       "category": "First Kids Firsts",
       "drive_id": "19Q7s2Zt-X4GMQp7ahVKyn1nmcEDEHaP3",
@@ -1116,6 +1134,15 @@
       "keep": false,
       "source": "https://files.constantcontact.com/fc7c4b5b001/d9b0d3f5-d397-47ca-a28e-df94a59c0405.jpg?rdr=true"
     },
+    "72691e084638a329593f2b5b57ec4a9c4083fee7da510a990c210b0462bc45e2": {
+      "category": "Events",
+      "drive_id": "1lH-Wl5ZL96UNJ8ReSHBXNBGKl6Ls7jf4",
+      "issue": "https://conta.cc/4D6Dqwt",
+      "keep": true,
+      "name": "2026-12-17 Group photo during Advent Creation Walk.jpg",
+      "source": "https://files.constantcontact.com/fc7c4b5b001/7b0435ac-8e1e-4132-8b22-5a8df8260f06.jpg?rdr=true",
+      "subcategory": "Advent Creation Walk"
+    },
     "72ba7290ee2262efe3844fb28121505f642011b3e9254115aa65d7ea8ac27439": {
       "issue": "https://conta.cc/4dR3aRE",
       "keep": false,
@@ -1260,6 +1287,11 @@
       "name": "2026-05-07 Three volunteers posing with fresh produce.jpg",
       "source": "https://files.constantcontact.com/fc7c4b5b001/b5d53c5a-8b1f-46a7-b34e-91eac70dcfb9.jpg?rdr=true",
       "subcategory": ""
+    },
+    "809192779b9bbefff7dc4816020362c2dd163f0cd1b4be48cf2c349d7f9f332b": {
+      "issue": "https://conta.cc/4D6Dqwt",
+      "keep": false,
+      "source": "https://files.constantcontact.com/fc7c4b5b001/0dead417-c3fa-4de1-b34f-1f385fa0e080.png?rdr=true"
     },
     "80957dcadb5a3808f4efdf94f167100a878d9b3acb0f60dd4e9033bf974b7e5f": {
       "category": "First Kids Firsts",
@@ -2608,6 +2640,11 @@
       "date": "2026-11-12",
       "kept": 1,
       "title": "The Meetinghouse This Week - November 12th, 2026"
+    },
+    "https://conta.cc/4D6Dqwt": {
+      "date": "2026-12-17",
+      "kept": 3,
+      "title": "The Meetinghouse This Week - December 17th, 2026"
     },
     "https://conta.cc/4bD0cjj": {
       "date": "2026-07-09",
