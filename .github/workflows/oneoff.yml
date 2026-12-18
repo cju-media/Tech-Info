@@ -6,18 +6,9 @@ permissions: {}
 jobs:
   probe:
     runs-on: [self-hosted, macOS]
+    timeout-minutes: 3
     permissions:
       contents: read
     steps:
-      - name: Probe launchd setup (no secrets printed)
-        run: |
-          echo "user=$(whoami) host=$(scutil --get LocalHostName 2>/dev/null)"
-          echo "--- agents installed"; ls ~/Library/LaunchAgents | grep fccla || echo none
-          echo "--- agents loaded"; launchctl list | grep fccla || echo none
-          C=/Users/soundteam/Documents/Tech-Info
-          echo "--- clone"; [ -d $C/.git ] && git -C $C log -1 --format='%h %ci %s' && git -C $C status -sb | head -1 || echo "no clone at $C"
-          [ -f $C/Utilities/Scheduling/launchd/dispatch_workflow.py ] && echo "dispatcher present" || echo "dispatcher missing"
-          [ -s ~/.config/fccla/dispatch-token ] && echo "token file present" || echo "token file missing"
-          echo "--- recent service-titles log"; tail -3 ~/Library/Logs/fccla-service-titles.log 2>/dev/null || echo "no log"
-          echo "--- launchd domain"; launchctl print gui/$(id -u) >/dev/null 2>&1 && echo "gui domain reachable" || echo "gui domain not reachable"
-          echo "--- runner"; ps -o command= -p $PPID | cut -c1-80
+      - uses: actions/checkout@v4
+      - run: /usr/bin/python3 probe.py
