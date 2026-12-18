@@ -1,22 +1,23 @@
-name: One-off Christmas Eve streams
+name: One-off Studio Mini probe
 on:
   push:
     branches: [oneoff-xmas-eve-5pm]
 permissions: {}
 jobs:
-  run:
-    runs-on: ubuntu-latest
+  probe:
+    runs-on: [self-hosted, macOS]
     permissions:
       contents: read
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
-        with: {python-version: '3.12'}
-      - run: pip install -q google-api-python-client google-auth tzdata
-      - name: Run (output is encrypted; this repo's logs are public)
-        env:
-          YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
+      - name: Probe launchd setup (no secrets printed)
         run: |
-          rc=0; python create.py > out.txt 2>&1 || rc=$?
-          openssl cms -encrypt -aes256 -binary -in out.txt -outform PEM cert.pem | sed 's/^/ENC|/'
-          exit $rc
+          echo "user=$(whoami) host=$(scutil --get LocalHostName 2>/dev/null)"
+          echo "--- agents installed"; ls ~/Library/LaunchAgents | grep fccla || echo none
+          echo "--- agents loaded"; launchctl list | grep fccla || echo none
+          C=/Users/soundteam/Documents/Tech-Info
+          echo "--- clone"; [ -d $C/.git ] && git -C $C log -1 --format='%h %ci %s' && git -C $C status -sb | head -1 || echo "no clone at $C"
+          [ -f $C/Utilities/Scheduling/launchd/dispatch_workflow.py ] && echo "dispatcher present" || echo "dispatcher missing"
+          [ -s ~/.config/fccla/dispatch-token ] && echo "token file present" || echo "token file missing"
+          echo "--- recent service-titles log"; tail -3 ~/Library/Logs/fccla-service-titles.log 2>/dev/null || echo "no log"
+          echo "--- launchd domain"; launchctl print gui/$(id -u) >/dev/null 2>&1 && echo "gui domain reachable" || echo "gui domain not reachable"
+          echo "--- runner"; ps -o command= -p $PPID | cut -c1-80
