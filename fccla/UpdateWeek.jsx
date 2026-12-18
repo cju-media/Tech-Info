@@ -11,7 +11,10 @@ var REQUIRED = ["root", "heading", "dateText", "preacher", "panelColor", "imageP
     "outputFolder", "serviceTemplate", "serviceFolder", "serviceName", "sermonTemplate", "sermonFolder", "sermonName"];
 // dayName / serviceTime: the Service Title's header and times for a service that isn't Sunday at 11
 // (Christmas Eve). graphics = service: only the Service Title is built (no sermon keys needed).
-var OPTIONAL = ["timeZone", "photoShiftX", "photoShiftY", "dayName", "serviceTime", "graphics"];
+// preludeTime / serviceLabel: a service whose prelude isn't half an hour before it, or that isn't
+// called "Virtual Service" ("4:45 PM", "Children's Pageant"); from fccla/service_overrides.json.
+var OPTIONAL = ["timeZone", "photoShiftX", "photoShiftY", "dayName", "serviceTime", "graphics",
+    "preludeTime", "serviceLabel"];
 var SERMON_KEYS = ["preacher", "sermonTemplate", "sermonFolder", "sermonName"];
 var TIME_RE = /^(\d{1,2})(?::(\d{2}))? ?([AP]M)$/i;
 var LEGACY = ["series", "seriesName", "title"];         // the heading as three fields, before "heading"
@@ -60,6 +63,8 @@ function validate(d) {
             bad.push("missing " + REQUIRED[i]);
     if (d.graphics && d.graphics != "service" && d.graphics != "both") bad.push("graphics must be both or service, not " + d.graphics);
     if (d.serviceTime && !TIME_RE.test(d.serviceTime)) bad.push("serviceTime must look like 5:30 PM, not " + d.serviceTime);
+    if (d.preludeTime && !TIME_RE.test(d.preludeTime)) bad.push("preludeTime must look like 4:45 PM, not " + d.preludeTime);
+    if (d.preludeTime && !d.serviceTime) bad.push("preludeTime needs serviceTime");
     if (d.dayName && !/^[A-Za-z]+$/.test(d.dayName)) bad.push("dayName must be a day like Thursday, not " + d.dayName);
     for (k in d) if (!has(REQUIRED, k) && !has(OPTIONAL, k) && !has(LEGACY, k)) bad.push("unknown key " + k + " (typo?)");
     if (d.panelColor && !/^#[0-9A-Fa-f]{6}$/.test(d.panelColor)) bad.push("panelColor must look like #325673, not " + d.panelColor);
@@ -279,12 +284,13 @@ function glyphBounds(tf) {
     return leaves;
 }
 
-// Thin horizontal paths level with a text line, entirely to its left (side -1) or right (+1).
+// Thin horizontal paths level with a text line, entirely to its left (side -1) or right (+1),
+// including the ones hideRules hid (a template made from a one-line heading's graphic).
 function rulesBeside(doc, ext) {
     var out = [];
     for (var i = 0; i < doc.pathItems.length; i++) {
         var p = doc.pathItems[i];
-        if (p.clipping || isHidden(p)) continue;
+        if (p.clipping || (isHidden(p) && !hiddenRule(p))) continue;
         var b = p.geometricBounds;
         if (b[1] - b[3] > 4 || b[2] - b[0] < 30 || Math.abs((b[1] + b[3]) / 2 - ext.cy) > 30) continue;
         if (b[2] <= ext.left + 2) out.push({ path: p, side: -1 });
@@ -292,6 +298,26 @@ function rulesBeside(doc, ext) {
     }
     return out;
 }
+
+var HID_RULE = "UpdateWeek hid rule";
+function hiddenRule(p) { try { return p.hidden && (p.note || "").indexOf(HID_RULE) >= 0; } catch (e) { return false; } }
+
+// A heading that is just the title (no "Advent 4" / series line over it, as on Christmas Eve) has no
+// rules beside it or the date: they frame the series line, so they're hidden (not deleted, so they
+// can be shown again by hand, and come back on their own when a later heading has a series line).
+function showRules(rules, show, label) {
+    var n = 0;
+    for (var i = 0; i < rules.length; i++) {
+        var p = rules[i].path;
+        unlock(p);
+        if (show && hiddenRule(p)) { p.hidden = false; p.note = strip((p.note || "").replace(HID_RULE, "")); n++; }
+        else if (!show && !p.hidden) { p.hidden = true; p.note = strip((p.note || "") + " " + HID_RULE); n++; }
+    }
+    if (n) L("  " + (show ? "showed" : "hid") + " the " + n + " rule" + (n == 1 ? "" : "s") + " beside the " + label +
+             (show ? "" : " (the heading is just the title)"));
+    return show ? rules : [];
+}
+function titleOnly(D) { return headingOf(D).length == 1; }
 
 var MIN_RULE = 60;                                        // points; shorter looks like a stray dash
 
@@ -630,15 +656,16 @@ function updateHeading(doc, tf, D, maxW, headerTF, dateTF) {
 
     // measured as it looked last week
     var ext0 = textExtent(tf, true);
-    var rules = ext0 ? rulesBeside(doc, ext0) : [];
+    var rules = ext0 ? showRules(rulesBeside(doc, ext0), !titleOnly(D), "first heading line") : [];
     undoLift(tf, old);                                      // before unshrinking: it was applied after
     unshrinkAll(tf, old);
     rememberMiddleStyle(tf, old);
     var style = middleStyle(tf);
 
     // A lone line (a title and nothing else) too long to sit beside its rules is split into a top
-    // line and one under it, as done by hand for "Fulfilling The Dream / For Freedom".
-    if (want.length == 1 && rules.length && tf.kind == TextType.AREATEXT) {
+    // line and one under it, as done by hand for "Fulfilling The Dream / For Freedom". Without rules
+    // (titleOnly), only when it would otherwise shrink below 80%.
+    if (want.length == 1 && (rules.length || titleOnly(D)) && tf.kind == TextType.AREATEXT) {
         var probe = want[0], cut = balancedBreak(probe);
         if (cut > 0 && tooWideForTop(tf, old, probe, rules, ext0)) {
             want = [probe.substring(0, cut), probe.substring(cut + 1)];
@@ -710,7 +737,8 @@ function updateText(doc, job, D, ab) {
     }
 
     if (dateTF) {
-        var od = strip(dateTF.contents), dBefore = textExtent(dateTF), dRules = rulesBeside(doc, dBefore);
+        var od = strip(dateTF.contents), dBefore = textExtent(dateTF);
+        var dRules = showRules(rulesBeside(doc, dBefore), !titleOnly(D), "date");
         replaceAt(dateTF, dateTF.contents.indexOf(od), od.length, D.dateText); fitWidth(dateTF, maxW);
         L("  date: " + od + " -> " + D.dateText);
         moveRules(dRules, dBefore, textExtent(dateTF), "date");
@@ -734,7 +762,8 @@ function updateText(doc, job, D, ab) {
         } else P("preacher line not found");
     }
 
-    if (D.serviceTime) setServiceTimes(frames, D.serviceTime, job.kind == "service");
+    if (D.serviceTime) setServiceTimes(frames, D.serviceTime, job.kind == "service", D.preludeTime);
+    if (D.serviceLabel && job.kind == "service") setServiceLabel(frames, D.serviceLabel);
 
     if (D.timeZone) for (var z = 0; z < tzFrames.length; z++) {
         var nz = setTimeZone(tzFrames[z], D.timeZone);
@@ -758,8 +787,10 @@ function updateText(doc, job, D, ab) {
 // The service times ("Organ Prelude-Concert 10:30 AM", "Virtual Service 11:00 AM"): the latest becomes
 // serviceTime, and each earlier one keeps its distance before it (the prelude half an hour earlier),
 // as Christmas Eve's were made by hand. Only the digits and AM/PM change, so their styles stay.
-function setServiceTimes(frames, serviceTime, expected) {
-    var m = TIME_RE.exec(strip(serviceTime)), want = (+m[1] % 12 + (/p/i.test(m[3]) ? 12 : 0)) * 60 + (+(m[2] || 0));
+// preludeTime, when given, is where the latest earlier time goes instead (the rest keep their spacing).
+function minutesOf(t) { var m = TIME_RE.exec(strip(t)); return (+m[1] % 12 + (/p/i.test(m[3]) ? 12 : 0)) * 60 + (+(m[2] || 0)); }
+function setServiceTimes(frames, serviceTime, expected, preludeTime) {
+    var want = minutesOf(serviceTime);
     var hits = [], latest = -1, re = /\b(\d{1,2}):(\d{2})(\s*)(AM|PM)\b/gi, f, h, k;
     for (f = 0; f < frames.length; f++) {
         var s = frames[f].contents, t;
@@ -772,10 +803,14 @@ function setServiceTimes(frames, serviceTime, expected) {
         }
     }
     if (!hits.length) { if (expected) P("the service times weren't found, so they don't say " + serviceTime); return; }
+    var lastEarlier = -1;
+    for (k = 0; k < hits.length; k++) if (hits[k].mins < latest && hits[k].mins > lastEarlier) lastEarlier = hits[k].mins;
+    if (preludeTime && lastEarlier < 0) P("there's no prelude time to set to " + preludeTime);
     var was = [], now = [];
     for (k = hits.length - 1; k >= 0; k--) {                // back to front, so earlier offsets hold
         h = hits[k];
-        var n = ((want + h.mins - latest) % 1440 + 1440) % 1440, hh = Math.floor(n / 60), mm = n % 60;
+        var to = preludeTime && h.mins < latest ? minutesOf(preludeTime) + h.mins - lastEarlier : want + h.mins - latest;
+        var n = (to % 1440 + 1440) % 1440, hh = Math.floor(n / 60), mm = n % 60;
         var ampm = hh >= 12 ? "PM" : "AM";
         if (h.ampm == h.ampm.toLowerCase()) ampm = ampm.toLowerCase();
         replaceAt(h.tf, h.ampmAt, h.ampm.length, ampm);
@@ -784,6 +819,17 @@ function setServiceTimes(frames, serviceTime, expected) {
         now.unshift((hh % 12 || 12) + ":" + (mm < 10 ? "0" : "") + mm + " " + ampm);
     }
     L("  times: " + was.join(", ") + " -> " + now.join(", "));
+}
+
+// "Virtual Service" -> serviceLabel ("Children's Pageant"), in its own style.
+function setServiceLabel(frames, label) {
+    var n = 0;
+    for (var f = 0; f < frames.length; f++) {
+        var s = frames[f].contents, at = s.search(/Virtual Service/i);
+        if (at < 0) continue;
+        replaceAt(frames[f], at, "Virtual Service".length, label); n++;
+    }
+    if (n) L("  service: Virtual Service -> " + label); else P("\"Virtual Service\" wasn't found, so it doesn't say " + label);
 }
 
 // ---------- main ----------
@@ -861,7 +907,8 @@ function UpdateWeek() {
     }
     if (!todo.length) return "nothing to do";
 
-    var summary = headingOf(D).concat([D.dayName, D.dateText, D.serviceTime, D.preacher, D.panelColor, D.timeZone]), shown = [];
+    var summary = headingOf(D).concat([D.dayName, D.dateText, D.preludeTime, D.serviceLabel, D.serviceTime, D.preacher,
+                                       D.panelColor, D.timeZone]), shown = [];
     for (var sI = 0; sI < summary.length; sI++) if (summary[sI]) shown.push(summary[sI]);
     L("UpdateWeek: " + shown.join(" / "));
     L("data: " + dataFile.fsName);

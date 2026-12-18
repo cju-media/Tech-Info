@@ -1,0 +1,4 @@
+{
+  "_about": "Per-service changes to the Service Title graphic, by week folder name. preludeTime: the prelude's time when it isn't half an hour before the service. serviceLabel: replaces \"Virtual Service\". See README.md.",
+  "12-24-26 5pm": {"preludeTime": "4:45 PM", "serviceLabel": "Children\u2019s Pageant"}
+}

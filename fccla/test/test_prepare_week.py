@@ -66,5 +66,27 @@ class HeadingOf(unittest.TestCase):
                          ["The Gospel of Life", "The Gospel According to Antoni Gaudí"])
 
 
+class ServiceOverrides(unittest.TestCase):
+    """service_overrides.json: one service's prelude time and service name on its graphic."""
+
+    def test_5pm_christmas_eve(self):
+        self.assertEqual(pw.service_overrides("12-24-26 5pm"),
+                         [("preludeTime", "4:45 PM"), ("serviceLabel", "Children\u2019s Pageant")])
+
+    def test_others_have_none(self):
+        self.assertEqual(pw.service_overrides("12-24-26 8pm"), [])
+        self.assertEqual(pw.service_overrides("12-27-26"), [])
+
+    def test_every_entry_is_valid(self):
+        import json
+        with open(pw.OVERRIDES_PATH, encoding="utf-8") as fh:
+            for week, entry in json.load(fh).items():
+                if week.startswith("_"):
+                    continue
+                self.assertTrue(set(entry) <= {"preludeTime", "serviceLabel"}, week)
+                if "preludeTime" in entry:
+                    self.assertTrue(pw.parse_time_text(entry["preludeTime"]), week)
+
+
 if __name__ == "__main__":
     unittest.main()

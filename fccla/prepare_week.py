@@ -22,6 +22,7 @@ Needs pypdf and Pillow (pip3 install pypdf pillow).
 import argparse
 import colorsys
 import datetime
+import json
 import os
 import re
 import subprocess
@@ -58,7 +59,21 @@ REQUIRED_KEYS = ["root", "heading", "dateText", "preacher", "panelColor",
 SERMON_KEYS = ["preacher", "sermonTemplate", "sermonFolder", "sermonName"]   # not needed with graphics = service
 # dayName / serviceTime: the Service Title's header and times when it isn't Sunday at 11 (Christmas Eve).
 # graphics = service: only the Service Title (no Sermon Series graphic for such a service).
-OPTIONAL_KEYS = ["timeZone", "photoShiftX", "photoShiftY", "dayName", "serviceTime", "graphics"]
+# preludeTime / serviceLabel: one service's own prelude time and name for "Virtual Service", from
+# service_overrides.json (the 5pm Christmas Eve: 4:45 PM, "Children's Pageant").
+OPTIONAL_KEYS = ["timeZone", "photoShiftX", "photoShiftY", "dayName", "serviceTime", "graphics",
+                 "preludeTime", "serviceLabel"]
+OVERRIDES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "service_overrides.json")
+
+
+def service_overrides(week, path=None):
+    """[(key, value)] of service_overrides.json's preludeTime / serviceLabel for this week folder."""
+    try:
+        with open(path or OVERRIDES_PATH, encoding="utf-8") as fh:
+            entry = json.load(fh).get(week) or {}
+    except FileNotFoundError:
+        return []
+    return [(k, str(entry[k]).strip()) for k in ("preludeTime", "serviceLabel") if str(entry.get(k) or "").strip()]
 LEGACY_KEYS = ["series", "seriesName", "title"]          # the heading as three fields, before "heading"
 
 
@@ -442,7 +457,7 @@ def build_data(root, out_root, f, color, week, svc, ser, image_rel, pdf, output_
     ] + ([("preacher", f.get("preacher", ""))] if both else [
         ("dayName", f["date"].strftime("%A")),
         ("graphics", "service"),
-    ]) + ([("serviceTime", time_text(time))] if time else []) + [
+    ]) + ([("serviceTime", time_text(time))] if time else []) + (service_overrides(week) if time else []) + [
         ("panelColor", color or "CHOOSE"),
         ("timeZone", tz),
         ("imagePath", image_rel),
@@ -506,6 +521,10 @@ def check(path):
     time = parse_time_text(d.get("serviceTime"))
     if d.get("serviceTime") and not time:
         bad.append("serviceTime must look like 5:30 PM, got %r" % d["serviceTime"])
+    if d.get("preludeTime") and not parse_time_text(d["preludeTime"]):
+        bad.append("preludeTime must look like 4:45 PM, got %r" % d["preludeTime"])
+    if d.get("preludeTime") and not time:
+        bad.append("preludeTime needs serviceTime")
     m = re.fullmatch(r"(%s) (\d{1,2}), (\d{4})" % MONTH_RE, d["dateText"])
     if not m:
         bad.append("dateText must look like 'September 27, 2026', got %r" % d["dateText"])

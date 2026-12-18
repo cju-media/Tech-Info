@@ -222,7 +222,8 @@ def find_stream_for_service(service, target_date, start_time, la_tz, date_only=F
             scheduled_start_time = broadcast.get('snippet', {}).get('scheduledStartTime')
             if scheduled_start_time and matches(scheduled_start_time, broadcast['id'],
                                                 broadcast.get('snippet', {}).get('title')):
-                print(f"Found broadcast {broadcast['id']} for {target_date} {start_time} outside the playlist.")
+                # No id: a broadcast outside the playlist may be unlisted, and this log is public.
+                print(f"Found a broadcast for {target_date} {start_time} outside the playlist.")
                 return broadcast['id'], False
         return None, False
     except HttpError as e:
@@ -319,7 +320,18 @@ def dispatch_thumbnail_failed(stream_url, date_str, attempts):
         "attempts": attempts,
     })
 
-def reconcile_stream(service, video_id, in_playlist, thumbnail_path=None):
+def is_public(service, video_id):
+    """Whether the broadcast is public. One that can't be read this time counts as not
+    public, so its link isn't recorded or announced; a later run does that once it reads."""
+    try:
+        items = service.videos().list(part="status", id=video_id).execute().get("items", [])
+        return bool(items) and items[0].get("status", {}).get("privacyStatus") == "public"
+    except Exception as e:
+        print(f"Couldn't read the stream's privacy: {e}")
+        return False
+
+
+def reconcile_stream(service, video_id, in_playlist, thumbnail_path=None, name=None):
     """Repair the follow-up steps an earlier run left undone.
 
     Creating the broadcast is one API call; the category, the playlist entry
@@ -330,15 +342,26 @@ def reconcile_stream(service, video_id, in_playlist, thumbnail_path=None):
 
     thumbnail_path is only acted on when the caller passes it (--reconcile),
     because the API gives no way to tell a custom thumbnail from YouTube's own
-    generated one -- checking would mean re-uploading it on every run."""
+    generated one -- checking would mean re-uploading it on every run.
+
+    A stream that isn't public was made unlisted (or private) by hand on
+    purpose -- this script only ever creates public ones -- so it is never
+    put in the playlist here: Christmas Eve 2026's 5pm stays unlisted for
+    good, and its 8pm until release_unlisted_stream.yml makes it public and
+    adds it. Its category and thumbnail are still seen to.
+
+    name is what the log calls the stream (default: its id); an unlisted
+    one's id isn't printed, since this log is public."""
     repaired = []
+    name = name or video_id
 
     response, ok = attempt(
-        f"reading video {video_id}",
-        f"Read current metadata for {video_id}.",
-        lambda: service.videos().list(part="snippet", id=video_id).execute()
+        f"reading video {name}",
+        f"Read current metadata for {name}.",
+        lambda: service.videos().list(part="snippet,status", id=video_id).execute()
     )
     items = (response or {}).get("items", []) if ok else []
+    privacy = (items[0].get("status") or {}).get("privacyStatus") if items else None
     if items:
         snippet = items[0]["snippet"]
         if snippet.get("categoryId") != "29":
@@ -346,7 +369,7 @@ def reconcile_stream(service, video_id, in_playlist, thumbnail_path=None):
             # Sending a freshly built body would blank whatever it omits.
             snippet["categoryId"] = "29"
             _, fixed = attempt(
-                f"setting the category on {video_id}",
+                f"setting the category on {name}",
                 "Repaired the video category.",
                 lambda: service.videos().update(
                     part="snippet",
@@ -356,9 +379,12 @@ def reconcile_stream(service, video_id, in_playlist, thumbnail_path=None):
             if fixed:
                 repaired.append("category")
 
-    if not in_playlist:
+    if not in_playlist and privacy != "public":
+        # Not public, or couldn't be read this time (the next run repairs it then).
+        print(f"{name} is {privacy or 'of unknown privacy'}, so it's left out of the playlist.")
+    elif not in_playlist:
         _, fixed = attempt(
-            f"adding {video_id} to playlist {PLAYLIST_ID}",
+            f"adding {name} to playlist {PLAYLIST_ID}",
             f"Repaired playlist membership ({PLAYLIST_ID}).",
             lambda: service.playlistItems().insert(
                 part="snippet",
@@ -378,7 +404,7 @@ def reconcile_stream(service, video_id, in_playlist, thumbnail_path=None):
 
     if thumbnail_path and os.path.exists(thumbnail_path):
         _, fixed = attempt(
-            f"re-uploading the thumbnail for {video_id}",
+            f"re-uploading the thumbnail for {name}",
             "Re-uploaded the thumbnail.",
             lambda: service.thumbnails().set(
                 videoId=video_id,
@@ -389,9 +415,9 @@ def reconcile_stream(service, video_id, in_playlist, thumbnail_path=None):
             repaired.append("thumbnail")
 
     if repaired:
-        print(f"Reconciled {video_id}: {', '.join(repaired)}.")
+        print(f"Reconciled {name}: {', '.join(repaired)}.")
     else:
-        print(f"Nothing to reconcile on {video_id}.")
+        print(f"Nothing to reconcile on {name}.")
     return repaired
 
 
@@ -514,12 +540,20 @@ def main():
     existing_id, in_playlist = find_stream_for_service(service, target_date, start_time, la_tz, date_only,
                                                        belongs)
     if existing_id:
-        print(f"A stream already exists for {target_date} {start_time} (video {existing_id}). Skipping creation.")
-        if key:
+        public = is_public(service, existing_id)
+        print(f"A stream already exists for {target_date} {start_time}"
+              f"{f' (video {existing_id})' if public else ' (not public)'}. Skipping creation.")
+        if key and public:
             service_keys.write_stream(key, existing_id)
         repaired = reconcile_stream(service, existing_id, in_playlist,
-                                    thumbnail_path if args.reconcile else None)
-        if not last_stream_recorded(existing_id):
+                                    thumbnail_path if args.reconcile else None,
+                                    name=None if public else "the unlisted stream")
+        if not public:
+            # Kept unlisted by hand (Christmas Eve 2026's 5pm and 8pm): its link stays out of
+            # this public repo and its logs (stream.json, last_stream.json), and it isn't
+            # announced. Its thumbnail and category were still seen to above.
+            pass
+        elif not last_stream_recorded(existing_id):
             # The stream exists but was never announced -- a previous run
             # created the broadcast and then died partway through the
             # follow-up API calls. Finish that run's job now, or nothing

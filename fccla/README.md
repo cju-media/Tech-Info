@@ -96,6 +96,15 @@ as it is for the titles, description and stream. Upload each one as usual; Studi
   graphic: Drive files that one under the coming Sunday, where it would replace the Sunday's.
   No preacher is needed, and if page 1 has no date the file name's is used. An OW with no
   heading text on page 1 (2025's 5pm pageant was a picture) still has to be made by hand.
+- **Just a title, no rules.** When the heading is one line (no "Advent 4" or series line above
+  the title, as on Christmas Eve), the rules beside the top line and beside the date are hidden
+  (not deleted: a later heading with a series line shows them again).
+- **Its own prelude time or name**, when it isn't half an hour before a "Virtual Service":
+  `fccla/service_overrides.json`, by week folder, gives `preludeTime` and `serviceLabel`
+  (2026's 5pm: `4:45 PM`, `Children's Pageant`). They go into `week-data.txt` as is.
+- **Unlisted streams stay unlisted.** A pick sent to Drive only puts the thumbnail (and category)
+  on a stream that was made unlisted by hand: it isn't added to the playlist, and its link isn't
+  written to the repo or announced. To make it public later, see `release_unlisted_stream.yml`.
 - **Its own options on the picker**, under a tab per service (a dot marks the ones not picked
   yet). A pick names its service, so picking 8pm leaves 5:30pm and the Sunday alone.
 - **Drive at once.** A pick goes straight to Drive with its date and time (the sidecar's
