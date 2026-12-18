@@ -303,8 +303,8 @@ var HID_RULE = "UpdateWeek hid rule";
 function hiddenRule(p) { try { return p.hidden && (p.note || "").indexOf(HID_RULE) >= 0; } catch (e) { return false; } }
 
 // A heading that is just the title (no "Advent 4" / series line over it, as on Christmas Eve) has no
-// rules beside it or the date: they frame the series line, so they're hidden (not deleted, so they
-// can be shown again by hand, and come back on their own when a later heading has a series line).
+// rules beside its top line (the date keeps its own): they're hidden (not deleted, so they can be
+// shown again by hand, and come back on their own when a later heading has a series line).
 function showRules(rules, show, label) {
     var n = 0;
     for (var i = 0; i < rules.length; i++) {
@@ -798,7 +798,7 @@ function updateText(doc, job, D, ab) {
 
     if (dateTF) {
         var od = strip(dateTF.contents), dBefore = textExtent(dateTF);
-        var dRules = showRules(rulesBeside(doc, dBefore), !titleOnly(D), "date");
+        var dRules = showRules(rulesBeside(doc, dBefore), true, "date");   // kept even for a title-only heading
         replaceAt(dateTF, dateTF.contents.indexOf(od), od.length, D.dateText); fitWidth(dateTF, maxW);
         L("  date: " + od + " -> " + D.dateText);
         moveRules(dRules, dBefore, textExtent(dateTF), "date");
