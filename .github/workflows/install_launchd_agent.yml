@@ -1,0 +1,55 @@
+name: Install launchd Agent (Studio Mini)
+
+# Installs (or reinstalls) one of Utilities/Scheduling/launchd/*.plist on the
+# self-hosted Mac, so a timer can be added without going to it: copied into
+# ~/Library/LaunchAgents and loaded. The plists call that Mac's own clone of
+# this repo (/Users/soundteam/Documents/Tech-Info), whose dispatch_workflow.py
+# and token (~/.config/fccla/dispatch-token) are already there.
+# test_run fires it once now (launchctl start) and shows its log; it's refused
+# for agents whose run can't be undone (the stream release).
+on:
+  workflow_dispatch:
+    inputs:
+      label:
+        description: 'Agent to install, e.g. org.fccla.live-order'
+        required: true
+        type: string
+      test_run:
+        description: 'Fire it once now and show the log'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install and load
+        env:
+          LABEL: ${{ inputs.label }}
+          TEST_RUN: ${{ inputs.test_run }}
+        run: |
+          set -eu
+          case "$LABEL" in org.fccla.[a-z0-9-]*) ;; *) echo "not an org.fccla agent: $LABEL"; exit 1;; esac
+          SRC="Utilities/Scheduling/launchd/$LABEL.plist"
+          [ -f "$SRC" ] || { echo "no $SRC"; exit 1; }
+          plutil -lint "$SRC"
+          DISPATCHER=$(/usr/libexec/PlistBuddy -c 'Print :ProgramArguments:1' "$SRC")
+          [ -f "$DISPATCHER" ] || { echo "missing $DISPATCHER on this Mac"; exit 1; }
+          DST="$HOME/Library/LaunchAgents/$LABEL.plist"
+          mkdir -p "$HOME/Library/LaunchAgents"
+          launchctl unload "$DST" 2>/dev/null || true
+          cp "$SRC" "$DST"
+          launchctl load "$DST"
+          echo "loaded:"; launchctl list | grep "$LABEL"
+          if [ "$TEST_RUN" = "true" ]; then
+            case "$LABEL" in org.fccla.xmas-release) echo "test_run refused for $LABEL (it would release the streams now)"; exit 1;; esac
+            LOG=$(/usr/libexec/PlistBuddy -c 'Print :StandardOutPath' "$SRC")
+            launchctl start "$LABEL"; sleep 8
+            echo "log:"; tail -3 "$LOG"
+          fi

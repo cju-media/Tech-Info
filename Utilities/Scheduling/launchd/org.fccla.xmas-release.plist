@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Releases Christmas Eve 2026's 8pm and 11pm streams (public, in the worship
+  playlist) on Sunday 12/20 at 5:00pm, with a second try at 5:20pm in case the
+  first dispatch fails. release_unlisted_stream.yml; a second run changes nothing.
+
+  Times are Studio Mini's local (Pacific) time, month:day hour:minute. They
+  come round again next December; the workflow does nothing after its
+  *_NOT_AFTER date, so that's harmless (unload it after Christmas if you like).
+
+  Install: see README.md in this directory, or the install_launchd_agent.yml
+  workflow, which installs one of these on the self-hosted Mac.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>org.fccla.xmas-release</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>/Users/soundteam/Documents/Tech-Info/Utilities/Scheduling/launchd/dispatch_workflow.py</string>
+        <string>release_unlisted_stream.yml</string>
+    </array>
+
+    <key>StartCalendarInterval</key>
+    <array>
+        <dict><key>Month</key><integer>12</integer><key>Day</key><integer>20</integer><key>Hour</key><integer>17</integer><key>Minute</key><integer>0</integer></dict>
+        <dict><key>Month</key><integer>12</integer><key>Day</key><integer>20</integer><key>Hour</key><integer>17</integer><key>Minute</key><integer>20</integer></dict>
+    </array>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StandardOutPath</key>
+    <string>/Users/soundteam/Library/Logs/fccla-xmas-release.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/soundteam/Library/Logs/fccla-xmas-release.log</string>
+</dict>
+</plist>

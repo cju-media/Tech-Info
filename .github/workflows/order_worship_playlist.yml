@@ -1,0 +1,44 @@
+name: Order Worship Playlist
+
+# Keeps the service that's live, or the next one, at the top of the worship
+# playlist, which is what fccla.org/live's embedded player plays
+# (Youtube Processing/order_worship_playlist.py), then refreshes the page's
+# "Watch Stream on Youtube" redirect (cju-media/FCCLA-Youtube-Checker).
+#
+# Christmas Eve 2026: launchd on Studio Mini dispatches this at set local times
+# (Utilities/Scheduling/launchd/org.fccla.live-order.plist), since GitHub's own
+# schedule drops runs. The cron entries below are only a backup.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '30 1 21 12 *'    # 5:30pm PST 12/20, after the release
+    - cron: '0 3 25 12 *'     # 7:00pm 12/24
+    - cron: '0 6 25 12 *'     # 10:00pm 12/24
+    - cron: '45 8 25 12 *'    # 12:45am 12/25
+
+concurrency:
+  group: order-worship-playlist
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  order:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q google-api-python-client google-auth tzdata
+      - name: Put the current or next service on top
+        env:
+          YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
+          ORDER_NOT_AFTER: '2026-12-31'
+        run: python "Youtube Processing/order_worship_playlist.py"
+      - name: Refresh the Watch Stream button's redirect
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.PAT }}
+        run: gh workflow run update-redirect.yml -R cju-media/FCCLA-Youtube-Checker
