@@ -1,9 +1,9 @@
 {
   "last_run": {
-    "at": "2026-12-17T18:22:28-08:00",
-    "trigger": "pick",
-    "status": "skipped",
-    "message": "The 12-24-26 8pm graphics in iCloud were made by hand, so #114E8E wasn't copied over them. Tick \"Replace hand edits\" on the picker to use it anyway."
+    "at": "2026-12-17T18:25:41-08:00",
+    "trigger": "manual",
+    "status": "picked",
+    "message": "Using #114F8F (blue) for Thursday, December 24 at 5pm. Saved to iCloud (12-24-26 5pm). Sent to Drive (Worship Service, for that service's own folder and livestream; there's no Sermon Series graphic for it). The livestream gets it as soon as its title and description are ready."
   },
   "builds": {
     "12-20-26": {
@@ -118,7 +118,13 @@
           "service": "fccla/status/12-24-26_5pm_1217-1814/3-service.jpg"
         }
       ],
-      "pick": null,
+      "pick": {
+        "n": 1,
+        "hex": "#114F8F",
+        "label": "blue, 43% of the photo's color",
+        "at": "2026-12-17T18:25:41-08:00",
+        "drive": "sent"
+      },
       "heading": [
         "A Children\u2019s Christmas Eve"
       ],
