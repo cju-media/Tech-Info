@@ -41,13 +41,8 @@
     }
   ],
   "published": {
-    "at": "2026-12-17",
+    "at": "2026-12-18",
     "items": [
-      {
-        "date": "2026-12-17",
-        "title": "Not Your Grandma's Bible Study",
-        "when": "Thursday, Dec 17 | 6pm"
-      },
       {
         "date": "2026-12-20",
         "title": "Garden Harvesting Sunday",
@@ -62,8 +57,13 @@
         "date": "2026-12-20",
         "title": "Tour the Gardens & Urban Farm",
         "when": "Sunday, Dec 20 | 12:30pm"
+      },
+      {
+        "date": "2026-12-20",
+        "title": "Christmas Pageant Dress Rehearsal",
+        "when": "Sunday, Dec 20 | 1pm"
       }
     ],
-    "md5": "42ffad84ad151de85e8e8df448d6c221"
+    "md5": "7cd27c93085876082037bc71ef51f278"
   }
 }
