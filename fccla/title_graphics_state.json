@@ -1,9 +1,9 @@
 {
   "last_run": {
-    "at": "2026-12-17T18:19:22-08:00",
-    "trigger": "manual",
-    "status": "built",
-    "message": "Title graphics for Thursday, December 24 at 8pm (Worship Service only) are ready to pick (link below).\n1 blue #114E8E \u00b7 2 orange #D77F45 \u00b7 3 green #106F4A"
+    "at": "2026-12-17T18:22:28-08:00",
+    "trigger": "pick",
+    "status": "skipped",
+    "message": "The 12-24-26 8pm graphics in iCloud were made by hand, so #114E8E wasn't copied over them. Tick \"Replace hand edits\" on the picker to use it anyway."
   },
   "builds": {
     "12-20-26": {
