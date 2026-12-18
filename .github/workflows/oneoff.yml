@@ -1,4 +1,4 @@
-name: One-off 5pm Christmas Eve stream
+name: One-off Christmas Eve streams
 on:
   push:
     branches: [oneoff-xmas-eve-5pm]
