@@ -34,6 +34,7 @@ Env:
 import os
 import io
 import sys
+import html
 import json
 import datetime
 import zoneinfo
@@ -236,6 +237,7 @@ def build_model(data):
         'sunset': parse_local((daily.get('sunset') or [None])[0]),
         'date': parse_local(times[0]),
     }
+    today['holiday'] = holiday_name(today['date']) if today['date'] else ''
 
     days = []
     for i in range(1, len(times)):
@@ -250,8 +252,83 @@ def build_model(data):
             'high': round_temp(daily['temperature_2m_max'][i]),
             'low': round_temp(daily['temperature_2m_min'][i]),
             'pop': daily['precipitation_probability_max'][i],
+            'holiday': holiday_name(d),
         })
     return today, days[:10]
+
+
+# --------------------------------------------------------------------------
+# Holidays
+# --------------------------------------------------------------------------
+# Computed here rather than via the `holidays` package: the job installs
+# nothing for the render step, and the list a church lobby screen wants is
+# not a government's anyway -- Good Friday and Christmas Eve matter here,
+# Columbus Day does not.
+
+def easter(year):
+    """Western Easter Sunday (anonymous Gregorian computus)."""
+    a = year % 19
+    b, c = divmod(year, 100)
+    d, e = divmod(b, 4)
+    f = (b + 8) // 25
+    g = (b - f + 1) // 3
+    h = (19 * a + b - d - g + 15) % 30
+    i, k = divmod(c, 4)
+    l = (32 + 2 * e + 2 * i - h - k) % 7
+    m = (a + 11 * h + 22 * l) // 451
+    month, day = divmod(h + l - 7 * m + 114, 31)
+    return datetime.date(year, month, day + 1)
+
+
+def nth_weekday(year, month, weekday, n):
+    """The nth `weekday` (Mon=0) of a month; n=-1 for the last one."""
+    if n > 0:
+        first = datetime.date(year, month, 1)
+        return first + datetime.timedelta(days=(weekday - first.weekday()) % 7 + 7 * (n - 1))
+    nxt = datetime.date(year + month // 12, month % 12 + 1, 1)
+    last = nxt - datetime.timedelta(days=1)
+    return last - datetime.timedelta(days=(last.weekday() - weekday) % 7)
+
+
+def holidays_for(year):
+    """{date: name} for one calendar year."""
+    D = datetime.date
+    MON, THU, SUN = 0, 3, 6
+    e = easter(year)
+    td = datetime.timedelta
+    return {
+        D(year, 1, 1): "New Year's Day",
+        nth_weekday(year, 1, MON, 3): 'Martin Luther King Jr. Day',
+        D(year, 2, 14): "Valentine's Day",
+        nth_weekday(year, 2, MON, 3): "Presidents' Day",
+        e - td(days=46): 'Ash Wednesday',
+        D(year, 3, 17): "St. Patrick's Day",
+        e - td(days=7): 'Palm Sunday',
+        e - td(days=3): 'Maundy Thursday',
+        e - td(days=2): 'Good Friday',
+        e: 'Easter Sunday',
+        nth_weekday(year, 5, SUN, 2): "Mother's Day",
+        nth_weekday(year, 5, MON, -1): 'Memorial Day',
+        e + td(days=49): 'Pentecost',
+        D(year, 6, 19): 'Juneteenth',
+        nth_weekday(year, 6, SUN, 3): "Father's Day",
+        D(year, 7, 4): 'Independence Day',
+        nth_weekday(year, 9, MON, 1): 'Labor Day',
+        D(year, 10, 31): 'Halloween',
+        D(year, 11, 1): "All Saints' Day",
+        D(year, 11, 11): 'Veterans Day',
+        nth_weekday(year, 11, THU, 4): 'Thanksgiving',
+        D(year, 12, 24): 'Christmas Eve',
+        D(year, 12, 25): 'Christmas Day',
+        D(year, 12, 31): "New Year's Eve",
+    }
+
+
+def holiday_name(date):
+    """The holiday falling on `date` (a date or datetime), or ''."""
+    if isinstance(date, datetime.datetime):
+        date = date.date()
+    return holidays_for(date.year).get(date, '')
 
 
 # --------------------------------------------------------------------------
@@ -292,10 +369,14 @@ def build_html(today, days, now):
     tiles = []
     for d in days:
         pop = pop_text(d['pop'])
+        holiday = d.get('holiday') or ''
         tiles.append(
-            '    <div class="day">\n'
+            f'    <div class="day{" holiday" if holiday else ""}">\n'
             f'      <div class="dow">{d["date"].strftime("%a").upper()}</div>\n'
             f'      <div class="dnum">{d["date"].strftime("%-m/%-d")}</div>\n'
+            # Always present, empty on ordinary days, so the icon and temp
+            # rows stay level across all ten tiles.
+            f'      <div class="dhol">{html.escape(holiday)}</div>\n'
             f'      <div class="dico">{icon_svg(d["icon"], 78)}</div>\n'
             f'      <div class="dlabel">{d["label"]}</div>\n'
             f'      <div class="dtemp"><span class="hi">{d["high"]}&deg;</span>'
@@ -322,6 +403,8 @@ def build_html(today, days, now):
         uv=today['uv'] if today['uv'] is not None else '—',
         sun=sun,
         hero_icon=icon_svg(today['icon'], 250),
+        hero_holiday=(f'<div class="hol">{html.escape(today["holiday"])}</div>'
+                      if today.get('holiday') else ''),
         days='\n'.join(tiles),
         updated=now.strftime('%-I:%M %p'),
     )
@@ -401,6 +484,13 @@ HTML_SHELL = """<!DOCTYPE html>
   .dtemp{{font-size:33px;font-weight:300;white-space:nowrap}}
   .dtemp .hi{{color:var(--crimson-deep);font-weight:600}}
   .dtemp .lo{{color:var(--muted);margin-left:11px}}
+  .day.holiday{{border-top-color:var(--crimson);background:#FFFBF2}}
+  .dhol{{font-family:Cinzel,Georgia,serif;font-size:16px;font-weight:700;
+    color:var(--crimson);text-align:center;line-height:1.15;padding:0 4px;
+    min-height:2.3em;display:flex;align-items:center}}
+  .hol{{font-family:Cinzel,Georgia,serif;font-size:24px;font-weight:700;
+    color:var(--gold);letter-spacing:.06em;text-transform:uppercase;
+    margin-bottom:10px}}
   .dpop{{font-size:16px;font-weight:600;color:var(--rain);min-height:1.2em}}
 
   footer{{flex:0 0 auto;padding:16px 60px 20px;display:flex;
@@ -429,6 +519,7 @@ HTML_SHELL = """<!DOCTYPE html>
   <section class="hero">
     {hero_icon}
     <div class="now">
+      {hero_holiday}
       <div class="temp">{temp}&deg;</div>
       <div class="cond">{label}</div>
       <div class="feels">Feels like {feels}&deg;</div>

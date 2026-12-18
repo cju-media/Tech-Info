@@ -20,6 +20,8 @@ from generate_weather_ad import (
     build_html,
     build_model,
     describe,
+    easter,
+    holiday_name,
     icon_svg,
     parse_local,
     pop_text,
@@ -217,6 +219,38 @@ class DriveUpload(unittest.TestCase):
 
     def test_targets_the_events_ads_folder(self):
         self.assertRegex(EVENTS_FOLDER_ID, r'^[A-Za-z0-9_-]{20,}$')
+
+
+class Holidays(unittest.TestCase):
+    def test_easter(self):
+        self.assertEqual(easter(2026), datetime.date(2026, 4, 5))
+        self.assertEqual(easter(2027), datetime.date(2027, 3, 28))
+        self.assertEqual(easter(2025), datetime.date(2025, 4, 20))
+
+    def test_fixed_and_floating(self):
+        D = datetime.date
+        self.assertEqual(holiday_name(D(2026, 12, 25)), 'Christmas Day')
+        self.assertEqual(holiday_name(D(2026, 11, 26)), 'Thanksgiving')
+        self.assertEqual(holiday_name(D(2027, 1, 18)), 'Martin Luther King Jr. Day')
+        self.assertEqual(holiday_name(D(2027, 5, 31)), 'Memorial Day')
+        self.assertEqual(holiday_name(D(2027, 3, 26)), 'Good Friday')
+        self.assertEqual(holiday_name(D(2026, 12, 23)), '')
+
+    def test_accepts_datetime(self):
+        self.assertEqual(holiday_name(parse_local('2026-12-24')), 'Christmas Eve')
+
+    def test_tile_shows_holiday(self):
+        sample = {**SAMPLE, 'daily': {**SAMPLE['daily'], 'time': [
+            '2026-12-17', '2026-12-18', '2026-12-19', '2026-12-20', '2026-12-21',
+            '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26',
+            '2026-12-27']}}
+        today, days = build_model(sample)
+        self.assertEqual(today['holiday'], '')
+        self.assertEqual(days[7]['holiday'], 'Christmas Day')
+        out = build_html(today, days, datetime.datetime(2026, 12, 17, 9, tzinfo=TZ))
+        self.assertIn('<div class="dhol">Christmas Day</div>', out)
+        self.assertIn('<div class="dhol">Christmas Eve</div>', out)
+        self.assertEqual(out.count('class="day holiday"'), 2)
 
 
 if __name__ == '__main__':
