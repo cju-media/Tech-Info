@@ -1,9 +1,9 @@
 {
   "last_run": {
-    "at": "2026-12-17T18:37:33-08:00",
+    "at": "2026-12-17T18:47:49-08:00",
     "trigger": "manual",
     "status": "built",
-    "message": "Title graphics for Thursday, December 24 at 11pm (Worship Service only) are ready to pick (link below).\n1 blue #114E8E \u00b7 2 orange #D77F45 \u00b7 3 green #106F4A\nCheck (option 1): lost the title after making it point text, so it isn't enlarged\nCheck (option 2): lost the title after making it point text, so it isn't enlarged\nCheck (option 3): lost the title after making it point text, so it isn't enlarged\nNote: dateText: Gemini read '24 December 2026 | 11pm'; used the PDF's 'December 24, 2026'"
+    "message": "Title graphics for Thursday, December 24 at 11pm (Worship Service only) are ready to pick (link below).\n1 blue #114E8E \u00b7 2 orange #D77F45 \u00b7 3 green #106F4A"
   },
   "builds": {
     "12-20-26": {
@@ -188,6 +188,57 @@
       "title": "Candlelight Christmas Eve",
       "preacher": "Rev. Fregin",
       "cover": "fccla/status/12-24-26_8pm_1217-1819/cover.jpg"
+    },
+    "12-24-26 11pm": {
+      "id": "12-24-26_11pm_1217-1847",
+      "week": "12-24-26 11pm",
+      "dateText": "December 24, 2026",
+      "time": "23:00",
+      "both": false,
+      "fields": {
+        "heading": [
+          "Christmas Eve Candlelight & Communion"
+        ],
+        "dateText": "December 24, 2026",
+        "preacher": "Rev. Lehman",
+        "title": "Christmas Eve Candlelight & Communion"
+      },
+      "ow": {
+        "name": "12.24.26_11pm_OW.pdf",
+        "sha": "9e430a60128e9b3370b94a8ab68a6e08aef30aef"
+      },
+      "built_at": "2026-12-17T18:47:49-08:00",
+      "notes": [],
+      "options": [
+        {
+          "n": 1,
+          "hex": "#114E8E",
+          "label": "blue, 44% of the photo's color",
+          "problems": [],
+          "service": "fccla/status/12-24-26_11pm_1217-1847/1-service.jpg"
+        },
+        {
+          "n": 2,
+          "hex": "#D77F45",
+          "label": "orange, 24% of the photo's color",
+          "problems": [],
+          "service": "fccla/status/12-24-26_11pm_1217-1847/2-service.jpg"
+        },
+        {
+          "n": 3,
+          "hex": "#106F4A",
+          "label": "green, 16% of the photo's color",
+          "problems": [],
+          "service": "fccla/status/12-24-26_11pm_1217-1847/3-service.jpg"
+        }
+      ],
+      "pick": null,
+      "heading": [
+        "Christmas Eve Candlelight & Communion"
+      ],
+      "title": "Christmas Eve Candlelight & Communion",
+      "preacher": "Rev. Lehman",
+      "cover": "fccla/status/12-24-26_11pm_1217-1847/cover.jpg"
     }
   },
   "seen": {
