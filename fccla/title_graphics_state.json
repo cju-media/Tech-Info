@@ -1,9 +1,9 @@
 {
   "last_run": {
-    "at": "2026-12-17T18:14:12-08:00",
+    "at": "2026-12-17T18:19:22-08:00",
     "trigger": "manual",
     "status": "built",
-    "message": "Title graphics for Thursday, December 24 at 5pm (Worship Service only) are ready to pick (link below).\n1 blue #114F8F \u00b7 2 orange #D87E43 \u00b7 3 green #10704A\nNote: heading came from Gemini only: A Children\u2019s Christmas Eve\nNote: dateText came from Gemini only: December 24, 2026\nNote: no heading lines above the date on page 1\nNote: no date like '27 September 2026' on page 1"
+    "message": "Title graphics for Thursday, December 24 at 8pm (Worship Service only) are ready to pick (link below).\n1 blue #114E8E \u00b7 2 orange #D77F45 \u00b7 3 green #106F4A"
   },
   "builds": {
     "12-20-26": {
@@ -125,6 +125,57 @@
       "title": "A Children\u2019s Christmas Eve",
       "preacher": "",
       "cover": "fccla/status/12-24-26_5pm_1217-1814/cover.jpg"
+    },
+    "12-24-26 8pm": {
+      "id": "12-24-26_8pm_1217-1819",
+      "week": "12-24-26 8pm",
+      "dateText": "December 24, 2026",
+      "time": "20:00",
+      "both": false,
+      "fields": {
+        "heading": [
+          "Candlelight Christmas Eve"
+        ],
+        "dateText": "December 24, 2026",
+        "preacher": "Rev. Fregin",
+        "title": "Candlelight Christmas Eve"
+      },
+      "ow": {
+        "name": "12.24.26_8pm_OW.pdf",
+        "sha": "87a7e55c9a9d9c7acc89c48184f2db2076e403b1"
+      },
+      "built_at": "2026-12-17T18:19:22-08:00",
+      "notes": [],
+      "options": [
+        {
+          "n": 1,
+          "hex": "#114E8E",
+          "label": "blue, 44% of the photo's color",
+          "problems": [],
+          "service": "fccla/status/12-24-26_8pm_1217-1819/1-service.jpg"
+        },
+        {
+          "n": 2,
+          "hex": "#D77F45",
+          "label": "orange, 24% of the photo's color",
+          "problems": [],
+          "service": "fccla/status/12-24-26_8pm_1217-1819/2-service.jpg"
+        },
+        {
+          "n": 3,
+          "hex": "#106F4A",
+          "label": "green, 16% of the photo's color",
+          "problems": [],
+          "service": "fccla/status/12-24-26_8pm_1217-1819/3-service.jpg"
+        }
+      ],
+      "pick": null,
+      "heading": [
+        "Candlelight Christmas Eve"
+      ],
+      "title": "Candlelight Christmas Eve",
+      "preacher": "Rev. Fregin",
+      "cover": "fccla/status/12-24-26_8pm_1217-1819/cover.jpg"
     }
   },
   "seen": {
