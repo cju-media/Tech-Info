@@ -713,13 +713,15 @@ var FILL_W = 0.92, FILL_H = 0.72, FILL_MAX = 3;          // FILL_MAX: at most 3x
 function fillTitle(tf, title, headerTF, dateTF, maxW) {
     if (!headerTF || !dateTF) { P("the header or the date wasn't found, so the title isn't enlarged"); return; }
     if (tf.kind == TextType.AREATEXT) {
-        // The conversion replaces the frame, and the old reference goes stale: find the new one.
-        var doc = app.activeDocument, was = strip(tf.contents.replace(/[\r\u0003]+/g, " ")), found = null;
-        try { tf.convertAreaObjectToPointObject(); }
+        // The conversion replaces the frame (the old reference goes stale) and drops any text that
+        // doesn't fit last week's box, so it converts a short placeholder in the title's style, then
+        // finds the new frame by it; setText puts the title back.
+        var doc = app.activeDocument, MARK = "UPDATEWEEKTITLE", found = null;
+        try { replaceAt(tf, 0, tf.contents.length, MARK); tf.convertAreaObjectToPointObject(); }
         catch (e) { P("couldn't make the title point text (" + e + "), so it isn't enlarged"); return; }
         for (var f = 0; f < doc.textFrames.length && !found; f++) {
             var c = doc.textFrames[f];
-            if (c.kind == TextType.POINTTEXT && strip(c.contents.replace(/[\r\u0003]+/g, " ")) == was) found = c;
+            if (c.kind == TextType.POINTTEXT && strip(c.contents) == MARK) found = c;
         }
         if (!found) { P("lost the title after making it point text, so it isn't enlarged"); return; }
         tf = found;
@@ -728,10 +730,10 @@ function fillTitle(tf, title, headerTF, dateTF, maxW) {
     for (k = 0; k < hb.length; k++) hBottom = Math.min(hBottom, hb[k][3]);
     var top = hBottom - 35, bottom = glyphTop(dateTF) + 45;   // under the header bar, over the date
     var cx = (tf.geometricBounds[0] + tf.geometricBounds[2]) / 2, size0 = tf.characters[0].characterAttributes.size;
-    var room = top - bottom, cut = balancedBreak(title), best = null;
+    var room = top - bottom, best = null;
     if (room < 40) { P("no room between the header and the date to enlarge the title"); return; }
     function setText(t) {
-        replaceAt(tf, 0, tf.contents.length, t);
+        tf.contents = t;            // as a whole: replacing characters in place can drop text after a "\r"
         for (var i = 0; i < tf.characters.length; i++) {
             var a = tf.characters[i].characterAttributes;
             a.size = size0; a.autoLeading = false; a.leading = size0 * 1.1;
@@ -745,14 +747,13 @@ function fillTitle(tf, title, headerTF, dateTF, maxW) {
         }
         return g.length ? b : null;
     }
-    var options = [title];
-    if (cut > 0) options.push(title.substring(0, cut) + "\r" + title.substring(cut + 1));
+    var options = titleSplits(title);
     for (k = 0; k < options.length; k++) {
         setText(options[k]);
         var b = block();
         if (!b) continue;
         var f = Math.min(maxW * FILL_W / (b[2] - b[0]), room * FILL_H / (b[1] - b[3]), FILL_MAX);
-        if (!best || f > best.f * 1.03) best = { text: options[k], f: f };   // two lines only if clearly bigger
+        if (!best || f > best.f * 1.03) best = { text: options[k], f: f };   // more lines only if clearly bigger
     }
     if (!best) { P("couldn't measure the title, so it isn't enlarged"); return; }
     setText(best.text);
@@ -760,8 +761,23 @@ function fillTitle(tf, title, headerTF, dateTF, maxW) {
     var c = block();
     tf.translate(cx - (c[0] + c[2]) / 2, (top + bottom) / 2 - (c[1] + c[3]) / 2);
     var lines = best.text.split("\r").length;
-    L("  title fills the space above the date: " + (lines == 1 ? "one line" : "two lines") + " at " +
+    L("  title fills the space above the date: " + (lines == 1 ? "one line" : lines == 2 ? "two lines" : "three lines") + " at " +
       Math.round(size0 * best.f) + "pt (was " + Math.round(size0) + "pt), centered between the header and the date");
+}
+
+// The title on one, two or three lines ("\r" between them), fewest lines first. A line never ends
+// on a small word ("Candlelight &" / "Communion" reads badly; "Candlelight" / "& Communion" doesn't).
+function titleSplits(title) {
+    // Phrases kept on one line: "Christmas Eve" isn't split as "Christmas" / "Eve Candlelight".
+    var keep = /\b(Christmas Eve|Christmas Day|Good Friday|Holy Thursday|Maundy Thursday|Palm Sunday|Easter Sunday|Ash Wednesday|New Year)\b/gi;
+    var w = title.replace(keep, function (m) { return m.replace(/\s+/g, "\u0001"); }).split(/\s+/);
+    var out = [title], small = /^(&|and|of|the|a|an|in|for|to|at|on)$/i, i, j;
+    function ok(parts) { for (var p = 0; p < parts.length - 1; p++) if (small.test(parts[p].split(" ").pop())) return false; return true; }
+    function line(a, b) { return w.slice(a, b === undefined ? w.length : b).join(" ").replace(/\u0001/g, " "); }   // ExtendScript: slice(a, undefined) is empty
+    for (i = 1; i < w.length; i++) if (ok([line(0, i), line(i)])) out.push(line(0, i) + "\r" + line(i));
+    for (i = 1; i < w.length; i++) for (j = i + 1; j < w.length; j++)
+        if (ok([line(0, i), line(i, j), line(j)])) out.push(line(0, i) + "\r" + line(i, j) + "\r" + line(j));
+    return out;
 }
 
 // Would this text, as the top line, shrink below 80% to fit the panel and keep its rules at MIN_RULE?
