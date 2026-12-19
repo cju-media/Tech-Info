@@ -1,7 +1,6 @@
 {
     "assignments": {
         "Cameron": [
-            "fr-12-18-2026-winter-sing",
             "th-12-24-2026-christmas-eve-8pm-service"
         ],
         "Danny": [
@@ -20,7 +19,6 @@
             "su-1-24-2027-worship-service"
         ],
         "Kaspar": [
-            "fr-12-18-2026-winter-sing",
             "su-1-10-2027-worship-service",
             "sa-1-16-2027-wei-chuan-wang-yanting-li-wedding"
         ],
@@ -131,11 +129,6 @@
             "date": "2026-12-19",
             "name": "Shuai Zhang & Xuan Wu Wedding",
             "call_time": "2:00pm-5:00pm"
-        },
-        "fr-12-18-2026-winter-sing": {
-            "date": "2026-12-18",
-            "name": "Winter Sing",
-            "call_time": "7:30am-11:00am"
         }
     }
 }
