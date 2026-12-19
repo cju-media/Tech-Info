@@ -8,51 +8,27 @@
       "type": "Concert",
       "venue": "Sanctuary/Shatto/Forecourt"
     },
-    "040000008200E00074C5B7101A82E008000000000F09DBF6AA82DD0100000000000000001000000053B8D3D8861BFF49B768E761039C87E2::2027-03-19": {
-      "call_times": "1:00pm-5:00pm",
-      "count": 1,
-      "name": "Upend LA Concert Rehearsal",
-      "schedule": "1:00pm Registration and rehearsal\n5:00pm End",
-      "type": "Rehearsal",
-      "venue": "Sanctuary"
-    },
     "040000008200E00074C5B7101A82E0080000000013D2935AD3C6DC010000000000000000100000008CDEAE4F2141B64B80F1F2A28E75B9DA::2027-03-03": {
       "call_times": "6:00pm-10:00pm",
       "count": 1,
-      "name": "VOX Femina Dress Rehearsal",
-      "schedule": "6:00pm Load in\n7:00pm Dress Rehearsal",
+      "name": "VOX Dress Rehearsal",
+      "schedule": "6:00pm Load in\n7:00pm-10:00pm Dress Rehearsal",
       "type": "Rehearsal",
-      "venue": "Sanctuary"
-    },
-    "040000008200E00074C5B7101A82E00800000000255C490CAB82DD01000000000000000010000000D7A2BF5E5108E1428DAAFF808164EE48::2027-03-20": {
-      "call_times": "5:00pm-10:30pm",
-      "count": 1,
-      "name": "Upend LA Concert",
-      "schedule": "5:00pm Rehearsal\n6:00pm Soundcheck\n7:00pm Doors\n8:00pm Concert\n10:30pm Off campus",
-      "type": "Concert",
       "venue": "Sanctuary"
     },
     "040000008200E00074C5B7101A82E00800000000641D7F98A7B8DC0100000000000000001000000016C7AEA8BC8DE64BB7E76A69AD0021F2::2027-02-27": {
       "call_times": "12:00pm-2:00pm",
       "count": 1,
       "name": "Nicholas Johnson & Brittany Barksdale Wedding",
-      "schedule": "12:00pm Sound Check\n12:30pm Invite Time\n12:45pm Prelude\n1:00pm Actual",
+      "schedule": "12:00pm Sound Check\n12:30pm Invite Time\n12:45pm Prelude\n1:00pm Ceremony",
       "type": "Wedding",
-      "venue": "Sanctuary/Forecourt"
-    },
-    "040000008200E00074C5B7101A82E00800000000837A08BCF28CDD01000000000000000010000000C699FCA50142DE438DA7758536B75395::2027-02-13": {
-      "call_times": "4:30pm-9:00pm",
-      "count": 1,
-      "name": "Damir Imamovic Trio Concert",
-      "schedule": "4:30pm Load and soundcheck\n6:30pm Doors\n7:30pm Show",
-      "type": "Concert",
       "venue": "Sanctuary/Forecourt"
     },
     "040000008200E00074C5B7101A82E008000000009803D5F9C676DD0100000000000000001000000033190C29E1D91D4D82D08D09E69CFEEB::2027-02-06": {
       "call_times": "3:00pm-6:00pm",
       "count": 1,
       "name": "Jianqiang Li & Meiru Qu Wedding",
-      "schedule": "3:00pm Vendors Access / Pre-Ceremony Prep\n3:45pm Invite Time\n4:00pm Organ Prelude\n4:15pm Processional and Actual Ceremony\n5:00pm Post-Ceremony Photos",
+      "schedule": "3:00pm Vendors Access / Pre-Ceremony Prep & Photos\n3:45pm Invite Time / Guests Arrive\n4:00pm Organ Prelude\n4:15pm Processional & Ceremony\n5:00pm Post-Ceremony Photos",
       "type": "Wedding",
       "venue": "Sanctuary/Forecourt"
     },
@@ -60,15 +36,15 @@
       "call_times": "8:00am-2:30pm",
       "count": 1,
       "name": "VOX Femina Youth Choir Festival",
-      "schedule": "8:00am Load-in/VOX arrival\n2:30pm Off campus",
+      "schedule": "8:00am Load-in / VOX arrival\n8:30am Arrival of buses\n2:30pm Off campus",
       "type": "Festival",
       "venue": "Sanctuary/Forecourt/Shatto"
     },
     "040000008200E00074C5B7101A82E00800000000ACE553ED2288DD0100000000000000001000000066681E8A8D582D40AFA82D03E47E6F28::2027-02-25": {
       "call_times": "6:15pm-10:00pm",
       "count": 1,
-      "name": "Land of Canaan Film Screening",
-      "schedule": "6:15pm Doors\n7:00pm Screening\n10:00pm Off campus",
+      "name": "\"Land of Canaan\" Film Screening",
+      "schedule": "6:15pm Doors\n7:00pm Screening\n10:00pm Off Campus",
       "type": "Screening",
       "venue": "Shatto"
     },
@@ -80,23 +56,15 @@
       "type": "Concert",
       "venue": "Shatto"
     },
-    "040000008200E00074C5B7101A82E00800000000E2615D76E46FDD01000000000000000010000000C7074FDB4E68A34AA7FBFEAC4313C9BC::2027-03-13": {
-      "call_times": "5:00pm-10:00pm",
-      "count": 1,
-      "name": "Candlelight Concert: Led Zeppelin vs Sting",
-      "schedule": "5:00pm Arrival / Setup\n7:00pm Doors\n7:30pm Concert Begins\n9:00pm Concert Ends\n10:00pm Departure",
-      "type": "Concert",
-      "venue": "Sanctuary/Forecourt"
-    },
     "040000008200E00074C5B7101A82E00800000000F9E579BB2905DD01000000000000000010000000B9F067A43FF19040AB62D5B33C6CC988::2026-12-27": {
       "call_times": "10:30am-12:00pm",
       "count": 2,
-      "name": "Good Neighborhood Church Worship Service",
-      "schedule": "",
+      "name": "Good Neighborhood Church",
+      "schedule": "10:30am Korean Worship Service\n12:00pm Vacate Shatto Chapel",
       "type": "Worship Service",
       "venue": "Barnum"
     }
   },
-  "fingerprint": "8067bd5cf33e13345e9dd151fa5c83d1f2a2971b03de49a8c4478f46debea26e",
-  "gemini_at": "2026-12-18T15:58:27+00:00"
+  "fingerprint": "80325f3ec69f4ad70e5ad87d099ec69d261291d4fad0498f25ae8c35e01dcc66",
+  "gemini_at": "2026-12-19T15:13:19+00:00"
 }
