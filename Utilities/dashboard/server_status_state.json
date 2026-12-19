@@ -3,25 +3,25 @@
     "down": false,
     "consecutive_fail": 0,
     "last_detail": "HTTP 200 in 55 ms",
-    "last_checked": "2026-12-19T14:04:17+00:00"
+    "last_checked": "2026-12-19T14:14:17+00:00"
   },
   "vertical-stream": {
     "down": false,
     "consecutive_fail": 0,
     "last_detail": "HTTP 200 in 2 ms",
-    "last_checked": "2026-12-19T14:04:17+00:00"
+    "last_checked": "2026-12-19T14:14:17+00:00"
   },
   "content-display": {
     "down": false,
     "consecutive_fail": 0,
-    "last_detail": "HTTP 200 in 2 ms",
-    "last_checked": "2026-12-19T14:04:17+00:00"
+    "last_detail": "HTTP 200 in 1 ms",
+    "last_checked": "2026-12-19T14:14:17+00:00"
   },
   "osc": {
     "down": true,
-    "consecutive_fail": 204,
+    "consecutive_fail": 205,
     "last_detail": "unreachable (timed out)",
-    "last_checked": "2026-12-19T14:04:28+00:00",
+    "last_checked": "2026-12-19T14:14:28+00:00",
     "since": "2026-12-18T04:54:28+00:00"
   }
 }
