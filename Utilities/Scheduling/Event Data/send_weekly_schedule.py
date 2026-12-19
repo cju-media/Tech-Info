@@ -10,6 +10,7 @@ import smtplib
 from email.message import EmailMessage
 import subprocess
 
+import event_matching
 import food_at_first
 
 TEAM_MEMBERS = ["Cameron", "Danny", "Jaffe", "Kaspar", "Marc", "Saad"]
@@ -251,7 +252,7 @@ def get_smtp_credentials():
         'port': int(os.environ.get('SMTP_PORT', 587))
     }
 
-def send_email(to_email, member, start_date, pdf_filename, run_mode, is_dry_run=False, canceled_events=None, new_assignments=None, time_changed_events=None):
+def send_email(to_email, member, start_date, pdf_filename, run_mode, is_dry_run=False, canceled_events=None, new_assignments=None, time_changed_events=None, renamed_events=None):
     creds = get_smtp_credentials()
     cc_email = "cjohnston@fccla.org"
 
@@ -264,6 +265,7 @@ def send_email(to_email, member, start_date, pdf_filename, run_mode, is_dry_run=
         if has_new: updates_list.append("New Assignments")
         if has_canceled: updates_list.append("Cancellations")
         if has_time_change: updates_list.append("Time Changes")
+        if renamed_events: updates_list.append("Renamed Events")
 
         subject_parts = " & ".join(updates_list)
         subject = f"Schedule Update: {subject_parts}"
@@ -275,6 +277,12 @@ def send_email(to_email, member, start_date, pdf_filename, run_mode, is_dry_run=
             for te in time_changed_events:
                 body += f"- {te['name']} on {te['date']}\n"
                 body += f"  New Time: {te['new_time']} (was: {te['old_time']})\n"
+            body += "\n"
+
+        if renamed_events:
+            body += "Renamed Events (same event, new title):\n"
+            for renamed in renamed_events:
+                body += f"- {renamed['name']} on {renamed['date']} (was: {renamed['old_name']})\n"
             body += "\n"
 
         if has_canceled:
@@ -683,6 +691,11 @@ if __name__ == "__main__":
 
         new_state = {"assignments": new_assignments, "event_details": new_details}
 
+        # IDs contain the title, so carry the saved state over to the new ID of
+        # any retitled event before diffing; otherwise it reads as a cancellation.
+        current_assignments, current_details, old_names = event_matching.follow_renames(
+            current_assignments, current_details, new_details)
+
         new_event_ids_globally = set(new_details.keys()) - set(current_details.keys())
         if new_event_ids_globally:
             global_new_events = [new_details[eid] for eid in new_event_ids_globally]
@@ -718,12 +731,17 @@ if __name__ == "__main__":
                             'new_time': new_time
                         })
 
-            if added_ids or canceled_events or time_changed_events:
+            renamed_ids = retained_ids & old_names.keys()
+            renamed_events = [{**new_details[eid], 'old_name': old_names[eid]} for eid in renamed_ids]
+
+            if added_ids or canceled_events or time_changed_events or renamed_events:
                 members_with_updates[member] = {
                     'added': added_ids,
                     'canceled': canceled_events,
                     'time_changed_ids': time_changed_ids,
-                    'time_changed': time_changed_events
+                    'time_changed': time_changed_events,
+                    'renamed_ids': renamed_ids,
+                    'renamed': renamed_events
                 }
                 state_changed = True
 
@@ -751,9 +769,9 @@ if __name__ == "__main__":
                 for member, updates in members_with_updates.items():
                     if member in team_emails:
                         filename = f"pdfs/{member}_schedule.pdf"
-                        all_highlight_ids = updates['added'].union(updates['time_changed_ids'])
+                        all_highlight_ids = updates['added'] | updates['time_changed_ids'] | updates['renamed_ids']
                         generate_pdf(member, all_upcoming_events[member], today, filename, run_mode, new_event_ids=all_highlight_ids)
-                        send_email(team_emails[member], member, today, filename, run_mode, is_dry_run, canceled_events=updates['canceled'], new_assignments=updates['added'], time_changed_events=updates['time_changed'])
+                        send_email(team_emails[member], member, today, filename, run_mode, is_dry_run, canceled_events=updates['canceled'], new_assignments=updates['added'], time_changed_events=updates['time_changed'], renamed_events=updates['renamed'])
                     else:
                         print(f"No email configured for {member}, skipping.")
 

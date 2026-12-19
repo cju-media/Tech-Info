@@ -23,6 +23,10 @@ The unified workflow checks the time and triggers the following modes automatica
   - Broadcasts a master PDF to the team for globally new events.
   - Emails targeted update PDFs to individually affected members.
   - Sends immediate iMessage cancellations for removed events.
+  - A changed title is not a cancellation: `event_matching.py` pairs the old and
+    new titles (same date, and a similar title or the same call time), and the
+    people assigned get a "Renamed Events" email instead. Moving an event to
+    another date still counts as a cancellation plus a new event.
 
 ### 3. Daily Event Reminders (`daily_reminder`)
 - **When it runs:** Once daily, on the first run at or after 10:00 UTC (3 AM PDT / 2 AM PST), deadline 18:00 UTC.
