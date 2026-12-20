@@ -29,7 +29,6 @@
             "su-1-31-2027-worship-service"
         ],
         "Saad": [
-            "sa-12-19-2026-shuai-zhang-xuan-wu-wedding",
             "su-12-20-2026-pageant-dress-rehearsal",
             "mo-12-21-2026-sound-bath-meditation",
             "th-12-24-2026-christmas-eve-5pm-service",
@@ -124,11 +123,6 @@
             "date": "2026-12-20",
             "name": "Worship Service",
             "call_time": "8:45am-12:30pm"
-        },
-        "sa-12-19-2026-shuai-zhang-xuan-wu-wedding": {
-            "date": "2026-12-19",
-            "name": "Shuai Zhang & Xuan Wu Wedding",
-            "call_time": "2:00pm-5:00pm"
         }
     }
 }
