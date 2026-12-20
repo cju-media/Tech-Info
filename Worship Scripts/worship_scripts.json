@@ -1,4 +1,12 @@
 {
+  "2027-01-03": {
+    "path": "service-scripts/2027-01-03.pdf",
+    "modifiedTime": "2026-12-20T19:17:33.000Z",
+    "isCommunion": false,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV2: Rev. Michael Lehman\nLAV3: Lisa Domke",
+    "speakerRulesVersion": 3
+  },
   "2027-02-07": {
     "path": "service-scripts/2027-02-07.pdf",
     "modifiedTime": "2026-12-17T19:42:47.301Z",
@@ -37,14 +45,6 @@
     "isCommunion": false,
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: CTP\nLAV3: Lisa",
-    "speakerRulesVersion": 3
-  },
-  "2027-01-03": {
-    "path": "service-scripts/2027-01-03.pdf",
-    "modifiedTime": "2026-12-16T23:08:25.185Z",
-    "isCommunion": false,
-    "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV2: Rev. Michael Lehman\nLAV3: Lisa Domke",
     "speakerRulesVersion": 3
   },
   "2026-12-20": {
