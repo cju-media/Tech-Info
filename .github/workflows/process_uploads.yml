@@ -3,7 +3,7 @@ name: Process Uploads Queue
 on:
   push:
     # Dashboard video batches; handled by upload_display_videos.yml.
-    branches-ignore: ['video-upload/**']
+    branches-ignore: ['video-upload/**', 'sermon-upload/**']
     paths:
       - 'Utilities/uploads_queue/**'
   workflow_dispatch:

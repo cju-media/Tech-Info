@@ -12,7 +12,7 @@ on:
       - completed
   push:
     # Dashboard video batches; handled by upload_display_videos.yml.
-    branches-ignore: ['video-upload/**']
+    branches-ignore: ['video-upload/**', 'sermon-upload/**']
     paths:
       - 'Youtube Processing/timings.txt'
   workflow_dispatch:

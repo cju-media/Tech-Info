@@ -1,6 +1,10 @@
 name: Video Migration
 
 on:
+  # A stream recording from the upload dashboard's Sermon Recording zone, sent when
+  # YouTube refused the download. It is moved to Drive, then the migration runs with it.
+  push:
+    branches: ['sermon-upload/**']
   schedule:
     # Run every Monday at 9:00 AM Pacific Time (16:00 UTC, or 17:00 UTC depending on DST)
     # Using 17:00 UTC to safely align around Monday morning PT.
@@ -41,6 +45,8 @@ jobs:
         uses: actions/checkout@v3
         with:
           fetch-depth: 0
+          # The scripts, from main; the recording is read through the API.
+          ref: ${{ github.event_name == 'push' && 'main' || '' }}
 
       - name: Install dependencies
         run: |
@@ -56,6 +62,16 @@ jobs:
           # yt-dlp needs a JavaScript runtime to solve YouTube's player challenge.
           command -v deno >/dev/null || command -v node >/dev/null || brew install deno
 
+      - name: Move the uploaded recording to Drive
+        id: recording
+        if: github.event_name == 'push'
+        env:
+          BRANCH: ${{ github.ref_name }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
+        run: |
+          /usr/bin/python3 -u "Utilities/Video Migration/receive_sermon_recording.py"
+
       - name: Run video migration script
         env:
           GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
@@ -65,8 +81,9 @@ jobs:
           YOUTUBE_COOKIES_TXT: ${{ secrets.YOUTUBE_COOKIES_TXT }}
           YOUTUBE_PRIVACY_STATUS: ${{ github.event.inputs.privacy_status || 'public' }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          SERVICE_DATE: ${{ github.event.inputs.service_date }}
-          SERMON_TEST_RUN: ${{ github.event.inputs.test_run == 'true' && '1' || '' }}
+          SERVICE_DATE: ${{ github.event.inputs.service_date || steps.recording.outputs.service_date }}
+          SERMON_TEST_RUN: ${{ (github.event.inputs.test_run == 'true' || steps.recording.outputs.test_run == 'true') && '1' || '' }}
+          SERMON_RECORDING_UPLOADED: ${{ github.event_name == 'push' && '1' || '' }}
           PAT: ${{ secrets.PAT }}
         run: |
           /usr/bin/python3 -u "Utilities/Video Migration/migrate_videos.py"

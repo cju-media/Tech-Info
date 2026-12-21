@@ -14,6 +14,7 @@ import subprocess
 import tempfile
 
 import sermon_audio
+import sermon_recording
 
 # The still shown over the sermon audio; the per-week Drive image is only the
 # YouTube thumbnail.
@@ -22,6 +23,9 @@ PODCAST_IMAGE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'podcas
 # even if the sermon is already on YouTube, and leave the playlist and the
 # last_upload.json breadcrumb alone.
 TEST_RUN = os.environ.get('SERMON_TEST_RUN') == '1'
+# Set when this run was started by a recording from the upload dashboard, so
+# someone is waiting to hear what became of it.
+RECORDING_UPLOADED = os.environ.get('SERMON_RECORDING_UPLOADED') == '1'
 DEST_FOLDER_ID = '1Ji2Bbe7vWTcaRCpdQOjzwQgxsIoOWdy4'
 YOUTUBE_PLAYLIST_ID = 'PLGtiSp5WvUc9v95hvMCERRUvWBXJJsGrP'
 # Where the Sunday livestream itself lives (create_youtube_stream.py's
@@ -303,10 +307,14 @@ def find_timings_path(service_date, service_date_str):
     return None
 
 
-def build_sermon_video(youtube_service, service_date, service_date_str, sermon_title=''):
+def build_sermon_video(service, folder_id, youtube_service, service_date, service_date_str, sermon_title=''):
     """Render the sermon mp4 (the podcast image over the sermon's slice of the
     livestream audio). Returns its path, or None after telling the iMessage notifier why
-    there is nothing to upload."""
+    there is nothing to upload.
+
+    The audio is the recording uploaded to the Sunday's Drive folder if there is
+    one, otherwise downloaded from YouTube. If YouTube refuses, the text asks for
+    that upload."""
     def skip(missing, detail):
         msg = (f"Video migration: the {service_date_str} sermon upload was skipped - "
                f"{detail}. Fix that and re-run 'Video Migration'.")
@@ -333,14 +341,31 @@ def build_sermon_video(youtube_service, service_date, service_date_str, sermon_t
     work_dir = tempfile.mkdtemp()
     cookies_path = None
     try:
-        cookies = os.environ.get('YOUTUBE_COOKIES_TXT')
-        if cookies:
-            cookies_path = os.path.join(work_dir, 'cookies.txt')
-            with open(cookies_path, 'w') as f:
-                f.write(cookies)
+        recording = sermon_recording.find_recording(service, folder_id)
+        if recording:
+            print(f"Using {recording['name']!r} from Drive instead of downloading from YouTube.")
+            audio_path = sermon_recording.download_recording(service, recording, work_dir)
+            problem = sermon_recording.length_problem(
+                sermon_audio.probe_duration(audio_path),
+                sermon_recording.stream_length(youtube_service, stream_url), service_date_str)
+            if problem:
+                notify_problem(service_date_str, problem)
+                return None
+        else:
+            cookies = os.environ.get('YOUTUBE_COOKIES_TXT')
+            if cookies:
+                cookies_path = os.path.join(work_dir, 'cookies.txt')
+                with open(cookies_path, 'w') as f:
+                    f.write(cookies)
 
-        print(f"Downloading livestream audio from {stream_url}...")
-        audio_path = sermon_audio.download_stream_audio(stream_url, work_dir, cookies_path)
+            print(f"Downloading livestream audio from {stream_url}...")
+            try:
+                audio_path = sermon_audio.download_stream_audio(stream_url, work_dir, cookies_path)
+            except (RuntimeError, subprocess.CalledProcessError) as e:
+                print(f"Download failed: {e}\n{getattr(e, 'stderr', '') or ''}")
+                notify_problem(service_date_str, sermon_recording.upload_needed_message(
+                    service_date_str, stream_url, sermon_recording.short_reason(e)))
+                return None
         out_path = os.path.join('/tmp', f"sermon-{service_date_str}.mp4")
         print("Cutting the sermon and rendering the video...")
         sermon_audio.cut_sermon(timings_text, audio_path, PODCAST_IMAGE, out_path,
@@ -459,9 +484,13 @@ def main():
                 if not next_page_token:
                     break
 
+            if already_uploaded and RECORDING_UPLOADED:
+                notify_problem(sunday_str_formatted,
+                               f"The {sunday_str_formatted} sermon recording arrived, but '{video_title}' is "
+                               "already on YouTube, so nothing new was published.")
             if not already_uploaded:
                 local_video_path = build_sermon_video(
-                    youtube_service, sunday_date.date(), sunday_str_formatted,
+                    service, dest_subfolder_id, youtube_service, sunday_date.date(), sunday_str_formatted,
                     sermon_title=video_title.split('||')[0].strip()
                 )
                 if not local_video_path:

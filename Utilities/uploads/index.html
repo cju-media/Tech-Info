@@ -328,6 +328,18 @@
             <input type="file" class="file-input" accept=".txt,text/plain">
             <p class="last-upload" data-folder="TIMINGS_TXT">Last upload: checking&hellip;</p>
         </div>
+
+        <div class="drop-zone" data-folder="SERMON_RECORDING" id="sermon-recording-zone">
+            <h3 class="folder-name">Sermon Recording</h3>
+            <p>Drop the full stream video here or click to browse</p>
+            <p style="font-size: 12px; color: #888; margin-top: 4px;">For when YouTube blocks the sermon download. Use the whole, untrimmed video from YouTube Studio: the sermon is cut out and published automatically.</p>
+            <input type="file" class="file-input" accept="video/mp4,video/quicktime,audio/*,.mp4,.mov,.m4v,.m4a,.mp3">
+            <div id="sermon-recording-options">
+                <label class="zone-option">Service date <input type="date" id="sermon-recording-date"></label>
+                <label class="zone-option"><input type="checkbox" id="sermon-recording-test"> Test only (uploads a private copy)</label>
+            </div>
+            <p class="last-upload" data-folder="SERMON_RECORDING"></p>
+        </div>
     </div>
 
     <div id="status"></div>
@@ -402,6 +414,7 @@
     </div>
 </div>
 
+<script src="extract-audio.js"></script>
 <script>
     const REPO = 'cju-media/tech-info';
     const statusDiv = document.getElementById('status');
@@ -730,7 +743,7 @@
         .then(data => {
             dropZones.forEach(zone => {
                 const folderId = zone.getAttribute('data-folder');
-                if (folderId === 'TIMINGS_TXT') return; // static label, not a Drive folder
+                if (folderId === 'TIMINGS_TXT' || folderId === 'SERMON_RECORDING') return; // static label, not a Drive folder
                 if (data[folderId]) {
                     zone.querySelector('.folder-name').textContent = data[folderId];
                 } else {
@@ -754,7 +767,7 @@
             console.warn("Could not fetch folder names:", err);
             dropZones.forEach(zone => {
                 const folderId = zone.getAttribute('data-folder');
-                if (folderId === 'TIMINGS_TXT') return; // static label, not a Drive folder
+                if (folderId === 'TIMINGS_TXT' || folderId === 'SERMON_RECORDING') return; // static label, not a Drive folder
                 if (folderId === '1KI_KifGRzRnafb5Z0IuXmdrgIEyB5_3f') {
                     zone.querySelector('.folder-name').textContent = "Worship Service Thumbnail Upload";
                 } else if (folderId === '1Ji2Bbe7vWTcaRCpdQOjzwQgxsIoOWdy4') {
@@ -979,6 +992,10 @@
                     await uploadDisplayVideos(Array.from(e.dataTransfer.files), fileInput);
                     return;
                 }
+                if (targetFolder === 'SERMON_RECORDING') {
+                    await uploadSermonRecording(Array.from(e.dataTransfer.files), fileInput);
+                    return;
+                }
                 for (const file of Array.from(e.dataTransfer.files)) {
                     await handleFile(file, targetFolder, fileInput);
                 }
@@ -997,6 +1014,10 @@
             if (fileInput.files.length) {
                 if (targetFolder === DISPLAY_VIDEOS_FOLDER_ID) {
                     await uploadDisplayVideos(Array.from(fileInput.files), fileInput);
+                    return;
+                }
+                if (targetFolder === 'SERMON_RECORDING') {
+                    await uploadSermonRecording(Array.from(fileInput.files), fileInput);
                     return;
                 }
                 for (const file of Array.from(fileInput.files)) {
@@ -1050,6 +1071,43 @@
         return Array.from(new Uint8Array(digest)).map(b => b.toString(16).padStart(2, '0')).join('');
     }
 
+    // Upload `file` in parts under `dir`. Returns its tree entries, manifest included.
+    async function uploadInParts(file, name, dir, pat, onProgress, extra = {}) {
+        const tree = [];
+        const parts = Math.max(1, Math.ceil(file.size / VIDEO_PART_BYTES));
+        const manifest = { name, size: file.size, sha256: await sha256Hex(file), parts, ...extra };
+        for (let n = 1; n <= parts; n++) {
+            const slice = file.slice((n - 1) * VIDEO_PART_BYTES, n * VIDEO_PART_BYTES);
+            const blob = await ghApi('git/blobs', pat, {
+                method: 'POST',
+                body: JSON.stringify({ content: await blobToBase64(slice), encoding: 'base64' }),
+            });
+            tree.push({ path: `${dir}/part-${String(n).padStart(4, '0')}`, mode: '100644', type: 'blob', sha: blob.sha });
+            onProgress(slice.size);
+        }
+        tree.push({ path: `${dir}/manifest.json`, mode: '100644', type: 'blob',
+                    content: JSON.stringify(manifest, null, 2) + '\n' });
+        return tree;
+    }
+
+    // Commit the entries to a new branch off main, so the push runs main's copy of the workflow.
+    async function pushUploadBranch(branch, tree, message, pat) {
+        const main = await ghApi('git/ref/heads/main', pat);
+        const mainCommit = await ghApi(`git/commits/${main.object.sha}`, pat);
+        const newTree = await ghApi('git/trees', pat, {
+            method: 'POST',
+            body: JSON.stringify({ base_tree: mainCommit.tree.sha, tree }),
+        });
+        const commit = await ghApi('git/commits', pat, {
+            method: 'POST',
+            body: JSON.stringify({ message, tree: newTree.sha, parents: [main.object.sha] }),
+        });
+        await ghApi('git/refs', pat, {
+            method: 'POST',
+            body: JSON.stringify({ ref: `refs/heads/${branch}`, sha: commit.sha }),
+        });
+    }
+
     async function uploadDisplayVideos(files, inputElement) {
         const pat = localStorage.getItem('GITHUB_PAT');
         if (!pat) {
@@ -1069,40 +1127,15 @@
             for (const [i, file] of videos.entries()) {
                 const dir = `${VIDEO_QUEUE_PATH}/video-${i + 1}`;
                 setStatus(`Preparing ${file.name}...`, 'info');
-                const parts = Math.max(1, Math.ceil(file.size / VIDEO_PART_BYTES));
-                const manifest = { name: file.name, size: file.size, sha256: await sha256Hex(file), parts };
-                for (let n = 1; n <= parts; n++) {
-                    const slice = file.slice((n - 1) * VIDEO_PART_BYTES, n * VIDEO_PART_BYTES);
-                    const blob = await ghApi('git/blobs', pat, {
-                        method: 'POST',
-                        body: JSON.stringify({ content: await blobToBase64(slice), encoding: 'base64' }),
-                    });
-                    tree.push({ path: `${dir}/part-${String(n).padStart(4, '0')}`, mode: '100644', type: 'blob', sha: blob.sha });
-                    sentBytes += slice.size;
+                tree.push(...await uploadInParts(file, file.name, dir, pat, (bytes) => {
+                    sentBytes += bytes;
                     setStatus(`Uploading ${file.name}... ${Math.round(sentBytes / totalBytes * 100)}%`, 'info');
-                }
-                tree.push({ path: `${dir}/manifest.json`, mode: '100644', type: 'blob',
-                            content: JSON.stringify(manifest, null, 2) + '\n' });
+                }));
             }
 
             setStatus('Handing the upload over to GitHub Actions...', 'info');
-            // Branch off main so the push runs main's copy of the workflow.
-            const main = await ghApi('git/ref/heads/main', pat);
-            const mainCommit = await ghApi(`git/commits/${main.object.sha}`, pat);
-            const newTree = await ghApi('git/trees', pat, {
-                method: 'POST',
-                body: JSON.stringify({ base_tree: mainCommit.tree.sha, tree }),
-            });
             const names = videos.map(f => f.name).join(', ');
-            const commit = await ghApi('git/commits', pat, {
-                method: 'POST',
-                body: JSON.stringify({ message: `Upload display videos via web UI: ${names}`,
-                                       tree: newTree.sha, parents: [main.object.sha] }),
-            });
-            await ghApi('git/refs', pat, {
-                method: 'POST',
-                body: JSON.stringify({ ref: `refs/heads/video-upload/${Date.now()}`, sha: commit.sha }),
-            });
+            await pushUploadBranch(`video-upload/${Date.now()}`, tree, `Upload display videos via web UI: ${names}`, pat);
 
             setLastUpload(DISPLAY_VIDEOS_FOLDER_ID, new Date().toISOString());
             const one = videos.length === 1;
@@ -1112,6 +1145,88 @@
             setStatus(`Error uploading to Display Videos: ${err.message}`, 'error');
         } finally {
             if (inputElement) inputElement.value = '';
+        }
+    }
+
+    // ---- Sermon Recording: the stream, when YouTube refuses the migration's download ----
+    // Only the sound is sent (see extract-audio.js), the same way as Display Videos.
+    // video_migration.yml moves it to that Sunday's Drive folder and publishes the sermon.
+    const SERMON_RECORDING_PATH = 'Utilities/sermon_recording_queue';
+    const MAX_RECORDING_BYTES = 500 * 1024 * 1024;
+    const sermonDateInput = document.getElementById('sermon-recording-date');
+    const sermonTestInput = document.getElementById('sermon-recording-test');
+    let sermonUploadRunning = false;
+
+    // Setting the date or the test box shouldn't open the file picker.
+    document.getElementById('sermon-recording-options').addEventListener('click', (e) => e.stopPropagation());
+
+    // The text's link names the service (?sermon=12-20-2026); otherwise, the latest Sunday.
+    (function initSermonRecordingDate() {
+        const linked = /^(\d{2})-(\d{2})-(\d{4})$/.exec(new URLSearchParams(location.search).get('sermon') || '');
+        if (linked) {
+            sermonDateInput.value = `${linked[3]}-${linked[1]}-${linked[2]}`;
+            const zone = document.getElementById('sermon-recording-zone');
+            zone.classList.add('dragover');
+            zone.scrollIntoView({ block: 'center' });
+        } else {
+            const sunday = new Date();
+            sunday.setDate(sunday.getDate() - sunday.getDay());
+            sermonDateInput.value = toDateInputValue(sunday);
+        }
+    })();
+
+    async function uploadSermonRecording(files, inputElement) {
+        // Cleared up front, so the same file can be chosen again after an error.
+        if (inputElement) inputElement.value = '';
+        const pat = localStorage.getItem('GITHUB_PAT');
+        if (!pat) {
+            setStatus('Error: GitHub PAT is required. Please enter it below.', 'error');
+            return;
+        }
+        if (sermonUploadRunning) {
+            setStatus('Error: a sermon recording is already uploading.', 'error');
+            return;
+        }
+        if (files.length !== 1) {
+            setStatus('Error: drop one video, the full stream.', 'error');
+            return;
+        }
+        if (!sermonDateInput.value) {
+            setStatus('Error: choose the service date first.', 'error');
+            return;
+        }
+
+        const file = files[0];
+        const serviceDate = toBackendDate(sermonDateInput.value);
+        const testRun = sermonTestInput.checked;
+        sermonUploadRunning = true;
+        try {
+            setStatus(`Getting the audio from ${file.name}...`, 'info');
+            let audio = file;
+            let name = file.name;
+            if (/\.(mp4|mov|m4v|m4a)$/i.test(file.name)) {
+                audio = await extractAudio(file);
+                name = file.name.replace(/\.[^.]+$/, '') + '.m4a';
+            } else if (!(file.type || '').startsWith('audio/')) {
+                throw new Error('use the MP4 downloaded from YouTube Studio.');
+            }
+            if (audio.size > MAX_RECORDING_BYTES) throw new Error('the audio is over 500 MB.');
+
+            let sentBytes = 0;
+            const tree = await uploadInParts(audio, name, SERMON_RECORDING_PATH, pat, (bytes) => {
+                sentBytes += bytes;
+                setStatus(`Uploading the ${serviceDate} audio... ${Math.round(sentBytes / audio.size * 100)}%`, 'info');
+            }, { service_date: serviceDate, test_run: testRun });
+            setStatus('Starting the sermon migration...', 'info');
+            await pushUploadBranch(`sermon-upload/${Date.now()}`, tree, `Upload ${serviceDate} sermon recording via web UI`, pat);
+
+            setLastUpload('SERMON_RECORDING', new Date().toISOString());
+            setStatus(`Uploaded the ${serviceDate} recording. The sermon will be `
+                      + `${testRun ? 'uploaded as a private test copy' : 'cut and published'}, and you'll get a text when it's done.`, 'success');
+        } catch (err) {
+            setStatus(`Error uploading the sermon recording: ${err.message}`, 'error');
+        } finally {
+            sermonUploadRunning = false;
         }
     }
 

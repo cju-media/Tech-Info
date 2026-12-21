@@ -336,16 +336,30 @@ The lobby screens loop the videos in the Display Videos Drive folder
     uploads it (skipping one already in the folder byte-for-byte), shuffles
     it in with mode `new`, and deletes the branch. A branch that fails is
     kept for the next run.
-  - The five path-filtered push workflows ignore `video-upload/**`.
+  - The five path-filtered push workflows ignore `video-upload/**` and `sermon-upload/**`.
 
 ## Video migration
 
 `Utilities/Video Migration/migrate_videos.py` (`video_migration.yml`, Mondays
-17:00 UTC). Copies the recorded service from the source Drive folder to the
-archive folder and uploads it to YouTube (into the sermon playlist). Writes
-the `last_upload.json` breadcrumb on a successful upload; if it copies to
-Drive but *skips* the YouTube upload (missing title/description text, or auth
-failure) it dispatches `video_migration_upload_skipped` → iMessage.
+9:00am Pacific). Cuts the sermon out of the livestream's audio, renders it over
+a still image and uploads it to YouTube (into the sermon playlist). Writes the
+`last_upload.json` breadcrumb on a successful upload; anything that stops the
+upload dispatches `video_migration_upload_skipped` → iMessage.
+
+**When YouTube refuses the audio download** (a sign-in check or a 403), the text
+says the stream needs uploading and links to it in YouTube Studio and to the
+upload dashboard's **Sermon Recording** zone, already set to that service.
+- Drop in the full, untrimmed video from Studio (menu > Download). The page
+  copies out just the audio (`Utilities/uploads/extract-audio.js`) and sends it
+  on a `sermon-upload/<timestamp>` branch, in parts like Display Videos.
+- The push starts `video_migration.yml`. `receive_sermon_recording.py` saves the
+  audio as `Sermon Recording <date>.m4a` in that Sunday's Drive folder and
+  deletes the branch, then the migration runs with it.
+- A recording in the Drive folder is always used instead of YouTube, so a plain
+  re-run needs no second upload. Uploading again replaces it.
+- It must match the stream's length within 10 seconds, because the sermon times
+  count from the start of the stream. If not, nothing is published and you get a text.
+- **Test only** in the zone uploads a private `[TEST]` copy.
 
 ## Title graphics (Illustrator)
 
@@ -400,7 +414,7 @@ All under `.github/workflows/`. Most also expose `workflow_dispatch` with a
 | `dedupe_events_folder.yml` | manual | ubuntu |
 | `process_uploads.yml` | push to `Utilities/uploads_queue/**` | ubuntu |
 | `rf_coordination.yml` | Wed 17:00 UTC | ubuntu |
-| `video_migration.yml` | Mon 9:00am Pacific from Studio Mini's launchd timer (`org.fccla.sermon-video`); Mon 17:00 UTC cron as a backstop | self-hosted macOS |
+| `video_migration.yml` | Mon 9:00am Pacific from Studio Mini's launchd timer (`org.fccla.sermon-video`); Mon 17:00 UTC cron as a backstop; push to `sermon-upload/**` | self-hosted macOS |
 | `collect_montage_photos.yml` | every 6 hours | ubuntu |
 | `montage_folder_reminder.yml` | daily in July (sends once a year) | ubuntu |
 | `refile_montage_photos.yml` | manual | ubuntu |
