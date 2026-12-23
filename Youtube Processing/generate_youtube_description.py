@@ -93,12 +93,10 @@ def render(template_lines, titles_dir, ows_slug, stale_before=None):
     for line in template_lines:
         if line.strip() == "{{PRELUDE_AUTO}}":
             # Prelude pieces are numbered prelude1, prelude2, ... with no
-            # fixed maximum (see worship-prompt.txt) - piece 1 is handled by
-            # the explicit template line above this marker, using the
-            # top-level prelude-performer.txt. From piece 2 on, each piece N
-            # pairs with prelude-performerN-1.txt (offset by one to account
-            # for that unnumbered top-level performer credit). Keep going
-            # until a preludeN.txt simply doesn't exist for this week.
+            # fixed maximum, and each piece N's performer is
+            # prelude-performerN.txt (see worship-prompt.txt). Piece 1 is
+            # handled by the explicit template line above this marker. Keep
+            # going until a preludeN.txt simply doesn't exist for this week.
             i = 2
             while True:
                 piece_file = f"prelude{i}.txt"
@@ -106,7 +104,7 @@ def render(template_lines, titles_dir, ows_slug, stale_before=None):
                 if not os.path.exists(piece_path):
                     break
 
-                perf_file = f"prelude-performer{i - 1}.txt"
+                perf_file = f"prelude-performer{i}.txt"
                 perf_path = os.path.join(titles_dir, perf_file)
 
                 contents = {

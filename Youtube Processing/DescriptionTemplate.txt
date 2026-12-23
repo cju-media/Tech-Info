@@ -1,7 +1,7 @@
 DescriptionBoiler.txt
 
 Announcements
-Organ Prelude-Concert, prelude1.txt - prelude-performer.txt
+Organ Prelude-Concert, prelude1.txt - prelude-performer1.txt
 {{PRELUDE_AUTO}}
 Welcome, welcome.txt
 Hymn of Gathering, hymn-of-gathering.txt
