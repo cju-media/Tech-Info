@@ -22,6 +22,8 @@ Env:
   SONG_LIST_PATH            song_videos.json. When set, it is rebuilt from the
                             links in the descriptions; cju-media/OW copies it
                             for the "Music from the Service" button.
+  SERMON_LIST_PATH          sermon_videos.json, the same for the "Watch Sermon"
+                            button. Sermon descriptions are read, never edited.
 """
 
 import io
@@ -45,6 +47,7 @@ OVERRIDES_PATH = os.path.join(HERE, "choir_link_overrides.json")
 SEARCH_DAYS = 150     # how far back a title is looked for
 CONFIDENT_DAYS = 21   # a title-only match older than this needs a person
 MAX_DESCRIPTION_BYTES = 5000
+SERMON_PLAYLIST_ID = "PLGtiSp5WvUc9v95hvMCERRUvWBXJJsGrP"  # migrate_videos.py uploads into it
 MIN_SERVICE_MINUTES = 35  # a shorter "livestream" is a Premiere of a cut piece
 
 NOT_MUSIC = re.compile(r"\bsermon\b|\bpodcast\b|\bRev\.", re.I)
@@ -189,6 +192,17 @@ def list_videos(yt):
             return
 
 
+def playlist_video_ids(yt, playlist):
+    ids, token = set(), None
+    while True:
+        page = yt.playlistItems().list(part="contentDetails", playlistId=playlist,
+                                       maxResults=50, pageToken=token).execute()
+        ids.update(i["contentDetails"]["videoId"] for i in page.get("items", []))
+        token = page.get("nextPageToken")
+        if not token:
+            return ids
+
+
 def main():
     today = datetime.now(owl.LA).date()
     start = date.fromisoformat(os.environ.get("START_DATE") or "2025-01-01")
@@ -204,7 +218,8 @@ def main():
     with urllib.request.urlopen(owl.OW_INDEX_URL, timeout=30) as resp:
         ow_index = json.load(resp)
 
-    services, uploads = defaultdict(list), []
+    sermon_ids = playlist_video_ids(yt, SERMON_PLAYLIST_ID)
+    services, uploads, sermons = defaultdict(list), [], []
     for v in list_videos(yt):
         if v["status"]["privacyStatus"] != "public":
             continue  # never edit, or link to, something the public can't see
@@ -214,6 +229,9 @@ def main():
             d = owl.service_date(v)
             if d and d <= today:
                 services[d].append(v)
+            continue
+        if v["id"] in sermon_ids:
+            sermons.append(v)
             continue
         published = dateutil.parser.isoparse(v["snippet"]["publishedAt"]).astimezone(owl.LA).date()
         if start <= published <= end and not NOT_MUSIC.search(v["snippet"]["title"]):
@@ -288,7 +306,10 @@ def main():
     print_report(report, apply, start, end)
 
     if os.environ.get("SONG_LIST_PATH"):
-        update_song_list(os.environ["SONG_LIST_PATH"], report, ow_texts)
+        save_list(os.environ["SONG_LIST_PATH"], build_song_list(report, ow_texts), "Song")
+    if os.environ.get("SERMON_LIST_PATH"):
+        save_list(os.environ["SERMON_LIST_PATH"],
+                  build_sermon_list(sermons, services, ow_index, overrides), "Sermon")
 
 
 def linked_ow(description):
@@ -316,7 +337,52 @@ def build_song_list(report, ow_texts):
             at = program.find(piece_title(video["title"]))
             return at if at >= 0 else len(program)
         videos.sort(key=place)
-    return dict(sorted(songs.items(), key=lambda kv: (slug_date(kv[0]) or date.min, kv[0]),
+    return sort_by_service(songs)
+
+
+def sermon_ow(video, services, ow_index, override=None):
+    """(OW key or None, reason) for a sermon video. Its description links the OW
+    and the stream; older ones may have only the stream, or only a date."""
+    if override:
+        key = owl.ow_slug(date.fromisoformat(override))
+        return (key, "override") if key in ow_index else (None, "override has no OW")
+
+    text = video["snippet"]["title"] + "\n" + video["snippet"]["description"]
+    m = owl.PROGRAM_LINE.search(text)
+    key = m.group(2).rstrip("/").rsplit("/", 1)[-1] if m and "/ows/" in m.group(2) else None
+    linked = set(re.findall(r"(?:v=|youtu\.be/|/live/)([\w-]{11})", text))
+    streams = [(d, s) for d, found in services.items() for s in found if s["id"] in linked]
+    if key in ow_index:
+        if streams and slug_date(key) not in [d for d, _ in streams]:
+            return None, f"links the {key} OW but another day's stream"
+        return key, "OW link"
+    if len(streams) == 1:
+        d, stream = streams[0]
+        url = program_url(stream, d, ow_index)
+        return (url.rsplit("/", 1)[-1], "stream link") if url else (None, "no OW for that day")
+    keys = {owl.ow_slug(d) for d in written_dates(text)} & set(ow_index)
+    if len(keys) == 1:
+        return keys.pop(), "written date"
+    return None, "several dates" if keys else "no OW, stream or date to go by"
+
+
+def build_sermon_list(sermons, services, ow_index, overrides):
+    """{OW key: [{"id", "title"}]}, newest service first."""
+    found = defaultdict(list)
+    for v in sorted(sermons, key=lambda v: v["snippet"]["publishedAt"], reverse=True):
+        override = overrides.get(v["id"])
+        if override == "skip":
+            continue
+        title = " ".join(v["snippet"]["title"].split())
+        key, reason = sermon_ow(v, services, ow_index, override)
+        print(f"Sermon {v['snippet']['publishedAt'][:10]}  {v['id']}  {title}  -> {key or '-'}  ({reason})")
+        if key:
+            found[key].append({"id": v["id"], "title": title})
+    return sort_by_service(found)
+
+
+def sort_by_service(videos):
+    return dict(sorted(videos.items(), key=lambda kv: (slug_date(kv[0]) or date.min, kv[0]),
                        reverse=True))
 
 
@@ -325,19 +391,18 @@ def check_song_list(old, new):
     ids = lambda songs: {v["id"] for videos in songs.values() for v in videos}
     added, removed = ids(new) - ids(old), ids(old) - ids(new)
     if not new:
-        raise RuntimeError("song list came out empty; leaving the live one alone")
+        raise RuntimeError("video list came out empty; leaving the live one alone")
     if len(removed) > MAX_LIST_REMOVALS:
-        raise RuntimeError(f"{len(removed)} videos would leave the song list; "
+        raise RuntimeError(f"{len(removed)} videos would leave the list; "
                            f"leaving the live one alone: {sorted(removed)}")
     return added, removed
 
 
-def update_song_list(path, report, ow_texts):
+def save_list(path, new, name):
     with open(path) as f:
         old = json.load(f)
-    new = build_song_list(report, ow_texts)
     added, removed = check_song_list(old, new)
-    print(f"Song list: {sum(map(len, new.values()))} videos on {len(new)} OWs; "
+    print(f"{name} list: {sum(map(len, new.values()))} videos on {len(new)} OWs; "
           f"added {sorted(added) or 'none'}, removed {sorted(removed) or 'none'}")
     if new != old:
         with open(path, "w") as f:
