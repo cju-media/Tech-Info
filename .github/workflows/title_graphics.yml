@@ -2,7 +2,7 @@ name: Title Graphics
 
 # The week's Service Title / Sermon Title graphics, built in Illustrator on Studio Mini
 # (fccla/auto_build.py; see fccla/README.md).
-#  - ow_uploaded (the upload dashboard, same dispatch as the Service Titles Checker): build one
+#  - ow_uploaded (the upload dashboard, by way of ow_spelling.yml; same dispatch as the Service Titles Checker): build one
 #    version per suggested panel color and text Cameron a link to Utilities/title-graphics/.
 #    Each service (a Sunday, or Christmas Eve's 5:30pm, 8pm, 11pm) has its own options there. A
 #    run waiting here is cancelled by a newer one (concurrency), so each run also builds any OW

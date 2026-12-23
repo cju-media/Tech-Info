@@ -1,0 +1,56 @@
+name: Order of Worship Spelling
+
+# Checks a newly uploaded OW for spelling mistakes before anything is made from it
+# (Worship Scripts/worship workflows/ow_spelling.py). Clear mistakes are corrected in the
+# PDF in cju-media/OW; doubtful ones are texted. Then, whatever happened here, ow_uploaded
+# goes out, which starts the Service Titles Checker and Title Graphics.
+on:
+  repository_dispatch:
+    types: [ow_proofread]  # the upload dashboard, with the same payload as ow_uploaded
+  workflow_dispatch:
+    inputs:
+      ow_filename:
+        description: 'Exact OW PDF name in cju-media/OW/OWs'
+        required: true
+        type: string
+      dry_run:
+        description: 'Only list the mistakes'
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  spelling:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: Worship Scripts/worship workflows
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Check and correct
+        timeout-minutes: 6
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PAT: ${{ secrets.PAT }}
+          OW_FILENAME: ${{ github.event.client_payload.filename || github.event.inputs.ow_filename }}
+          DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '0' }}
+        run: |
+          pip install -q pikepdf requests google-genai
+          python "Worship Scripts/worship workflows/ow_spelling.py"
+
+      - name: Start the service titles and title graphics
+        if: always() && github.event_name == 'repository_dispatch'
+        env:
+          GH_TOKEN: ${{ secrets.PAT }}
+          PAYLOAD: ${{ toJSON(github.event.client_payload) }}
+        run: |
+          jq -n --argjson payload "$PAYLOAD" '{event_type: "ow_uploaded", client_payload: $payload}' |
+            gh api "repos/$GITHUB_REPOSITORY/dispatches" --input -

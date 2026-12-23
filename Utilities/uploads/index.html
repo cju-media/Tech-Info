@@ -1350,13 +1350,14 @@
         }
     }
 
-    // After an OW PDF lands in cju-media/OW, nudge the tech-info repo to run
+    // After an OW PDF lands in cju-media/OW, nudge the tech-info repo to check its
+    // spelling (ow_spelling.yml, which corrects the PDF) and then run
     // its "Service Titles Checker" now rather than waiting for the next hourly
     // cron (which GitHub often delays by hours). The OW is in a separate repo,
     // so a push event can't reach that workflow -- this repository_dispatch is
     // the cross-repo trigger. Best-effort: a failure here doesn't undo the
     // upload, the scheduled run is still the backstop.
-    // The same dispatch starts the Title Graphics workflow on Studio Mini, which uses the
+    // That workflow passes this payload on as ow_uploaded, which also starts the Title Graphics workflow on Studio Mini, which uses the
     // filename to build from exactly this OW.
     // forceRebuild: the OW box's "Rebuild title graphics" checkbox (fccla/auto_build.py
     // --force-rebuild); otherwise an OW that reads the same as the graphics in use isn't rebuilt.
@@ -1369,7 +1370,7 @@
                     'Content-Type': 'application/json',
                     'Accept': 'application/vnd.github.v3+json'
                 },
-                body: JSON.stringify({ event_type: 'ow_uploaded',
+                body: JSON.stringify({ event_type: 'ow_proofread',
                                        client_payload: forceRebuild ? { filename, force_rebuild: true } : { filename } })
             });
             if (!res.ok) {
@@ -1503,7 +1504,7 @@
                                                                  document.getElementById('ow-force-rebuild').checked);
                 setStatus(
                     triggered
-                        ? 'File uploaded! Service Titles Checker is running now — titles update in a few minutes, and Studio Mini builds the title graphics.'
+                        ? 'File uploaded! Its spelling is being checked first (you get a text if anything is found). Then the titles update, and Studio Mini builds the title graphics.'
                         : 'File uploaded to OW repository! (Processing will run on the next hourly check.)',
                     'success'
                 );

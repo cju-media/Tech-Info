@@ -1,0 +1,23 @@
+{
+ "_readme": "Used by ow_spelling.py on every uploaded Order of Worship. always_fix: mistakes that have come back before, corrected without asking Gemini (exact text, capitals matter). keep: words that look wrong but are deliberate; Gemini is told to leave them and a correction that touches one is never made.",
+ "always_fix": {
+  "Ianthi": "Ianthe",
+  "Fuhrmiester": "Fuhrmeister",
+  "Gregoropolous": "Gregoropoulos",
+  "GREGOROPOLOUS": "GREGOROPOULOS",
+  "Byrdson,": "Byrdsong,",
+  "Valjayaga": "Valjataga",
+  "VALJAYAGA": "VALJATAGA",
+  "TALLIS’ CANNON": "TALLIS’ CANON",
+  "OLD HUNDRETH": "OLD HUNDREDTH",
+  "LASST UNS ERFREUN ": "LASST UNS ERFREUEN ",
+  "Alredge-Clanton": "Aldredge-Clanton",
+  "laid in a manager": "laid in a manger",
+  "in the manager": "in the manger",
+  "in a manager": "in a manger"
+ },
+ "keep": [
+  "kindom", "kin-dom", "kin(g)dom", "ExplOratorio", "siblinghood", "with-us-ness", "wholly holy", "Noël", "Nowell",
+  "Lullay", "Beulah Lan", "marchin", "de Water", "Dona Nobis", "Kassía", "Saunder Choi", "Ecclusiastics", "obbligato", "Tshotsholoza"
+ ]
+}

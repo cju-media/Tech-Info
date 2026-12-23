@@ -375,8 +375,10 @@ S3(["/uploads page<br/>uploads_queue/"])
     EXT2([Drive sync targets])
     EXT3([Drive Events_Ads folder])
     S3 --> H1
-    S3 -->|ow_uploaded| TG1
-    S3 -->|ow_uploaded| C1
+    S3 -->|ow_proofread| SP1[ow_spelling]
+    SP1 -->|ow_uploaded| TG1
+    SP1 -->|ow_uploaded| C1
+    SP1 -->|Texts corrections| E2
     TG1 -->|"title_graphics_pick: queues JPGs"| H1
     TG1 -->|Texts picker link| E2
     H1 -->|Uploads thumbnail| EXT2

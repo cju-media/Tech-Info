@@ -64,7 +64,8 @@ reports freshness for each stage.
 | Stage | Script | Trigger | Output |
 | ----- | ------ | ------- | ------ |
 | **Worship script** | `Worship Scripts/worship workflows/update_worship_scripts.py` | `worship_scripts_checker.yml` (hourly) | Pulls the run-of-show PDF from Drive, parses it (pypdf + Gemini) for communion status, the Coffee Hour room, and mic/speaker assignments, writes `worship_scripts.json` |
-| **Order of Worship → service titles** | `update_service_titles.py` | `service_titles_checker.yml` (hourly, or `ow_uploaded` repository_dispatch from the upload dashboard) | Ingests the OW PDF from the `cju-media/OW` repo, sends it to Gemini with `worship-prompt.txt`, writes the per-attribute files under `Worship Scripts/service-titles/` and `service_titles_state.json` |
+| **Order of Worship spelling** | `ow_spelling.py`, `ow_pdf_text.py`, `ow_spelling.json` | `ow_spelling.yml` (`ow_proofread` repository_dispatch from the upload dashboard) | Gemini lists the mistakes in the new OW. Clear ones are corrected in the PDF itself, in `cju-media/OW`; names and anything doubtful are only texted. Words kept on purpose ("kin-dom") are in `ow_spelling.json`. Then sends `ow_uploaded`, also when the check fails |
+| **Order of Worship → service titles** | `update_service_titles.py` | `service_titles_checker.yml` (hourly, or `ow_uploaded` repository_dispatch from `ow_spelling.yml`) | Ingests the OW PDF from the `cju-media/OW` repo, sends it to Gemini with `worship-prompt.txt`, writes the per-attribute files under `Worship Scripts/service-titles/` and `service_titles_state.json` |
 | **Service titles → Drive** | `sync_service_titles_to_drive.py` | `sync_service_titles.yml` (on push to `service-titles/**`) | Mirrors the title files into the shared Drive folder |
 | **Service titles → ProPresenter** | `sync_propresenter.py` (runs `sync_propresenter_prelude.py`, `sync_propresenter_hymns.py`, `sync_propresenter_musical_gift.py`) | Launch agent `com.cju.propresenter-prelude` on the ProPresenter Mac (at login, when the Drive `Worship Titles` folder changes, every 5 min) | Edits the `.pro` files directly, also while ProPresenter is open (quit and reopen to load): disables prelude slides past the OW's piece count (and the slide after each); rebuilds or makes the hymn decks from `hymn-*-lyrics.txt` (written by `update_service_titles.py` via `hymn_lyrics.py`) and puts them in the Sunday Service / Communion Sunday Service playlists; gives the Musical Gift deck one slide per `musical-gift-title-composer*.txt` piece (copying the first, enabling only as many as the OW lists) and adds it to / removes it from the Sunday Service playlist (after the sermon deck) depending on whether the OW has a Musical Gift. Backups in `~/Documents/ProPresenter Sync Backups`; log in `~/Library/Logs/propresenter-prelude.log` |
 | **Sermon series description** | `create_sermon_series.py` | `sermon_series.yml` (on push to `sermon-title.txt` / `sermon-minister.txt`) | Generates the Sermon Series title + description files, uploads to Drive, adds the video to the sermon-series playlist |
@@ -366,7 +367,7 @@ upload dashboard's **Sermon Recording** zone, already set to that service.
 
 `fccla/` holds the weekly Service Title / Sermon Title graphics. `fccla/UpdateWeek.jsx`, run
 in Illustrator, updates last week's `.ai` files (photo, text, panel color) from a small
-`week-data.txt`. Normally it runs by itself. The upload dashboard's `ow_uploaded` dispatch also
+`week-data.txt`. Normally it runs by itself. An OW uploaded on the dashboard (`ow_uploaded`) also
 starts `title_graphics.yml` on Studio Mini (`fccla/auto_build.py`), which:
 - reads the PDF and has Gemini check the fields;
 - builds one version per suggested panel color;
@@ -398,6 +399,7 @@ All under `.github/workflows/`. Most also expose `workflow_dispatch` with a
 | `youtube_description.yml` | after *Check Worship Scripts* | ubuntu |
 | `update_youtube_stream.yml` | after *Generate YouTube Description* / *Service Titles Checker*; push to `timings.txt` | ubuntu |
 | `create_pending_youtube_stream.yml` | after *Generate YouTube Description* / *Service Titles Checker* | ubuntu |
+| `ow_spelling.yml` | `ow_proofread` dispatch (OW uploaded on the dashboard); manual | ubuntu |
 | `service_titles_checker.yml` | hourly (plus every 30 min from Studio Mini's launchd timer, `org.fccla.service-titles`); `ow_uploaded` dispatch | ubuntu |
 | `sync_service_titles.yml` | push to `service-titles/**` | ubuntu |
 | `sermon_series.yml` | push to `sermon-title.txt` / `sermon-minister.txt` | ubuntu |
@@ -550,8 +552,10 @@ S3(["/uploads page<br/>uploads_queue/"])
     EXT2([Drive sync targets])
     EXT3([Drive Events_Ads folder])
     S3 --> H1
-    S3 -->|ow_uploaded| TG1
-    S3 -->|ow_uploaded| C1
+    S3 -->|ow_proofread| SP1[ow_spelling]
+    SP1 -->|ow_uploaded| TG1
+    SP1 -->|ow_uploaded| C1
+    SP1 -->|Texts corrections| E2
     TG1 -->|"title_graphics_pick: queues JPGs"| H1
     TG1 -->|Texts picker link| E2
     H1 -->|Uploads thumbnail| EXT2
