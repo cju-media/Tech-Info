@@ -1,20 +1,29 @@
 [
   {
-    "name": "HOLIDAY LIGHTING",
-    "date": "2026-12-12",
-    "location": "Plaza 300 S GRAND AVE 90071",
+    "name": "SUPER BOWL EXPERIENCE",
+    "date": "2027-02-10",
+    "location": "LACC South Hall 1301 S FIGUEROA ST 90015",
     "type": "Street Closure / Festival (LA City Permit)",
-    "distance_mi": 2.13,
-    "permit": "264109000001962",
+    "distance_mi": 1.92,
+    "permit": "264109000001983",
     "source": "https://data.lacity.org/resource/8spw-3fhx"
   },
   {
     "name": "HOLIDAY ON ICE",
-    "date": "2026-12-11",
-    "location": "Peacock Plaza 777 W CHICK HEARN CT 90015",
+    "date": "2026-12-18",
+    "location": "Peacok plaza 777 W CHICK HEARN CT 90015",
     "type": "Street Closure / Festival (LA City Permit)",
     "distance_mi": 1.77,
-    "permit": "264109000001945",
+    "permit": "264109000001985",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "Toluca Lake Farmers Market",
+    "date": "2026-12-27",
+    "location": "10067 W. Riverside Dr, 91602",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": null,
+    "permit": "264101000001990",
     "source": "https://data.lacity.org/resource/8spw-3fhx"
   },
   {
@@ -27,12 +36,21 @@
     "source": "https://data.lacity.org/resource/8spw-3fhx"
   },
   {
-    "name": "LINCOLN HEIGHTS CERTIFIED FARMERS MARKET",
-    "date": "2026-12-23",
-    "location": "2718 N. Broadway, 90031",
+    "name": "CRCD 20th Anniversary Block Party",
+    "date": "2027-02-06",
+    "location": "2300 S. Central Ave, 90011",
     "type": "Street Closure / Festival (LA City Permit)",
-    "distance_mi": 4.14,
-    "permit": "264101000001884",
+    "distance_mi": 3.53,
+    "permit": "264101000001964",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "REFRAME 4",
+    "date": "2027-01-02",
+    "location": "Inside of Reframe studios 4561 W COLORADO BLVD 90039",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 5.48,
+    "permit": "264109000001981",
     "source": "https://data.lacity.org/resource/8spw-3fhx"
   }
 ]
