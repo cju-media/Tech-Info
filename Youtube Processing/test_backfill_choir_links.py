@@ -115,5 +115,29 @@ class SongList(unittest.TestCase):
         self.assertEqual(b.check_song_list(old, {"12-6-26": old["12-6-26"][:5]}), (set(), {"5"}))
 
 
+class SermonList(unittest.TestCase):
+    INDEX = {"12-6-26": {}, "12-13-26": {}, "12-24-26-8pm": {}, "2-1-26": {}}
+    STREAMS = {date(2026, 12, 6): [{"id": "stream_1206", "snippet": {"description": ""}}]}
+    OW = "Download this service's program: https://www.fccla.org/ows/"
+    STREAM = "Watch the Service: https://youtube.com/watch?v=stream_1206\n"
+
+    def key(self, desc, override=None):
+        video = {"id": "x", "snippet": {"title": "T || FCCLA Sermon", "description": desc}}
+        return b.sermon_ow(video, self.STREAMS, self.INDEX, override)[0]
+
+    def test_finds_the_ow(self):
+        self.assertEqual(self.key(self.STREAM + self.OW + "12-6-26\n\nGive"), "12-6-26")
+        self.assertEqual(self.key(self.OW + "12-24-26-8pm"), "12-24-26-8pm")
+        self.assertEqual(self.key(self.STREAM + "Download this service's program: "
+                                  "https://www.fccla.org/live"), "12-6-26")
+        self.assertEqual(self.key("Preached February 1, 2026"), "2-1-26")
+        self.assertEqual(self.key("", "2026-12-13"), "12-13-26")
+
+    def test_does_not_guess(self):
+        self.assertIsNone(self.key(""))
+        self.assertIsNone(self.key(self.STREAM + self.OW + "12-13-26"))
+        self.assertIsNone(self.key("2/1/26 and 12/6/26"))
+
+
 if __name__ == "__main__":
     unittest.main()
