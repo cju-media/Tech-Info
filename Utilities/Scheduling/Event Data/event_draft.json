@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-22T17:15:59+00:00",
+  "generated": "2026-12-23T16:53:31+00:00",
   "window": {
-    "start": "2026-12-22",
-    "end": "2027-03-24"
+    "start": "2026-12-23",
+    "end": "2027-03-25"
   },
   "columns": [
     "Date",
@@ -90,14 +90,14 @@
       "kind": "event",
       "cells": [
         "SA 3/6/2027",
-        "VOX Femina Concert: Her City. Her Song.",
+        "VOX Femina Concert",
         "Sanctuary/Shatto/Forecourt",
         "4:00pm-10:00pm",
         "Concert",
         "2",
         "",
         "",
-        "4:00pm Load in\n5:30pm Sound Check/Run Through\n6:30pm Doors Open\n7:00pm Concert\n10:00pm Out",
+        "4:00pm Load in\n5:30pm Sound Check / Run Through\n6:30pm Doors Open\n7:00pm Concert\n10:00pm Out",
         "",
         ""
       ],
@@ -114,7 +114,7 @@
         "1",
         "",
         "",
-        "6:00pm Load in\n7:00pm-10:00pm Dress Rehearsal",
+        "6:00pm Load in\n7:00pm Dress Rehearsal\n10:00pm End",
         "",
         ""
       ],
@@ -158,7 +158,7 @@
       "kind": "event",
       "cells": [
         "SA 2/27/2027",
-        "Nicholas Johnson & Brittany Barksdale Wedding",
+        "Johnson & Barksdale Wedding",
         "Sanctuary/Forecourt",
         "12:00pm-2:00pm",
         "Wedding",
@@ -176,7 +176,7 @@
       "cells": [
         "TH 2/25/2027",
         "VOX Femina Youth Choir Festival",
-        "Sanctuary/Forecourt/Shatto",
+        "Sanctuary/Shatto/Forecourt",
         "8:00am-2:30pm",
         "Festival",
         "1",
@@ -192,7 +192,7 @@
       "kind": "event",
       "cells": [
         "TH 2/25/2027",
-        "\"Land of Canaan\" Film Screening",
+        "\"Land of Canaan\" Screening",
         "Shatto",
         "6:15pm-10:00pm",
         "Screening",
@@ -277,14 +277,14 @@
       "kind": "event",
       "cells": [
         "SA 2/6/2027",
-        "Jianqiang Li & Meiru Qu Wedding",
+        "Wedding Ceremony",
         "Sanctuary/Forecourt",
         "3:00pm-6:00pm",
         "Wedding",
         "1",
         "",
         "",
-        "3:00pm Vendors Access / Pre-Ceremony Prep & Photos\n3:45pm Invite Time / Guests Arrive\n4:00pm Organ Prelude\n4:15pm Processional & Ceremony\n5:00pm Post-Ceremony Photos",
+        "3:00pm Vendor Access / Prep & Photos\n3:45pm Invite Time\n4:00pm Organ Prelude\n4:15pm Processional & Ceremony\n5:00pm Post-Ceremony Photos",
         "",
         "Weddings"
       ],
