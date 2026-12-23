@@ -12,7 +12,8 @@ How the service is found:
   2. the piece's title in the OW PDF or service description of exactly one
      service in the weeks before the upload.
 Anything less certain is listed as REVIEW and never written. Settle those in
-choir_link_overrides.json: {"<video id>": "2026-11-01"} or "skip".
+choir_link_overrides.json: {"<video id>": "2026-11-01"} or "skip". The sermons
+from before 8-2-26, whose descriptions don't link their OW, are listed there too.
 
 Env:
   YOUTUBE_CREDENTIALS_JSON  OAuth user credentials
@@ -51,6 +52,7 @@ SERMON_PLAYLIST_ID = "PLGtiSp5WvUc9v95hvMCERRUvWBXJJsGrP"  # migrate_videos.py u
 MIN_SERVICE_MINUTES = 35  # a shorter "livestream" is a Premiere of a cut piece
 
 NOT_MUSIC = re.compile(r"\bsermon\b|\bpodcast\b|\bRev\.", re.I)
+SERMON_TITLE = re.compile(r"\|\s*FCCLA\b.*\bSermon", re.I)  # for one left out of the playlist
 # A promo names the choir and the pieces too, but it invites people to something.
 PROMO = re.compile(r"\bjoin (?:us|@)|\blet us know\b|\bthis (?:coming )?sunday\b"
                    r"|\btickets?\b|\btrailer\b|\brehearsal\b", re.I)
@@ -221,7 +223,10 @@ def main():
     sermon_ids = playlist_video_ids(yt, SERMON_PLAYLIST_ID)
     services, uploads, sermons = defaultdict(list), [], []
     for v in list_videos(yt):
+        is_sermon = v["id"] in sermon_ids or SERMON_TITLE.search(v["snippet"]["title"])
         if v["status"]["privacyStatus"] != "public":
+            if is_sermon:
+                print(f"Sermon not public, left out: {v['id']}  {v['snippet']['title']}")
             continue  # never edit, or link to, something the public can't see
         if v["snippet"].get("liveBroadcastContent") != "none":
             continue  # upcoming or live now
@@ -230,7 +235,7 @@ def main():
             if d and d <= today:
                 services[d].append(v)
             continue
-        if v["id"] in sermon_ids:
+        if is_sermon:
             sermons.append(v)
             continue
         published = dateutil.parser.isoparse(v["snippet"]["publishedAt"]).astimezone(owl.LA).date()
@@ -375,6 +380,10 @@ def build_sermon_list(sermons, services, ow_index, overrides):
             continue
         title = " ".join(v["snippet"]["title"].split())
         key, reason = sermon_ow(v, services, ow_index, override)
+        if not key and v["snippet"]["publishedAt"] < "2025":
+            continue  # from before the first OW
+        if not key and os.environ.get("GITHUB_ACTIONS"):
+            print(f"::warning title=Sermon needs a service date::{title} https://youtu.be/{v['id']} ({reason})")
         print(f"Sermon {v['snippet']['publishedAt'][:10]}  {v['id']}  {title}  -> {key or '-'}  ({reason})")
         if key:
             found[key].append({"id": v["id"], "title": title})
