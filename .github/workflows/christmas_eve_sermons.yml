@@ -1,0 +1,85 @@
+name: Christmas Eve Sermons
+
+# One-off for Christmas 2026: makes the 8pm and 11pm Christmas Eve sermon videos
+# from 3am on 12/25 (see Utilities/Video Migration/christmas_eve_sermons.py).
+# Delete this file, that script, its test and its .json afterwards.
+#
+# GitHub's own schedule runs hours late here, so this rides on Server Health Poll,
+# which launchd on Studio Mini starts every ten minutes, day and night. The `if`
+# lets through only the ones between 3am and noon Pacific on 12/25 (11:00-19:59
+# UTC), so the first is at about 3:04am and the rest are retries. All other polls
+# show here as skipped runs. The cron is only a backup.
+on:
+  workflow_run:
+    workflows: ["Server Health Poll"]
+    types: [completed]
+  schedule:
+    - cron: '15,45 11-19 25 12 *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only report what it would do; upload and text nothing'
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: christmas-eve-sermons
+  cancel-in-progress: false
+
+jobs:
+  sermons:
+    if: >-
+      github.event_name != 'workflow_run' ||
+      startsWith(github.event.workflow_run.created_at, '2026-12-25T11') ||
+      startsWith(github.event.workflow_run.created_at, '2026-12-25T12') ||
+      startsWith(github.event.workflow_run.created_at, '2026-12-25T13') ||
+      startsWith(github.event.workflow_run.created_at, '2026-12-25T14') ||
+      startsWith(github.event.workflow_run.created_at, '2026-12-25T15') ||
+      startsWith(github.event.workflow_run.created_at, '2026-12-25T16') ||
+      startsWith(github.event.workflow_run.created_at, '2026-12-25T17') ||
+      startsWith(github.event.workflow_run.created_at, '2026-12-25T18') ||
+      startsWith(github.event.workflow_run.created_at, '2026-12-25T19')
+    # Self-hosted for the same reason as video_migration.yml: YouTube refuses
+    # downloads from GitHub's own machines.
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 90
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+        with:
+          # The booth's pushed timings are read from history.
+          fetch-depth: 0
+          ref: ${{ github.event_name == 'workflow_run' && 'main' || github.ref }}
+
+      - name: Install dependencies
+        run: |
+          /usr/bin/python3 -m pip install --quiet --upgrade google-api-python-client google-auth google-auth-oauthlib pytz requests
+          command -v ffmpeg >/dev/null || brew install ffmpeg
+          # See video_migration.yml: the standalone yt-dlp, and a JavaScript runtime for it.
+          curl -fsSL -o "$RUNNER_TEMP/yt-dlp" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos
+          chmod +x "$RUNNER_TEMP/yt-dlp"
+          echo "YT_DLP=$RUNNER_TEMP/yt-dlp" >> "$GITHUB_ENV"
+          command -v deno >/dev/null || command -v node >/dev/null || brew install deno
+
+      - name: Make the videos
+        env:
+          GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
+          YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
+          YOUTUBE_COOKIES_TXT: ${{ secrets.YOUTUBE_COOKIES_TXT }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PAT: ${{ secrets.PAT }}
+          DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '' }}
+        run: /usr/bin/python3 -u "Utilities/Video Migration/christmas_eve_sermons.py"
+
+      # Even after a failure: it holds what was uploaded, so nothing is uploaded twice.
+      - name: Commit state
+        if: always() && github.event.inputs.dry_run != 'true'
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add "Utilities/Video Migration/christmas_eve_sermons.json" || true
+          git diff --staged --quiet || (git commit -m "chore: Christmas Eve sermon video state" && git pull --rebase origin main && git push origin HEAD:main)
