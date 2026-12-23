@@ -3,7 +3,7 @@ import tempfile
 import shutil
 import unittest
 
-from lower_third_times import extract, place, plain, score
+from lower_third_times import extract, pieces_of, place, plain, score
 
 PIECES = [{"k": "prelude", "t": "Amen", "c": ["Giovanni Battista Pergolesi"], "s": 300},
           {"k": "hymn", "t": "Come, See the Fullness", "tune": "BUNESSAN", "s": 2400},
@@ -27,6 +27,13 @@ class LowerThirdTest(unittest.TestCase):
                         showing(6000, "Come See the Fullness") +      # an hour from its estimate
                         showing(2000, "The Door of Love"))            # announced early
         self.assertEqual(place(PIECES, frames), {1: 2510})
+
+    def test_finds_the_reading_by_its_book_and_reader(self):
+        reading = {"t": "Luke 9:51-56", "b": "Luke", "who": "Lauren Seely", "s": 2900, "a": 1}
+        pieces = pieces_of({"m": [PIECES[1], PIECES[3]], "r": [reading]})
+        self.assertEqual([p["k"] for p in pieces], ["hymn", "reading", "postlude"])
+        frames = sorted(showing(2700, "Lauren Seely The Lords Prayer") + showing(3010, "Lauren Seely Gospel of Luke"))
+        self.assertEqual(place(pieces, frames), {1: 3010})
 
     def test_short_titles_need_their_composer(self):
         self.assertEqual(score(PIECES[0], "amen"), 0)

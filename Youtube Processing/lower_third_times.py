@@ -8,7 +8,7 @@ bottom of the picture every two seconds with macOS's own text recognition (no
 Gemini), and records when each title first appears. Runs on the self-hosted Mac:
 YouTube refuses downloads from GitHub's machines (see video_migration.yml).
 
-Results go to song_times.json, {OW key: {piece title: second, "sermon": second}},
+Results go to song_times.json, {OW key: {piece title: second, "sermon": second, "reading": second}},
 which cju-media/OW copies over. Only confident matches are written; anything else
 keeps its estimate. A service is recorded even with no match, so it isn't tried
 again.
@@ -62,6 +62,11 @@ def alike(wanted, line):
 
 def score(piece, screen):
     """0..1 that `screen` (one frame's text) is this piece's lower third."""
+    if piece["k"] == "reading":
+        # Shown as "Lauren Seely / Gospel of Luke": the book, with who read it.
+        who = [n for n in (plain(p).split() for p in re.split(r"&|,| and ", piece["who"])) if n]
+        named = max((alike(n[-1] if len(n) > 1 else " ".join(n), screen) for n in who), default=0)
+        return min(named, alike(plain(piece["b"]).removesuffix("s") if piece["b"] == "Psalms" else plain(piece["b"]), screen))
     title = plain(re.sub(r"\([^)]*\)|\breprise\b", "", piece["t"], flags=re.I))
     best = alike(title, screen)
     if len(title) >= 12:
@@ -105,6 +110,12 @@ def pieces_of(service):
     if sermon and sermon.get("t") and "s" in sermon:
         at = next((i for i, it in enumerate(pieces) if it["k"] == "offertory"), len(pieces))
         pieces.insert(at, {"k": "sermon", "t": sermon["t"], "s": sermon["s"], "c": [sermon.get("by", "")]})
+    # The first reading, when its reader is known: a book's name alone is on
+    # screen too often. A service of lessons keeps its estimates.
+    readings = service.get("r", [])
+    if readings and "s" in readings[0] and readings[0].get("who") and not readings[0].get("n"):
+        at = next((i for i, it in enumerate(pieces) if it["s"] > readings[0]["s"]), len(pieces))
+        pieces.insert(at, {**readings[0], "k": "reading"})
     return pieces
 
 
@@ -185,7 +196,7 @@ def main():
             errors += off
             lines.append(f"- {s['k']}: {len(found)} of {len(pieces)} found; seconds off: {off}")
             continue
-        times[s["k"]] = {"sermon" if pieces[i]["k"] == "sermon" else pieces[i]["t"]: sec for i, sec in found.items()}
+        times[s["k"]] = {pieces[i]["k"] if pieces[i]["k"] in ("sermon", "reading") else pieces[i]["t"]: sec for i, sec in found.items()}
         OUT.write_text(json.dumps(times, indent=1, ensure_ascii=False) + "\n")
         missed = [p["t"] for i, p in enumerate(pieces) if i not in found]
         lines.append(f"- {s['k']}: {len(found)} of {len(pieces)} placed" + (f"; still estimated: {'; '.join(missed)}" if missed else ""))
