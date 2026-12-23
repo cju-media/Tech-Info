@@ -19,9 +19,9 @@ Env:
   START_DATE / END_DATE     upload dates, YYYY-MM-DD (default 2025-01-01, today)
   APPLY                     "true" to write changes; anything else = dry run
   REPORT_PATH               JSON report holding the original descriptions
-  SONG_LIST_PATH            cju-media/OW's song_videos.json. When set, it is
-                            rebuilt from the links in the descriptions; the OW
-                            page's "Music from the Service" button reads it.
+  SONG_LIST_PATH            song_videos.json. When set, it is rebuilt from the
+                            links in the descriptions; cju-media/OW copies it
+                            for the "Music from the Service" button.
 """
 
 import io
