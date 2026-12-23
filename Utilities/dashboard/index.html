@@ -316,6 +316,17 @@
         .pipeline-row .pl-links a:hover { text-decoration: underline; }
         .sunday-section { margin-bottom: 24px; }
         .sunday-section h2 { margin: 0 0 10px 0; font-size: 20px; color: #222; }
+        .sunday-section h3 { margin: 20px 0 8px 0; font-size: 15px; color: #222; }
+        .script-links { display: flex; flex-wrap: wrap; gap: 8px; font-size: 13px; color: #666; }
+        .script-links a {
+            background: white;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            padding: 10px 14px;
+            color: #007bff;
+            text-decoration: none;
+        }
+        .script-links a:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.18); }
         .sunday-card {
             display: flex;
             background: white;
@@ -399,6 +410,8 @@
             <div id="sunday-card" class="sunday-card">
                 <div class="sunday-loading">Loading&hellip;</div>
             </div>
+            <h3>Upcoming Scripts</h3>
+            <div id="script-links" class="script-links">Loading&hellip;</div>
         </div>
 
         <div class="section-divider"></div>
@@ -1255,6 +1268,43 @@
 
         loadSundayInfo();
         setInterval(loadSundayInfo, 3600000);
+
+        // One link per worship script dated today or later. Keys are "2026-12-27", or
+        // "2026-12-24 8pm" when a date has several services (Christmas Eve).
+        async function loadUpcomingScripts() {
+            const host = document.getElementById('script-links');
+            try {
+                const res = await fetch(WORSHIP_SCRIPTS_URL + '?t=' + Date.now(), { cache: 'no-store' });
+                if (!res.ok) throw new Error('HTTP ' + res.status);
+                const scripts = await res.json();
+                const now = new Date();
+                const today = litNoon(now.getFullYear(), now.getMonth(), now.getDate());
+                const upcoming = [];
+                for (const [key, entry] of Object.entries(scripts)) {
+                    const m = key.match(/^(\d{4})-(\d{2})-(\d{2})(?:\s+((\d{1,2})(?::(\d{2}))?(am|pm)))?$/i);
+                    const path = typeof entry === 'string' ? entry : entry && entry.path;
+                    if (!m || !path) continue;
+                    const date = litNoon(+m[1], +m[2] - 1, +m[3]);
+                    if (date < today) continue;
+                    const minutes = m[4]
+                        ? (m[5] % 12 + (m[7].toLowerCase() === 'pm' ? 12 : 0)) * 60 + Number(m[6] || 0)
+                        : 0;
+                    upcoming.push({ date, minutes, time: m[4], path });
+                }
+                upcoming.sort((a, b) => a.date - b.date || a.minutes - b.minutes);
+                host.innerHTML = upcoming.map((s) => {
+                    const label = s.date.toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' })
+                        + (s.time ? ', ' + s.time : '');
+                    return '<a href="' + escapeHtml(new URL(s.path, new URL(WORSHIP_SCRIPTS_URL, location.href)).href)
+                        + '" target="_blank" rel="noopener noreferrer">' + escapeHtml(label) + ' &#8599;</a>';
+                }).join('') || 'No upcoming scripts posted yet.';
+            } catch (e) {
+                host.textContent = 'Could not load the upcoming scripts.';
+            }
+        }
+
+        loadUpcomingScripts();
+        setInterval(loadUpcomingScripts, 3600000);
     </script>
 </body>
 </html>
