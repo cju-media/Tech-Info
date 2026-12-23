@@ -55,7 +55,7 @@
     "2025-12-21|children's pagent rehearsal": "NONE",
     "2025-12-21|musica angelica": "NONE",
     "2025-12-21|worship service": "NONE",
-    "2025-12-22|wedding ceremony": "040000008200E00074C5B7101A82E008000000000F933E37243EDC010000000000000000100000003F3C3F17E3B81D4E93FE8B2729875ABE::2025-12-22",
+    "2025-12-22|wedding ceremony": "NONE",
     "2025-12-23|chirstmas services rehersal": "NONE",
     "2025-12-24|chirstmas eve service 1": "NONE",
     "2025-12-24|chirstmas eve service 2": "NONE",
@@ -220,5 +220,5 @@
     "2027-01-24|worship service": "NONE",
     "2027-01-31|worship service": "NONE"
   },
-  "updated": "2026-12-22T17:05:58.359994+00:00"
+  "updated": "2026-12-23T16:49:11.191803+00:00"
 }
