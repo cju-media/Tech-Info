@@ -19,6 +19,9 @@ Env:
   START_DATE / END_DATE     upload dates, YYYY-MM-DD (default 2025-01-01, today)
   APPLY                     "true" to write changes; anything else = dry run
   REPORT_PATH               JSON report holding the original descriptions
+  SONG_LIST_PATH            cju-media/OW's song_videos.json. When set, it is
+                            rebuilt from the links in the descriptions; the OW
+                            page's "Music from the Service" button reads it.
 """
 
 import io
@@ -45,6 +48,10 @@ MAX_DESCRIPTION_BYTES = 5000
 MIN_SERVICE_MINUTES = 35  # a shorter "livestream" is a Premiere of a cut piece
 
 NOT_MUSIC = re.compile(r"\bsermon\b|\bpodcast\b|\bRev\.", re.I)
+# A promo names the choir and the pieces too, but it invites people to something.
+PROMO = re.compile(r"\bjoin (?:us|@)|\blet us know\b|\bthis (?:coming )?sunday\b"
+                   r"|\btickets?\b|\btrailer\b|\brehearsal\b", re.I)
+MAX_LIST_REMOVALS = 3  # more than this in one run looks like a fault, not edits
 SERVICE_LABEL = "Watch the full service:"
 PROGRAM_LABEL = "Download this service's program:"
 MONTHS = ("January February March April May June July August September "
@@ -147,7 +154,7 @@ def load_ow_texts(ow_index, first, last):
         url = urllib.parse.quote(entry["url"], safe=":/%")
         with urllib.request.urlopen(url, timeout=30) as resp:
             pages = pypdf.PdfReader(io.BytesIO(resp.read())).pages
-            return slug_date(slug), norm("\n".join(p.extract_text() or "" for p in pages))
+            return slug, norm("\n".join(p.extract_text() or "" for p in pages))
 
     wanted = [(s, e) for s, e in ow_index.items()
               if slug_date(s) and first <= slug_date(s) <= last]
@@ -214,8 +221,9 @@ def main():
     uploads.sort(key=lambda u: u[0], reverse=True)
 
     texts = defaultdict(str)
-    for d, text in load_ow_texts(ow_index, start - timedelta(days=SEARCH_DAYS), end):
-        texts[d] += " " + text
+    ow_texts = dict(load_ow_texts(ow_index, start - timedelta(days=SEARCH_DAYS), end))
+    for slug, text in ow_texts.items():
+        texts[slug_date(slug)] += " " + text
     for d, streams in services.items():
         for s in streams:
             texts[d] += " " + norm(s["snippet"]["title"] + "\n" + s["snippet"]["description"])
@@ -250,6 +258,8 @@ def main():
             row["status"] = "already linked"
         elif len(new.encode()) > MAX_DESCRIPTION_BYTES:
             row.update(status="REVIEW", reason="description would be too long")
+        elif not override and PROMO.search(f"{snip['title']}\n{snip['description']}"):
+            row.update(status="REVIEW", reason="reads like a promo, not a performance")
         else:
             row.update(status="would update", new_description=new)
 
@@ -277,12 +287,74 @@ def main():
 
     print_report(report, apply, start, end)
 
+    if os.environ.get("SONG_LIST_PATH"):
+        update_song_list(os.environ["SONG_LIST_PATH"], report, ow_texts)
+
+
+def linked_ow(description):
+    """The OW key in a description that has both links, else None."""
+    m = owl.PROGRAM_LINE.search(description)
+    if SERVICE_LABEL not in description or not m or "/ows/" not in m.group(2):
+        return None
+    return m.group(2).rstrip("/").rsplit("/", 1)[-1]
+
+
+def build_song_list(report, ow_texts):
+    """{OW key: [{"id", "title"}]}, each service's pieces in program order."""
+    songs = defaultdict(list)
+    for r in report:
+        # What a dry run would add counts too, so its list is the real preview.
+        text = (r["new_description"] if r["status"] in ("would update", "UPDATED")
+                else r["original_description"])
+        key = linked_ow(text)
+        if key and r["status"] != "skipped":
+            songs[key].append({"id": r["id"], "title": " ".join(r["title"].split())})
+    for key, videos in songs.items():
+        program = ow_texts.get(key, "")
+
+        def place(video):
+            at = program.find(piece_title(video["title"]))
+            return at if at >= 0 else len(program)
+        videos.sort(key=place)
+    return dict(sorted(songs.items(), key=lambda kv: (slug_date(kv[0]) or date.min, kv[0]),
+                       reverse=True))
+
+
+def check_song_list(old, new):
+    """Refuse a list that looks like a bad read. Returns (added, removed) ids."""
+    ids = lambda songs: {v["id"] for videos in songs.values() for v in videos}
+    added, removed = ids(new) - ids(old), ids(old) - ids(new)
+    if not new:
+        raise RuntimeError("song list came out empty; leaving the live one alone")
+    if len(removed) > MAX_LIST_REMOVALS:
+        raise RuntimeError(f"{len(removed)} videos would leave the song list; "
+                           f"leaving the live one alone: {sorted(removed)}")
+    return added, removed
+
+
+def update_song_list(path, report, ow_texts):
+    with open(path) as f:
+        old = json.load(f)
+    new = build_song_list(report, ow_texts)
+    added, removed = check_song_list(old, new)
+    print(f"Song list: {sum(map(len, new.values()))} videos on {len(new)} OWs; "
+          f"added {sorted(added) or 'none'}, removed {sorted(removed) or 'none'}")
+    if new != old:
+        with open(path, "w") as f:
+            json.dump(new, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+
 
 def print_report(report, apply, start, end):
     lines = [f"## Choir video links ({'apply' if apply else 'dry run'}) {start} .. {end}", "",
              "| Uploaded | Status | Video | Service | OW | Why |", "|---|---|---|---|---|---|"]
     cell = lambda s: str(s).replace("|", "\\|").replace("\n", " ")
-    for r in sorted(report, key=lambda r: r["status"] == "no match"):
+    order = ["REVIEW", "UPDATED", "would update", "already linked"]
+    rank = {s: i for i, s in enumerate(order)}
+    for r in sorted(report, key=lambda r: rank.get(r["status"], len(order))):
+        if r["status"] == "REVIEW" and os.environ.get("GITHUB_ACTIONS"):
+            print(f"::warning title=Needs a service date::{r['title']} "
+                  f"https://youtu.be/{r['id']} ({r['reason']}: {', '.join(r['candidates'])})")
         dates = ", ".join(r["candidates"])
         print(f"{r['published']}  {r['status']:14} {r['id']}  {r['title']}  <- {dates or '-'}"
               f"  {r.get('service', '')}  {r.get('program') or ''}  ({r['reason']})")

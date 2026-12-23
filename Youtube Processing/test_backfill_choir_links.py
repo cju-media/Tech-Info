@@ -77,5 +77,43 @@ class Links(unittest.TestCase):
         self.assertFalse(b.NOT_MUSIC.search("Riu Riu Chiu"))
 
 
+    def test_promos_are_held_back(self):
+        self.assertTrue(b.PROMO.search("Join us for Holy Week at The Cathedral"))
+        self.assertTrue(b.PROMO.search("The choir will sing this Sunday, November 2nd"))
+        self.assertFalse(b.PROMO.search("Performed by Laude\nDirected by Dr. Ianthe Marini\nOctober 11, 2026"))
+
+
+def row(vid, title, key=None, status="already linked"):
+    desc = b.add_links("Laude", "abc", f"https://www.fccla.org/ows/{key}") if key else "Laude"
+    r = {"id": vid, "title": title, "status": status, "original_description": desc}
+    if status in ("would update", "UPDATED"):
+        r.update(original_description="Laude", new_description=desc)
+    return r
+
+
+class SongList(unittest.TestCase):
+    TEXTS = {"12-6-26": b.norm("O Nata Lux then Blow Ye the Trumpet")}
+
+    def test_program_order_newest_service_first(self):
+        songs = b.build_song_list([
+            row("3", "Gather at the River", "10-18-26"),
+            row("1", "Blow Ye the Trumpet, from John Brown", "12-6-26", "UPDATED"),
+            row("2", "O  Nata Lux by Morten Lauridsen", "12-6-26"),
+            row("4", "Unlinked", None, "no match"),
+            row("5", "Undecided", None, "REVIEW"),
+        ], self.TEXTS)
+        self.assertEqual(list(songs), ["12-6-26", "10-18-26"])
+        self.assertEqual([v["id"] for v in songs["12-6-26"]], ["2", "1"])
+        self.assertEqual(songs["12-6-26"][0]["title"], "O Nata Lux by Morten Lauridsen")
+
+    def test_refuses_bad_lists(self):
+        old = {"12-6-26": [{"id": str(i), "title": "x"} for i in range(6)]}
+        with self.assertRaises(RuntimeError):
+            b.check_song_list(old, {})
+        with self.assertRaises(RuntimeError):
+            b.check_song_list(old, {"12-6-26": old["12-6-26"][:2]})
+        self.assertEqual(b.check_song_list(old, {"12-6-26": old["12-6-26"][:5]}), (set(), {"5"}))
+
+
 if __name__ == "__main__":
     unittest.main()

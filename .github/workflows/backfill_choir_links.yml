@@ -1,9 +1,16 @@
 name: Link Choir Videos to Their Service
 
-# Adds "Watch the full service" and OW links to standalone music videos.
-# Dry run by default; see the job summary. The report artifact holds every
+# Adds "Watch the full service" and OW links to standalone music videos, then
+# refreshes cju-media/OW's song_videos.json, which the "Music from the Service"
+# button on fccla.org/ows reads.
+#
+# Runs daily, writing only clear matches. Uncertain ones show as REVIEW at the
+# top of the job summary; settle them in choir_link_overrides.json. Manual runs
+# are a dry run unless "apply" is ticked. The report artifact holds every
 # original description, so an apply can be undone.
 on:
+  schedule:
+    - cron: '23 18 * * *'  # 10:23am PST / 11:23am PDT
   workflow_dispatch:
     inputs:
       apply:
@@ -27,32 +34,82 @@ concurrency:
 jobs:
   link:
     runs-on: ubuntu-latest
+    env:
+      APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
     steps:
+      - name: Hold scheduled runs until after Christmas 2026
+        id: gate
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = schedule ] && [ "$(date -u +%F)" \< 2026-12-28 ]; then
+            echo "Scheduled runs start 2026-12-28." | tee -a "$GITHUB_STEP_SUMMARY"
+          else
+            echo "go=true" >> "$GITHUB_OUTPUT"
+          fi
+
       - uses: actions/checkout@v4
+        if: steps.gate.outputs.go
+
+      - name: Check out the OW page's repo
+        if: steps.gate.outputs.go
+        uses: actions/checkout@v4
+        with:
+          repository: cju-media/OW
+          token: ${{ secrets.PAT }}
+          path: ow
+          sparse-checkout: song_videos.json
+          sparse-checkout-cone-mode: false
 
       - uses: actions/setup-python@v5
+        if: steps.gate.outputs.go
         with:
           python-version: '3.10'
 
       - name: Install dependencies
+        if: steps.gate.outputs.go
         run: pip install google-api-python-client google-auth pytz python-dateutil pypdf
 
       - name: Test
+        if: steps.gate.outputs.go
         run: cd "Youtube Processing" && python -m unittest test_backfill_choir_links
 
       - name: Link choir videos
+        if: steps.gate.outputs.go
         env:
           YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
-          APPLY: ${{ inputs.apply }}
           START_DATE: ${{ inputs.start_date }}
           END_DATE: ${{ inputs.end_date }}
           REPORT_PATH: ${{ runner.temp }}/choir_links_report.json
+          SONG_LIST_PATH: ${{ github.workspace }}/ow/song_videos.json
         run: cd "Youtube Processing" && python backfill_choir_links.py
 
       - name: Keep the report and original descriptions
-        if: always()
+        if: always() && steps.gate.outputs.go
         uses: actions/upload-artifact@v4
         with:
           name: choir-links-report
           path: ${{ runner.temp }}/choir_links_report.json
           retention-days: 90
+
+      - name: Update the OW page's song list
+        if: steps.gate.outputs.go
+        working-directory: ow
+        run: |
+          if git diff --quiet; then
+            echo "Song list unchanged."
+            git push --dry-run origin HEAD:main  # still proves the token can write
+            exit 0
+          fi
+          git diff
+          if [ "$APPLY" != true ]; then
+            echo "Dry run: not pushed."
+            git push --dry-run origin HEAD:main
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore: refresh song_videos.json"
+          for try in 1 2 3; do
+            git push origin HEAD:main && exit 0
+            git pull --rebase origin main
+          done
+          exit 1
