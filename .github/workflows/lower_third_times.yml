@@ -1,0 +1,67 @@
+name: Lower Third Times
+
+# Reads the lower thirds of older livestreams to find when each piece starts,
+# for cju-media/OW's archive. By hand only, a few services per run, and it
+# refuses to run on Sundays or before 2026-12-26. Start with "calibrate". Newer
+# streams don't need it: the booth timestamps every piece.
+on:
+  workflow_dispatch:
+    inputs:
+      calibrate:
+        description: 'Test on services whose times are known; saves nothing'
+        type: boolean
+        default: true
+      limit:
+        description: 'How many services this run'
+        default: '3'
+      services:
+        description: 'OW keys, e.g. 10-5-25,9-28-25 (blank = the next ones without times)'
+        default: ''
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  read:
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          # Its own environment, so nothing the services rely on changes.
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/lower-thirds"
+          "$RUNNER_TEMP/lower-thirds/bin/pip" install --quiet --upgrade pip
+          "$RUNNER_TEMP/lower-thirds/bin/pip" install --quiet pyobjc-framework-Vision pyobjc-framework-Quartz
+          command -v ffmpeg >/dev/null || brew install ffmpeg
+          # See video_migration.yml: the standalone yt-dlp.
+          curl -fsSL -o "$RUNNER_TEMP/yt-dlp" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos
+          chmod +x "$RUNNER_TEMP/yt-dlp"
+          echo "YT_DLP=$RUNNER_TEMP/yt-dlp" >> "$GITHUB_ENV"
+
+      - name: Read the lower thirds
+        env:
+          CALIBRATE: ${{ inputs.calibrate }}
+          LIMIT: ${{ inputs.limit }}
+          SERVICES: ${{ inputs.services }}
+          YOUTUBE_COOKIES_TXT: ${{ secrets.YOUTUBE_COOKIES_TXT }}
+        run: |
+          cd "Youtube Processing"
+          "$RUNNER_TEMP/lower-thirds/bin/python" -m unittest test_lower_third_times
+          "$RUNNER_TEMP/lower-thirds/bin/python" -u lower_third_times.py
+
+      - name: Save the times
+        run: |
+          if git diff --quiet -- "Youtube Processing/song_times.json"; then exit 0; fi
+          git config --local user.name "github-actions[bot]"
+          git config --local user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "chore: add song times read from lower thirds" -- "Youtube Processing/song_times.json"
+          for try in 1 2 3; do
+            git pull --rebase origin main && git push origin HEAD:main && exit 0
+            sleep 3
+          done
+          exit 1
