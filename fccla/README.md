@@ -74,6 +74,7 @@ Details:
 - **A re-uploaded OW** rebuilds the options (your earlier pick's color is kept as an option), and
   you pick again. If it reads the same as the graphics in use (same heading lines, capitals
   included, date, preacher and cover photo), nothing is rebuilt and you get a text saying so.
+  Service-only graphics (Christmas Eve) don't show the preacher, so it isn't compared for them.
   Before a pick, it's compared with the options already built. Tick **Rebuild title graphics
   even if the text hasn't changed** in the dashboard's OW box (or `force_rebuild` on a manual
   run) to rebuild anyway.

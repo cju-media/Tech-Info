@@ -359,10 +359,11 @@ def text_key(s):
     return re.sub(r"\s+", " ", s.replace("–", "-").replace("—", "-")).strip()
 
 
-def same_text(a, b):
+def same_text(a, b, preacher=True):
+    """preacher=False for service-only graphics: the name isn't on them, or in their week-data.txt."""
     return ([text_key(x) for x in pw.heading_of(a)] == [text_key(x) for x in pw.heading_of(b)]
             and pw.parse_date_text(a.get("dateText")) == pw.parse_date_text(b.get("dateText"))
-            and text_key(a.get("preacher")) == text_key(b.get("preacher")))
+            and (not preacher or text_key(a.get("preacher")) == text_key(b.get("preacher"))))
 
 
 def cover_of(pdf):
@@ -400,14 +401,15 @@ def unchanged(ctx, build, fields, pdf, time=None):
             picture = Image.open(cover_path)
         except OSError:
             return None
-        if same_text(fields, in_use) and same_picture(cover_of(pdf), picture):
+        if same_text(fields, in_use, in_use.get("graphics") != "service") and same_picture(cover_of(pdf), picture):
             return ("The new OW for %s reads the same as the graphics in use (%s), with the same photo, so the "
                     "thumbnails weren't rebuilt." % (what, in_use.get("panelColor") or "in iCloud") + tail,
                     None)
         return None
     staged = os.path.join(ctx.staging, week, "ow.pdf")
     if build.get("week") == week and build.get("options") and os.path.exists(staged):
-        if same_text(fields, build.get("fields") or {}) and same_picture(cover_of(pdf), cover_of(staged)):
+        if (same_text(fields, build.get("fields") or {}, build.get("both", True))
+                and same_picture(cover_of(pdf), cover_of(staged))):
             return ("The new OW for %s reads the same as the options already built, with the same photo, so they "
                     "weren't rebuilt. Pick one at the link below." % what + tail, PICKER_URL)
     return None

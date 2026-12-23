@@ -288,12 +288,13 @@ class NewOwThatChangesNothing(unittest.TestCase):
         self.photo = ab.Image.new("RGB", (64, 80), (20, 40, 90))
         self.other = ab.Image.new("RGB", (64, 80), (200, 160, 40))
 
-    def in_use(self, heading="Fall Series 5 | Painting the Stars | We are Stories & Stardust"):
+    def in_use(self, heading="Fall Series 5 | Painting the Stars | We are Stories & Stardust",
+               last="preacher = Rev. Laura Vail Fregin"):
         week = os.path.join(self.root, self.WEEK)
         os.makedirs(week)
         with open(os.path.join(week, "week-data.txt"), "w") as fh:
-            fh.write("heading = %s\ndateText = October 4, 2026\npreacher = Rev. Laura Vail Fregin\n"
-                     "panelColor = #1C304B\n" % heading)
+            fh.write("heading = %s\ndateText = October 4, 2026\n%s\n"
+                     "panelColor = #1C304B\n" % (heading, last))
         self.photo.save(os.path.join(week, "Cover_%s.png" % self.WEEK))
 
     def check(self, fields, photo, build=None):
@@ -322,6 +323,17 @@ class NewOwThatChangesNothing(unittest.TestCase):
         fields = dict(self.FIELDS, heading=["Fall Series 5", "Painting the Stars", "We Are Stories & Stardust"])
         self.assertIsNone(self.check(fields, self.photo))
 
+    def test_a_changed_preacher_rebuilds(self):
+        self.in_use()
+        self.assertIsNone(self.check(dict(self.FIELDS, preacher="Rev. Michael Lehman"), self.photo))
+
+    def test_service_only_graphics_have_no_preacher_to_compare(self):
+        """Christmas Eve 2026: week-data.txt has no preacher, so every edit to the OW looked like a change."""
+        self.in_use(last="graphics = service")
+        self.assertIsNotNone(self.check(self.FIELDS, self.photo))
+        self.assertIsNone(self.check(dict(self.FIELDS, heading=["Another Title"]), self.photo))
+        self.assertIsNone(self.check(self.FIELDS, self.other))
+
     def test_a_new_photo_rebuilds(self):
         self.in_use()
         self.assertIsNone(self.check(self.FIELDS, self.other))
@@ -334,6 +346,9 @@ class NewOwThatChangesNothing(unittest.TestCase):
         msg, link = self.check(self.FIELDS, self.photo, build)
         self.assertIn("options already built", msg)
         self.assertEqual(link, ab.PICKER_URL)
+        renamed = dict(self.FIELDS, preacher="Rev. Michael Lehman")
+        self.assertIsNone(self.check(renamed, self.photo, build))
+        self.assertIsNotNone(self.check(renamed, self.photo, dict(build, both=False)))   # service only
 
     def run_upload(self, force):
         self.in_use()
