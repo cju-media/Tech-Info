@@ -11,14 +11,20 @@ The text sent after each run says which were found by listening to the stream, b
 had no chapters. To hold one back, clear its schedule in YouTube Studio. To leave a
 sermon out altogether, set its "status" to "skip" in sermon_backlog.json.
 
-DRY_RUN=1 only prints what the next run would make; nothing is downloaded or uploaded.
+The thumbnail is that week's sermon title graphic, from the "Worship and Sermon Series"
+folder in Studio Mini's iCloud; then the sermon's Drive folder; then the livestream's.
+
+DRY_RUN=1 only prints what the next run would make, and which graphic each sermon left
+would get; nothing is downloaded or uploaded.
 """
 import json
 import os
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
+import time
 import urllib.request
 from datetime import date, datetime, timedelta, timezone
 
@@ -39,6 +45,7 @@ PER_RUN = 3
 RELEASE_DAYS = (1, 3, 5)  # Tuesday, Thursday, Saturday
 RELEASE_HOUR = 10
 CHECKING_TIME = timedelta(hours=24)  # the least time between an upload and its release
+GRAPHICS_ROOT = '~/Library/Mobile Documents/com~apple~CloudDocs/FCCLA/Worship and Sermon Series'
 GIVE_UP_AFTER = 3  # failed tries
 
 
@@ -160,8 +167,58 @@ def add_to_playlist(youtube, entry, video_id):
     return []
 
 
+def title_graphic(key):
+    """The JPG in that week's Sermon Series (else Worship Service) folder in iCloud, or None."""
+    root = os.path.expanduser(os.environ.get('TITLE_GRAPHICS_ROOT') or GRAPHICS_ROOT)
+    day, _, time_of_day = re.fullmatch(r'(\d+-\d+-\d+)(-(\w+))?', key).groups()
+    weeks = []
+    for base in (root, os.path.join(root, 'Past Weeks')):
+        for name in sorted(os.listdir(base)) if os.path.isdir(base) else []:
+            # Older folders aren't named consistently: "9-7-25 ", "09-07-25", "12-24-25 8pm".
+            found = re.match(r'0?(\d+)-0?(\d+)-(?:20)?(\d\d)(?!\d)\s*(.*)', name)
+            if found and '-'.join(found.groups()[:3]) == day and os.path.isdir(os.path.join(base, name)):
+                rest = re.sub(r'\W', '', found[4]).lower()
+                if not rest or rest == time_of_day:
+                    weeks.append((rest != (time_of_day or ''), os.path.join(base, name)))
+    for _, week in sorted(weeks):
+        for kind in ('sermon', 'service'):
+            for folder in sorted(os.listdir(week)):
+                path = os.path.join(week, folder)
+                if kind not in folder.lower() or not os.path.isdir(path):
+                    continue
+                images = [f for f in os.listdir(path) if f.lower().endswith(('.jpg', '.jpeg', '.png')) and f[0] != '.']
+                if images:  # the newest, should there be a revised one
+                    return os.path.join(path, max(images, key=lambda f: os.path.getmtime(os.path.join(path, f))))
+    return None
+
+
+def ready_to_upload(path, work_dir):
+    """A copy of an iCloud graphic, downloaded if it is only in the cloud, under YouTube's 2 MB."""
+    if getattr(os.stat(path), 'st_flags', 0) & 0x40000000:  # SF_DATALESS
+        subprocess.run(['brctl', 'download', path], capture_output=True)
+        end = time.time() + 180
+        while os.stat(path).st_flags & 0x40000000:
+            if time.time() > end:
+                raise ValueError('iCloud did not download the title graphic')
+            time.sleep(2)
+    copy = os.path.join(work_dir, 'thumbnail' + os.path.splitext(path)[1].lower())
+    shutil.copyfile(path, copy)
+    if os.path.getsize(copy) > 2_000_000:
+        small = os.path.join(work_dir, 'thumbnail-small.jpg')
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', copy, '-vf', 'scale=1280:-2', '-q:v', '3', small], check=True)
+        copy = small
+    return copy
+
+
 def artwork(drive, entry, stream, work_dir):
-    """That week's artwork: the sermon's Drive folder, else the livestream's own thumbnail."""
+    """That week's artwork: its title graphic, else the Drive folder's, else the livestream's."""
+    try:
+        path = title_graphic(entry['key'])
+        if path:
+            print(f'Thumbnail: {path}')
+            return ready_to_upload(path, work_dir)
+    except Exception as e:  # the others are still good
+        print(f'iCloud graphic not used: {type(e).__name__}: {e}')
     if drive:
         name = service_day(entry['key']).strftime('%m-%d-%Y')
         folders = drive.files().list(
@@ -223,6 +280,10 @@ def main(now=None):
     if dry_run:
         for entry, slot in zip(todo, slots):
             print(f"{slot:%a %b %-d, %Y %-I%p}  {entry['title']}\n{build_description(entry)}\n")
+        for entry in entries:
+            if entry.get('status') in (None, 'failed'):
+                path = title_graphic(entry['key'])
+                print(f"{entry['key']}: {path or 'no title graphic in iCloud, so Drive or the livestream'}")
         return 0
     if not todo:
         print('The backlog is finished.')

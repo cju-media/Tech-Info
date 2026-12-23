@@ -63,6 +63,26 @@ class BacklogTest(unittest.TestCase):
         self.assertEqual([e.get('release', '')[:10] for e in after], ['', '2027-01-05', '2027-01-07', '2027-01-12'])
         self.assertIn('T4 || FCCLA Sermon: not made', text.call_args_list[0][0][1])
 
+    def test_title_graphic(self):
+        with tempfile.TemporaryDirectory() as root, mock.patch.dict(os.environ, {'TITLE_GRAPHICS_ROOT': root}):
+            def add(*parts):
+                path = os.path.join(root, *parts)
+                os.makedirs(os.path.dirname(path), exist_ok=True)
+                open(path, 'w').close()
+                return path
+            sermon = add('Past Weeks', '9-28-25 ', 'Sermon Series 9-28-25', 'SermonSeries_9-28-25.jpg')
+            add('Past Weeks', '9-28-25 ', 'Worship Service 9-28-25', 'Service Title_9-28-25.jpg')
+            add('Past Weeks', '9-28-25 ', 'Sermon Series 9-28-25', 'SermonSeries_9-28-25.ai')
+            service = add('Past Weeks', '12-24-25 8pm', 'Worship Service 12-24-25 8pm', 'x.jpg')
+            add('11-8-26', 'Cover_11-8-26.png')
+            self.assertEqual(b.title_graphic('9-28-25'), sermon)
+            self.assertEqual(b.title_graphic('12-24-25-8pm'), service)
+            self.assertIsNone(b.title_graphic('12-24-25-11pm'))
+            self.assertIsNone(b.title_graphic('11-8-26'))
+            self.assertIsNone(b.title_graphic('8-2-26'))
+            with tempfile.TemporaryDirectory() as work:
+                self.assertTrue(b.artwork(None, {'key': '9-28-25'}, None, work).startswith(work))
+
     def test_upload_is_private_until_its_day(self):
         youtube = mock.MagicMock()
         youtube.videos().insert().next_chunk.return_value = (None, {'id': 'new'})

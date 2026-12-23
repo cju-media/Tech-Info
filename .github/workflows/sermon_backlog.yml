@@ -46,6 +46,7 @@ jobs:
           YOUTUBE_COOKIES_TXT: ${{ secrets.YOUTUBE_COOKIES_TXT }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PAT: ${{ secrets.PAT }}
+          TITLE_GRAPHICS_ROOT: ${{ vars.TITLE_GRAPHICS_ROOT }}
           DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '' }}
         run: /usr/bin/python3 -u "Utilities/Video Migration/sermon_backlog.py"
 
