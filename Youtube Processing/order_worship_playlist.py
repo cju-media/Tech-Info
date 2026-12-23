@@ -10,9 +10,9 @@ else the upcoming one that starts soonest. Nothing is changed when it's already
 on top or nothing is live or upcoming.
 
 SHOW_BETWEEN pins a stream to the top for a window and keeps it out of the
-playlist outside it, one per line: "VIDEO_ID 2026-12-24T15:00 2026-12-24T18:00"
+playlist outside it, one per line: "VIDEO_ID 2026-12-24T15:00 2026-12-24T19:00"
 (Pacific). Christmas Eve 2026: the unlisted 5pm children's service (its link
-is already public on the OW page) shows 3pm-6pm. It stays unlisted.
+is already public on the OW page) shows 3pm-7pm. It stays unlisted.
 
 Run by order_worship_playlist.yml, dispatched at set times by launchd on
 Studio Mini (Utilities/Scheduling/launchd/org.fccla.live-order.plist). After

@@ -102,7 +102,7 @@ class Order(unittest.TestCase):
 
 
 FIVE = video("e5", "upcoming", "2026-12-25T00:45:00Z")
-WIN = "e5 2026-12-24T15:00 2026-12-24T18:00"
+WIN = "e5 2026-12-24T15:00 2026-12-24T19:00"
 
 
 def at(h, m=0, d=24):
@@ -130,13 +130,13 @@ class Window(unittest.TestCase):
     def test_during_the_window_it_stays_on_top_even_live(self):
         five = video("e5", "live", "2026-12-25T00:45:00Z", "2026-12-25T00:44:00Z")
         yt = FakeYT(["e5", "e8", "e11"], XMAS_EVE + [five])
-        owp.main(at(17, 30), yt)
+        owp.main(at(18, 45), yt)
         self.assertEqual(yt.updates, [])
 
-    def test_at_6pm_it_comes_out_and_the_8pm_goes_on_top(self):
+    def test_at_7pm_it_comes_out_and_the_8pm_goes_on_top(self):
         five = video("e5", "live", "2026-12-25T00:45:00Z", "2026-12-25T00:44:00Z")
         yt = FakeYT(["e5", "e11", "e8"], XMAS_EVE + [five])
-        owp.main(at(18), yt)
+        owp.main(at(19), yt)
         self.assertNotIn("e5", yt.order); self.assertEqual(yt.order[0], "e8")
 
 
