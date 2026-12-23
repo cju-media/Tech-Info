@@ -1,0 +1,58 @@
+name: Link Choir Videos to Their Service
+
+# Adds "Watch the full service" and OW links to standalone music videos.
+# Dry run by default; see the job summary. The report artifact holds every
+# original description, so an apply can be undone.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Write changes to YouTube (unchecked = dry run)'
+        type: boolean
+        default: false
+      start_date:
+        description: 'First upload date (YYYY-MM-DD)'
+        default: '2025-01-01'
+      end_date:
+        description: 'Last upload date (YYYY-MM-DD, blank = today)'
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  link:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.10'
+
+      - name: Install dependencies
+        run: pip install google-api-python-client google-auth pytz python-dateutil pypdf
+
+      - name: Test
+        run: cd "Youtube Processing" && python -m unittest test_backfill_choir_links
+
+      - name: Link choir videos
+        env:
+          YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
+          APPLY: ${{ inputs.apply }}
+          START_DATE: ${{ inputs.start_date }}
+          END_DATE: ${{ inputs.end_date }}
+          REPORT_PATH: ${{ runner.temp }}/choir_links_report.json
+        run: cd "Youtube Processing" && python backfill_choir_links.py
+
+      - name: Keep the report and original descriptions
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: choir-links-report
+          path: ${{ runner.temp }}/choir_links_report.json
+          retention-days: 90
