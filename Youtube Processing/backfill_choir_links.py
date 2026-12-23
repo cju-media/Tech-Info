@@ -17,7 +17,7 @@ from before 8-2-26, whose descriptions don't link their OW, are listed there too
 
 Env:
   YOUTUBE_CREDENTIALS_JSON  OAuth user credentials
-  START_DATE / END_DATE     upload dates, YYYY-MM-DD (default 2025-01-01, today)
+  START_DATE / END_DATE     upload dates, YYYY-MM-DD (default the oldest OW, today)
   APPLY                     "true" to write changes; anything else = dry run
   REPORT_PATH               JSON report holding the original descriptions
   SONG_LIST_PATH            song_videos.json. When set, it is rebuilt from the
@@ -209,18 +209,19 @@ def playlist_video_ids(yt, playlist):
 
 def main():
     today = datetime.now(owl.LA).date()
-    start = date.fromisoformat(os.environ.get("START_DATE") or "2025-01-01")
     end = date.fromisoformat(os.environ.get("END_DATE") or today.isoformat())
     apply = os.environ.get("APPLY", "").lower() == "true"
     overrides = {}
     if os.path.exists(OVERRIDES_PATH):
         with open(OVERRIDES_PATH) as f:
             overrides = json.load(f)
+    with urllib.request.urlopen(owl.OW_INDEX_URL, timeout=30) as resp:
+        ow_index = json.load(resp)
+    # From the oldest OW on, so older ones added to cju-media/OW get their videos too.
+    start = date.fromisoformat(os.environ.get("START_DATE") or first_ow(ow_index).isoformat())
     print(f"{'APPLY' if apply else 'DRY RUN'}: uploads {start} .. {end}\n")
 
     yt = owl.get_youtube()
-    with urllib.request.urlopen(owl.OW_INDEX_URL, timeout=30) as resp:
-        ow_index = json.load(resp)
 
     sermon_ids = playlist_video_ids(yt, SERMON_PLAYLIST_ID)
     services, uploads, sermons = defaultdict(list), [], []
@@ -321,6 +322,11 @@ def main():
         save_list(os.environ["SERVICE_LIST_PATH"], build_service_list(services, ow_index), "Service")
 
 
+def first_ow(ow_index):
+    """The oldest OW's date."""
+    return min(slug_date(key) for key in ow_index)
+
+
 def linked_ow(description):
     """The OW key in a description that has both links, else None."""
     m = owl.PROGRAM_LINE.search(description)
@@ -384,7 +390,7 @@ def build_sermon_list(sermons, services, ow_index, overrides):
             continue
         title = " ".join(v["snippet"]["title"].split())
         key, reason = sermon_ow(v, services, ow_index, override)
-        if not key and v["snippet"]["publishedAt"] < "2025":
+        if not key and v["snippet"]["publishedAt"] < first_ow(ow_index).isoformat():
             continue  # from before the first OW
         if not key and os.environ.get("GITHUB_ACTIONS"):
             print(f"::warning title=Sermon needs a service date::{title} https://youtu.be/{v['id']} ({reason})")

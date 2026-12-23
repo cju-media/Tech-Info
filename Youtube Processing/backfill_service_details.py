@@ -15,7 +15,7 @@ description stays as it is. Running again only rewrites a list that changed.
 
 Env:
   YOUTUBE_CREDENTIALS_JSON  same secret the other YouTube scripts use
-  START_DATE, END_DATE      YYYY-MM-DD, default 2025-01-01 .. today
+  START_DATE, END_DATE      YYYY-MM-DD, default every service in the archive
   APPLY                     "true" to write; anything else = dry run
   ARCHIVE_REF               cju-media/OW branch to read, default main
   REPORT_PATH               where to keep the original and new descriptions
@@ -83,7 +83,7 @@ def with_details(description, service):
 
 
 def main():
-    start = date.fromisoformat(os.environ.get("START_DATE") or "2025-01-01")
+    start = date.fromisoformat(os.environ.get("START_DATE") or "2020-01-01")
     today = datetime.now(LA).date()
     end = date.fromisoformat(os.environ.get("END_DATE") or today.isoformat())
     apply = os.environ.get("APPLY", "").lower() == "true"

@@ -21,8 +21,8 @@ on:
         type: boolean
         default: false
       start_date:
-        description: 'First upload date (YYYY-MM-DD)'
-        default: '2025-01-01'
+        description: 'First upload date (YYYY-MM-DD, blank = the oldest OW)'
+        default: ''
       end_date:
         description: 'Last upload date (YYYY-MM-DD, blank = today)'
         default: ''

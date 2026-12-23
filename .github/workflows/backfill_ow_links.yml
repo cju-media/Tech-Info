@@ -23,7 +23,7 @@ on:
         type: boolean
         default: false
       start_date:
-        description: 'First service date (YYYY-MM-DD, blank = 2025-08-31 for links, 2025-01-01 for details)'
+        description: 'First service date (YYYY-MM-DD, blank = 2025-08-31 for links, the first OW for details)'
         default: ''
       end_date:
         description: 'Last service date (YYYY-MM-DD, blank = today)'
