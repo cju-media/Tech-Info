@@ -139,5 +139,18 @@ class SermonList(unittest.TestCase):
         self.assertIsNone(self.key("2/1/26 and 12/6/26"))
 
 
+class ServiceList(unittest.TestCase):
+    def test_chapters(self):
+        self.assertEqual(b.chapters("Hi 10:30am\n00:00 Announcements\n4:42 - Prelude\n1:10:56 Communion\n\nGive"),
+                         [[0, "Announcements"], [282, "Prelude"], [4256, "Communion"]])
+        self.assertEqual(b.chapters("10:30 service"), [])
+
+    def test_stream_matched_by_time(self):
+        index = {"12-24-25-5pm": {}, "12-24-25-8pm": {}}
+        stream = {"snippet": {"description": ""},
+                  "liveStreamingDetails": {"actualStartTime": "2025-12-25T03:50:00Z"}}
+        self.assertEqual(b.stream_ow(stream, date(2025, 12, 24), index), "12-24-25-8pm")
+
+
 if __name__ == "__main__":
     unittest.main()

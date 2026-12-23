@@ -25,6 +25,8 @@ Env:
                             for the "Music from the Service" button.
   SERMON_LIST_PATH          sermon_videos.json, the same for the "Watch Sermon"
                             button. Sermon descriptions are read, never edited.
+  SERVICE_LIST_PATH         service_streams.json: each OW's livestream and its
+                            chapter timestamps, for cju-media/OW's archive page.
 """
 
 import io
@@ -315,6 +317,8 @@ def main():
     if os.environ.get("SERMON_LIST_PATH"):
         save_list(os.environ["SERMON_LIST_PATH"],
                   build_sermon_list(sermons, services, ow_index, overrides), "Sermon")
+    if os.environ.get("SERVICE_LIST_PATH"):
+        save_list(os.environ["SERVICE_LIST_PATH"], build_service_list(services, ow_index), "Service")
 
 
 def linked_ow(description):
@@ -387,6 +391,56 @@ def build_sermon_list(sermons, services, ow_index, overrides):
         print(f"Sermon {v['snippet']['publishedAt'][:10]}  {v['id']}  {title}  -> {key or '-'}  ({reason})")
         if key:
             found[key].append({"id": v["id"], "title": title})
+    return sort_by_service(found)
+
+
+CHAPTER = re.compile(r"^\W*((?:\d{1,2}:)?\d{1,2}:\d{2})\W*\s+(\S.*?)\s*$", re.M)
+
+
+def chapters(description):
+    """[[seconds, label], ...] from the timestamp lines of a description."""
+    found = []
+    for stamp, label in CHAPTER.findall(description):
+        seconds = 0
+        for part in stamp.split(":"):
+            seconds = seconds * 60 + int(part)
+        if not found or seconds >= found[-1][0]:
+            found.append([seconds, label])
+    return found if len(found) > 1 else []
+
+
+def stream_ow(stream, d, ow_index):
+    """The OW key for a livestream: program_url's, else the OW of that day whose
+    time (Christmas Eve's 8pm) is within 90 minutes of when it went live."""
+    url = program_url(stream, d, ow_index)
+    if url:
+        return url.rsplit("/", 1)[-1]
+    live = stream["liveStreamingDetails"]
+    start = dateutil.parser.isoparse(
+        live.get("actualStartTime") or live["scheduledStartTime"]).astimezone(owl.LA)
+    best = None
+    for key in ow_index:
+        m = re.search(r"-(\d{1,2}?)(\d{2})?(am|pm)$", key)
+        if not m or slug_date(key) != d:
+            continue
+        at = (int(m[1]) % 12 + (12 if m[3] == "pm" else 0)) * 60 + int(m[2] or 0)
+        off = abs(start.hour * 60 + start.minute - at)
+        if off <= 90 and (best is None or off < best[0]):
+            best = (off, key)
+    return best and best[1]
+
+
+def build_service_list(services, ow_index):
+    """{OW key: [{"id", "title", "chapters"}]}, the best stream of each first."""
+    found = defaultdict(list)
+    for d, streams in services.items():
+        for s in streams:
+            key = stream_ow(s, d, ow_index)
+            if key:
+                found[key].append({"id": s["id"], "title": " ".join(s["snippet"]["title"].split()),
+                                   "chapters": chapters(s["snippet"]["description"])})
+    for videos in found.values():
+        videos.sort(key=lambda v: -len(v["chapters"]))
     return sort_by_service(found)
 
 
