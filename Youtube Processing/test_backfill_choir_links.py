@@ -64,6 +64,14 @@ class Links(unittest.TestCase):
                          "https://www.fccla.org/ows/12-6-26")
         self.assertIsNone(b.program_url(stream(""), date(2024, 1, 7), index))
 
+    def test_premiere_is_not_a_service(self):
+        video = lambda length, live=True: {"contentDetails": {"duration": length},
+                                           **({"liveStreamingDetails": {"actualStartTime": "x"}} if live else {})}
+        self.assertFalse(b.is_service_stream(video("PT4M9S")))
+        self.assertTrue(b.is_service_stream(video("PT1H52M3S")))
+        self.assertTrue(b.is_service_stream(video("PT2H")))
+        self.assertFalse(b.is_service_stream(video("PT1H52M3S", live=False)))
+
     def test_sermons_are_not_music(self):
         self.assertTrue(b.NOT_MUSIC.search("The Door of Joy - Rev. Lehman || FCCLA Sermon"))
         self.assertFalse(b.NOT_MUSIC.search("Riu Riu Chiu"))

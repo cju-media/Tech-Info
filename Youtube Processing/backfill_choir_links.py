@@ -42,6 +42,7 @@ OVERRIDES_PATH = os.path.join(HERE, "choir_link_overrides.json")
 SEARCH_DAYS = 150     # how far back a title is looked for
 CONFIDENT_DAYS = 21   # a title-only match older than this needs a person
 MAX_DESCRIPTION_BYTES = 5000
+MIN_SERVICE_MINUTES = 35  # a shorter "livestream" is a Premiere of a cut piece
 
 NOT_MUSIC = re.compile(r"\bsermon\b|\bpodcast\b|\bRev\.", re.I)
 SERVICE_LABEL = "Watch the full service:"
@@ -154,6 +155,16 @@ def load_ow_texts(ow_index, first, last):
         return list(pool.map(read, wanted))
 
 
+def is_service_stream(video):
+    """Premieres carry liveStreamingDetails too, so go by length as well."""
+    if not video.get("liveStreamingDetails"):
+        return False
+    m = re.fullmatch(r"P(?:(\d+)D)?T?(?:(\d+)H)?(?:(\d+)M)?(?:\d+S)?",
+                     video["contentDetails"].get("duration", ""))
+    days, hours, minutes = (int(x or 0) for x in m.groups()) if m else (0, 0, 0)
+    return days * 1440 + hours * 60 + minutes >= MIN_SERVICE_MINUTES
+
+
 def list_videos(yt):
     playlist = yt.channels().list(part="contentDetails", mine=True).execute()[
         "items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
@@ -164,7 +175,7 @@ def list_videos(yt):
         ids = [i["contentDetails"]["videoId"] for i in page.get("items", [])]
         if ids:
             yield from yt.videos().list(
-                part="snippet,liveStreamingDetails,status", id=",".join(ids)
+                part="snippet,liveStreamingDetails,status,contentDetails", id=",".join(ids)
             ).execute().get("items", [])
         token = page.get("nextPageToken")
         if not token:
@@ -190,9 +201,11 @@ def main():
     for v in list_videos(yt):
         if v["status"]["privacyStatus"] != "public":
             continue  # never edit, or link to, something the public can't see
-        if v.get("liveStreamingDetails"):
+        if v["snippet"].get("liveBroadcastContent") != "none":
+            continue  # upcoming or live now
+        if is_service_stream(v):
             d = owl.service_date(v)
-            if d and d <= today and v["snippet"].get("liveBroadcastContent") == "none":
+            if d and d <= today:
                 services[d].append(v)
             continue
         published = dateutil.parser.isoparse(v["snippet"]["publishedAt"]).astimezone(owl.LA).date()
