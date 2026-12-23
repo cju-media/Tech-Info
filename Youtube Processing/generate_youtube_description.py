@@ -250,6 +250,14 @@ def main():
             print(f"Error rendering {key}: {e}")
             continue
 
+        # A hand-set list for a service whose order the template can't follow
+        # (Christmas Eve's): used as is, so it matches the deck's Timing
+        # Forward slides one for one.
+        fixed_path = os.path.join(folder, "chapters-fixed.txt")
+        if os.path.exists(fixed_path):
+            with open(fixed_path, encoding="utf-8") as f:
+                chapter_lines = f.read().rstrip("\n").split("\n")
+
         changed = write_if_changed(os.path.join(folder, "Description.txt"), "\n".join(boilerplate_lines))
         changed |= write_if_changed(os.path.join(folder, "chapters.txt"), "\n".join(chapter_lines))
         # Record which OW this description came from: service_keys.content_ready()
