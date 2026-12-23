@@ -1,0 +1,59 @@
+name: Sermon Backlog
+
+# Makes the next three missing sermon videos for release the following Tuesday,
+# Thursday and Saturday (see Utilities/Video Migration/sermon_backlog.py). Delete it,
+# that script, its test and its .json once every entry in the .json is done.
+on:
+  schedule:
+    - cron: '0 22 * * 5'  # Friday afternoon Pacific
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only list what the next run would make'
+        required: false
+        default: true
+        type: boolean
+
+concurrency:
+  group: sermon-backlog
+  cancel-in-progress: false
+
+jobs:
+  backlog:
+    # Self-hosted: YouTube refuses downloads from GitHub's own machines.
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 180
+    permissions:
+      contents: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          /usr/bin/python3 -m pip install --quiet --upgrade google-api-python-client google-auth google-auth-oauthlib pytz requests
+          command -v ffmpeg >/dev/null || brew install ffmpeg
+          # See video_migration.yml: the standalone yt-dlp, and a JavaScript runtime for it.
+          curl -fsSL -o "$RUNNER_TEMP/yt-dlp" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos
+          chmod +x "$RUNNER_TEMP/yt-dlp"
+          echo "YT_DLP=$RUNNER_TEMP/yt-dlp" >> "$GITHUB_ENV"
+          command -v deno >/dev/null || command -v node >/dev/null || brew install deno
+
+      - name: Make the videos
+        env:
+          GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
+          YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
+          YOUTUBE_COOKIES_TXT: ${{ secrets.YOUTUBE_COOKIES_TXT }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PAT: ${{ secrets.PAT }}
+          DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '' }}
+        run: /usr/bin/python3 -u "Utilities/Video Migration/sermon_backlog.py"
+
+      # Even after a failure: it holds what was uploaded, so nothing is uploaded twice.
+      - name: Commit the list
+        if: always() && github.event.inputs.dry_run != 'true'
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add "Utilities/Video Migration/sermon_backlog.json"
+          git diff --staged --quiet || (git commit -m "chore: Sermon backlog progress" && git pull --rebase origin main && git push origin HEAD:main)
