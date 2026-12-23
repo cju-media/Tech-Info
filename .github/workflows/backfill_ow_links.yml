@@ -3,16 +3,28 @@ name: Backfill OW Links in Stream Descriptions
 # One-off: point past Sunday livestream descriptions' program line at the
 # service's own OW page (https://www.fccla.org/ows/<m-dd-yy>) instead of
 # https://www.fccla.org/live. Dry run by default; see the job summary.
+#
+# "Service details" instead appends each older service's music and sermon to its
+# stream's description (backfill_service_details.py). The report artifact holds
+# every original description, so an apply can be undone.
 on:
   workflow_dispatch:
     inputs:
+      task:
+        description: 'What to backfill'
+        type: choice
+        options: [OW links, Service details]
+        default: OW links
+      archive_ref:
+        description: 'Service details: cju-media/OW branch to read'
+        default: main
       apply:
         description: 'Write changes to YouTube (unchecked = dry run)'
         type: boolean
         default: false
       start_date:
-        description: 'First service date (YYYY-MM-DD)'
-        default: '2025-08-31'
+        description: 'First service date (YYYY-MM-DD, blank = 2025-08-31 for links, 2025-01-01 for details)'
+        default: ''
       end_date:
         description: 'Last service date (YYYY-MM-DD, blank = today)'
         default: ''
@@ -35,9 +47,32 @@ jobs:
         run: pip install google-api-python-client google-auth pytz python-dateutil
 
       - name: Backfill OW links
+        if: inputs.task != 'Service details'
         env:
           YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
           APPLY: ${{ inputs.apply }}
           START_DATE: ${{ inputs.start_date }}
           END_DATE: ${{ inputs.end_date }}
         run: cd "Youtube Processing" && python backfill_ow_links.py
+
+      - name: Backfill service details
+        if: inputs.task == 'Service details'
+        env:
+          YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
+          APPLY: ${{ inputs.apply }}
+          START_DATE: ${{ inputs.start_date }}
+          END_DATE: ${{ inputs.end_date }}
+          ARCHIVE_REF: ${{ inputs.archive_ref }}
+          REPORT_PATH: ${{ runner.temp }}/service_details_report.json
+        run: |
+          cd "Youtube Processing"
+          python -m unittest test_backfill_service_details
+          python backfill_service_details.py
+
+      - name: Keep the original descriptions
+        if: always() && inputs.task == 'Service details'
+        uses: actions/upload-artifact@v4
+        with:
+          name: service-details-report
+          path: ${{ runner.temp }}/service_details_report.json
+          retention-days: 90
