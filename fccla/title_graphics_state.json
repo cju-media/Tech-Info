@@ -1,13 +1,13 @@
 {
   "last_run": {
-    "at": "2026-12-25T06:01:14-08:00",
+    "at": "2026-12-25T08:03:57-08:00",
     "trigger": "manual",
     "status": "built",
     "message": "Title graphics for Sunday, December 27 are ready to pick (link below).\n1 orange #D37F1C \u00b7 2 blue #051D4F \u00b7 3 deeper orange #935914\nNote: preacher came from Gemini only: Rev. Lehman\nNote: no 'Sermon  <title>  Rev. <name>' row found; set preacher by hand"
   },
   "builds": {
     "12-27-26": {
-      "id": "12-27-26_1225-0601",
+      "id": "12-27-26_1225-0803",
       "week": "12-27-26",
       "dateText": "December 27, 2026",
       "time": null,
@@ -24,7 +24,7 @@
         "name": "12.27.26_OW_FINAL.pdf",
         "sha": "c18572f7028d40b30f075a4b39494e20c896708b"
       },
-      "built_at": "2026-12-25T06:01:14-08:00",
+      "built_at": "2026-12-25T08:03:57-08:00",
       "notes": [
         "preacher came from Gemini only: Rev. Lehman",
         "no 'Sermon  <title>  Rev. <name>' row found; set preacher by hand"
@@ -35,24 +35,24 @@
           "hex": "#D37F1C",
           "label": "orange, 50% of the photo's color",
           "problems": [],
-          "service": "fccla/status/12-27-26_1225-0601/1-service.jpg",
-          "sermon": "fccla/status/12-27-26_1225-0601/1-sermon.jpg"
+          "service": "fccla/status/12-27-26_1225-0803/1-service.jpg",
+          "sermon": "fccla/status/12-27-26_1225-0803/1-sermon.jpg"
         },
         {
           "n": 2,
           "hex": "#051D4F",
           "label": "blue, 26% of the photo's color",
           "problems": [],
-          "service": "fccla/status/12-27-26_1225-0601/2-service.jpg",
-          "sermon": "fccla/status/12-27-26_1225-0601/2-sermon.jpg"
+          "service": "fccla/status/12-27-26_1225-0803/2-service.jpg",
+          "sermon": "fccla/status/12-27-26_1225-0803/2-sermon.jpg"
         },
         {
           "n": 3,
           "hex": "#935914",
           "label": "deeper orange",
           "problems": [],
-          "service": "fccla/status/12-27-26_1225-0601/3-service.jpg",
-          "sermon": "fccla/status/12-27-26_1225-0601/3-sermon.jpg"
+          "service": "fccla/status/12-27-26_1225-0803/3-service.jpg",
+          "sermon": "fccla/status/12-27-26_1225-0803/3-sermon.jpg"
         }
       ],
       "pick": null,
@@ -61,7 +61,7 @@
       ],
       "title": "The Door of Christmastide",
       "preacher": "Rev. Lehman",
-      "cover": "fccla/status/12-27-26_1225-0601/cover.jpg"
+      "cover": "fccla/status/12-27-26_1225-0803/cover.jpg"
     }
   },
   "seen": {
