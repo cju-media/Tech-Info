@@ -1,0 +1,14 @@
+{
+  "8pm": {
+    "last_attempt": "2026-12-25T11:05:32.026133+00:00",
+    "texted": [
+      "YouTube refused the download (unable to download video data: HTTP Error #: Forbidden). It is tried again every half hour"
+    ]
+  },
+  "11pm": {
+    "last_attempt": "2026-12-25T11:05:32.026133+00:00",
+    "texted": [
+      "YouTube refused the download (unable to download video data: HTTP Error #: Forbidden). It is tried again every half hour"
+    ]
+  }
+}
