@@ -13,8 +13,9 @@ var REQUIRED = ["root", "heading", "dateText", "preacher", "panelColor", "imageP
 // (Christmas Eve). graphics = service: only the Service Title is built (no sermon keys needed).
 // preludeTime / serviceLabel: a service whose prelude isn't half an hour before it, or that isn't
 // called "Virtual Service" ("4:45 PM", "Children's Pageant"); from fccla/service_overrides.json.
+// preludeLabel: what the prelude is called when it isn't the "Organ Prelude-Concert" (same file).
 var OPTIONAL = ["timeZone", "photoShiftX", "photoShiftY", "dayName", "serviceTime", "graphics",
-    "preludeTime", "serviceLabel"];
+    "preludeTime", "serviceLabel", "preludeLabel"];
 var SERMON_KEYS = ["preacher", "sermonTemplate", "sermonFolder", "sermonName"];
 var TIME_RE = /^(\d{1,2})(?::(\d{2}))? ?([AP]M)$/i;
 var LEGACY = ["series", "seriesName", "title"];         // the heading as three fields, before "heading"
@@ -841,6 +842,8 @@ function updateText(doc, job, D, ab) {
     if (D.serviceTime) setServiceTimes(frames, D.serviceTime, job.kind == "service", D.preludeTime);
     if (D.serviceLabel && job.kind == "service") setServiceLabel(frames, D.serviceLabel);
 
+    if (job.kind == "service") setPreludeLabel(frames, D.preludeLabel);
+
     if (D.timeZone) for (var z = 0; z < tzFrames.length; z++) {
         var nz = setTimeZone(tzFrames[z], D.timeZone);
         if (nz) L("  time zone: " + nz + " time" + (nz == 1 ? "" : "s") + " -> " + D.timeZone);
@@ -906,6 +909,22 @@ function setServiceLabel(frames, label) {
         replaceAt(frames[f], at, "Virtual Service".length, label); n++;
     }
     if (n) L("  service: Virtual Service -> " + label); else P("\"Virtual Service\" wasn't found, so it doesn't say " + label);
+}
+
+// "Organ Prelude-Concert" -> preludeLabel ("Piano Prelude Concert"), in its own style. Without one it
+// goes back to the usual name, since last week's file may have had its own.
+var PRELUDE_LABEL = "Organ Prelude-Concert";
+function setPreludeLabel(frames, label) {
+    var n = 0, want = label || PRELUDE_LABEL;
+    for (var f = 0; f < frames.length; f++) {
+        var m = /[A-Za-z]+ Prelude[- ]Concert/i.exec(frames[f].contents);
+        if (!m) continue;
+        n++;
+        if (m[0].toLowerCase() == want.toLowerCase()) continue;
+        replaceAt(frames[f], m.index, m[0].length, want);
+        L("  prelude: " + m[0] + " -> " + want);
+    }
+    if (!n && label) P("the prelude's name wasn't found, so it doesn't say " + label);
 }
 
 // ---------- main ----------
@@ -983,7 +1002,7 @@ function UpdateWeek() {
     }
     if (!todo.length) return "nothing to do";
 
-    var summary = headingOf(D).concat([D.dayName, D.dateText, D.preludeTime, D.serviceLabel, D.serviceTime, D.preacher,
+    var summary = headingOf(D).concat([D.dayName, D.dateText, D.preludeLabel, D.preludeTime, D.serviceLabel, D.serviceTime, D.preacher,
                                        D.panelColor, D.timeZone]), shown = [];
     for (var sI = 0; sI < summary.length; sI++) if (summary[sI]) shown.push(summary[sI]);
     L("UpdateWeek: " + shown.join(" / "));

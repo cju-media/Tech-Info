@@ -61,19 +61,21 @@ SERMON_KEYS = ["preacher", "sermonTemplate", "sermonFolder", "sermonName"]   # n
 # graphics = service: only the Service Title (no Sermon Series graphic for such a service).
 # preludeTime / serviceLabel: one service's own prelude time and name for "Virtual Service", from
 # service_overrides.json (the 5pm Christmas Eve: 4:45 PM, "Children's Pageant").
+# preludeLabel: instead of "Organ Prelude-Concert", from the same file; a Sunday can have one too.
 OPTIONAL_KEYS = ["timeZone", "photoShiftX", "photoShiftY", "dayName", "serviceTime", "graphics",
-                 "preludeTime", "serviceLabel"]
+                 "preludeTime", "serviceLabel", "preludeLabel"]
 OVERRIDES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "service_overrides.json")
 
 
 def service_overrides(week, path=None):
-    """[(key, value)] of service_overrides.json's preludeTime / serviceLabel for this week folder."""
+    """[(key, value)] of service_overrides.json's preludeTime / serviceLabel / preludeLabel for this week folder."""
     try:
         with open(path or OVERRIDES_PATH, encoding="utf-8") as fh:
             entry = json.load(fh).get(week) or {}
     except FileNotFoundError:
         return []
-    return [(k, str(entry[k]).strip()) for k in ("preludeTime", "serviceLabel") if str(entry.get(k) or "").strip()]
+    return [(k, str(entry[k]).strip()) for k in ("preludeTime", "serviceLabel", "preludeLabel")
+            if str(entry.get(k) or "").strip()]
 LEGACY_KEYS = ["series", "seriesName", "title"]          # the heading as three fields, before "heading"
 
 
@@ -457,7 +459,9 @@ def build_data(root, out_root, f, color, week, svc, ser, image_rel, pdf, output_
     ] + ([("preacher", f.get("preacher", ""))] if both else [
         ("dayName", f["date"].strftime("%A")),
         ("graphics", "service"),
-    ]) + ([("serviceTime", time_text(time))] if time else []) + (service_overrides(week) if time else []) + [
+    ]) + ([("serviceTime", time_text(time))] if time else []) + [
+        (k, v) for k, v in service_overrides(week) if time or k == "preludeLabel"
+    ] + [
         ("panelColor", color or "CHOOSE"),
         ("timeZone", tz),
         ("imagePath", image_rel),
