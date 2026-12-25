@@ -1,196 +1,70 @@
 {
   "last_run": {
-    "at": "2026-12-23T02:08:39-08:00",
-    "trigger": "schedule",
+    "at": "2026-12-25T06:01:14-08:00",
+    "trigger": "manual",
     "status": "built",
-    "message": "Title graphics for Thursday, December 24 at 8pm (Worship Service only) are ready to pick (link below).\n1 blue #114E8E \u00b7 2 orange #D77F45 \u00b7 3 green #106F4A\nThe OW changed after you picked #114E8E, so pick again to update iCloud and Drive.\n\nTitle graphics for Thursday, December 24 at 11pm (Worship Service only) are ready to pick (link below).\n1 blue #114E8E \u00b7 2 orange #D77F45 \u00b7 3 green #106F4A\nThe OW changed after you picked #D77F45, so pick again to update iCloud and Drive.\nNote: dateText: Gemini read '24 December 2026 | 11pm'; used the PDF's 'December 24, 2026'"
+    "message": "Title graphics for Sunday, December 27 are ready to pick (link below).\n1 orange #D37F1C \u00b7 2 blue #051D4F \u00b7 3 deeper orange #935914\nNote: preacher came from Gemini only: Rev. Lehman\nNote: no 'Sermon  <title>  Rev. <name>' row found; set preacher by hand"
   },
   "builds": {
-    "12-24-26 5pm": {
-      "id": "12-24-26_5pm_1217-1814",
-      "week": "12-24-26 5pm",
-      "dateText": "December 24, 2026",
-      "time": "17:00",
-      "both": false,
+    "12-27-26": {
+      "id": "12-27-26_1225-0601",
+      "week": "12-27-26",
+      "dateText": "December 27, 2026",
+      "time": null,
+      "both": true,
       "fields": {
         "heading": [
-          "A Children\u2019s Christmas Eve"
+          "The Door of Christmastide"
         ],
-        "dateText": "December 24, 2026",
-        "preacher": "",
-        "title": "A Children\u2019s Christmas Eve"
-      },
-      "ow": {
-        "name": "12.24.26_5pm_OW.pdf",
-        "sha": "c9dda8d5f4e243db4fa14cbe41f65964ab806cad"
-      },
-      "built_at": "2026-12-17T18:14:12-08:00",
-      "notes": [
-        "heading came from Gemini only: A Children\u2019s Christmas Eve",
-        "dateText came from Gemini only: December 24, 2026",
-        "no heading lines above the date on page 1",
-        "no date like '27 September 2026' on page 1"
-      ],
-      "options": [
-        {
-          "n": 1,
-          "hex": "#114F8F",
-          "label": "blue, 43% of the photo's color",
-          "problems": [],
-          "service": "fccla/status/12-24-26_5pm_1217-1814/1-service.jpg"
-        },
-        {
-          "n": 2,
-          "hex": "#D87E43",
-          "label": "orange, 24% of the photo's color",
-          "problems": [],
-          "service": "fccla/status/12-24-26_5pm_1217-1814/2-service.jpg"
-        },
-        {
-          "n": 3,
-          "hex": "#10704A",
-          "label": "green, 16% of the photo's color",
-          "problems": [],
-          "service": "fccla/status/12-24-26_5pm_1217-1814/3-service.jpg"
-        }
-      ],
-      "pick": {
-        "n": 1,
-        "hex": "#114F8F",
-        "label": "blue, 43% of the photo's color",
-        "at": "2026-12-17T18:25:41-08:00",
-        "drive": "sent"
-      },
-      "heading": [
-        "A Children\u2019s Christmas Eve"
-      ],
-      "title": "A Children\u2019s Christmas Eve",
-      "preacher": "",
-      "cover": "fccla/status/12-24-26_5pm_1217-1814/cover.jpg"
-    },
-    "12-24-26 8pm": {
-      "id": "12-24-26_8pm_1223-0208",
-      "week": "12-24-26 8pm",
-      "dateText": "December 24, 2026",
-      "time": "20:00",
-      "both": false,
-      "fields": {
-        "heading": [
-          "Candlelight Christmas Eve"
-        ],
-        "dateText": "December 24, 2026",
-        "preacher": "Rev. Fregin",
-        "title": "Candlelight Christmas Eve"
-      },
-      "ow": {
-        "name": "12.24.26_8pm_OW.pdf",
-        "sha": "04d73d8c79cfc84396b4f687f02a7b58bcc84fa1"
-      },
-      "built_at": "2026-12-23T02:08:39-08:00",
-      "notes": [],
-      "options": [
-        {
-          "n": 1,
-          "hex": "#114E8E",
-          "label": "blue, 44% of the photo's color",
-          "problems": [],
-          "service": "fccla/status/12-24-26_8pm_1223-0208/1-service.jpg"
-        },
-        {
-          "n": 2,
-          "hex": "#D77F45",
-          "label": "orange, 24% of the photo's color",
-          "problems": [],
-          "service": "fccla/status/12-24-26_8pm_1223-0208/2-service.jpg"
-        },
-        {
-          "n": 3,
-          "hex": "#106F4A",
-          "label": "green, 16% of the photo's color",
-          "problems": [],
-          "service": "fccla/status/12-24-26_8pm_1223-0208/3-service.jpg"
-        }
-      ],
-      "pick": null,
-      "heading": [
-        "Candlelight Christmas Eve"
-      ],
-      "title": "Candlelight Christmas Eve",
-      "preacher": "Rev. Fregin",
-      "previous_pick": {
-        "n": 1,
-        "hex": "#114E8E",
-        "label": "blue, 44% of the photo's color",
-        "at": "2026-12-17T18:26:17-08:00",
-        "drive": "sent"
-      },
-      "cover": "fccla/status/12-24-26_8pm_1223-0208/cover.jpg"
-    },
-    "12-24-26 11pm": {
-      "id": "12-24-26_11pm_1223-0208",
-      "week": "12-24-26 11pm",
-      "dateText": "December 24, 2026",
-      "time": "23:00",
-      "both": false,
-      "fields": {
-        "heading": [
-          "Christmas Eve Candlelight & Communion"
-        ],
-        "dateText": "December 24, 2026",
+        "dateText": "December 27, 2026",
         "preacher": "Rev. Lehman",
-        "title": "Christmas Eve Candlelight & Communion"
+        "title": "The Door of Christmastide"
       },
       "ow": {
-        "name": "12.24.26_11pm_OW.pdf",
-        "sha": "14067d3817643a9f451c1c015f096bec6fcf3b8e"
+        "name": "12.27.26_OW_FINAL.pdf",
+        "sha": "c18572f7028d40b30f075a4b39494e20c896708b"
       },
-      "built_at": "2026-12-23T02:08:39-08:00",
+      "built_at": "2026-12-25T06:01:14-08:00",
       "notes": [
-        "dateText: Gemini read '24 December 2026 | 11pm'; used the PDF's 'December 24, 2026'"
+        "preacher came from Gemini only: Rev. Lehman",
+        "no 'Sermon  <title>  Rev. <name>' row found; set preacher by hand"
       ],
       "options": [
         {
           "n": 1,
-          "hex": "#114E8E",
-          "label": "blue, 44% of the photo's color",
+          "hex": "#D37F1C",
+          "label": "orange, 50% of the photo's color",
           "problems": [],
-          "service": "fccla/status/12-24-26_11pm_1223-0208/1-service.jpg"
+          "service": "fccla/status/12-27-26_1225-0601/1-service.jpg",
+          "sermon": "fccla/status/12-27-26_1225-0601/1-sermon.jpg"
         },
         {
           "n": 2,
-          "hex": "#D77F45",
-          "label": "orange, 24% of the photo's color",
+          "hex": "#051D4F",
+          "label": "blue, 26% of the photo's color",
           "problems": [],
-          "service": "fccla/status/12-24-26_11pm_1223-0208/2-service.jpg"
+          "service": "fccla/status/12-27-26_1225-0601/2-service.jpg",
+          "sermon": "fccla/status/12-27-26_1225-0601/2-sermon.jpg"
         },
         {
           "n": 3,
-          "hex": "#106F4A",
-          "label": "green, 16% of the photo's color",
+          "hex": "#935914",
+          "label": "deeper orange",
           "problems": [],
-          "service": "fccla/status/12-24-26_11pm_1223-0208/3-service.jpg"
+          "service": "fccla/status/12-27-26_1225-0601/3-service.jpg",
+          "sermon": "fccla/status/12-27-26_1225-0601/3-sermon.jpg"
         }
       ],
       "pick": null,
       "heading": [
-        "Christmas Eve Candlelight & Communion"
+        "The Door of Christmastide"
       ],
-      "title": "Christmas Eve Candlelight & Communion",
+      "title": "The Door of Christmastide",
       "preacher": "Rev. Lehman",
-      "previous_pick": {
-        "n": 2,
-        "hex": "#D77F45",
-        "label": "orange, 24% of the photo's color",
-        "at": "2026-12-17T18:50:57-08:00",
-        "drive": "sent"
-      },
-      "cover": "fccla/status/12-24-26_11pm_1223-0208/cover.jpg"
+      "cover": "fccla/status/12-27-26_1225-0601/cover.jpg"
     }
   },
   "seen": {
-    "12.24.26_5pm_OW_Draft.pdf": "77ce9c1ee25100ed3fc64a3c9082bf567ddd4443",
-    "12.24.26_8pm_OW.pdf": "04d73d8c79cfc84396b4f687f02a7b58bcc84fa1",
-    "12.24.26_11pm_OW.pdf": "14067d3817643a9f451c1c015f096bec6fcf3b8e",
-    "12.24.26_5pm_OW.pdf": "c9dda8d5f4e243db4fa14cbe41f65964ab806cad"
+    "12.27.26_OW_FINAL.pdf": "c18572f7028d40b30f075a4b39494e20c896708b"
   }
 }
