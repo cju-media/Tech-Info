@@ -111,6 +111,11 @@ jobs:
             export HELD_OW_NAME=12.27.26_OW_FINAL.pdf HELD_OW_SHA=c18572f7028d40b30f075a4b39494e20c896708b
             export HELD_OW_URL="https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/held-ow/$HELD_OW_NAME"
             curl -fsSL "https://raw.githubusercontent.com/$GITHUB_REPOSITORY/$GITHUB_SHA/fccla/build_held_ow.py" -o "$RUNNER_TEMP/build_held_ow.py"
+            # this branch's versions, for this run only (main's are put back before the commit step)
+            FILES="fccla/UpdateWeek.jsx fccla/prepare_week.py fccla/service_overrides.json"
+            trap 'git checkout -q HEAD -- $FILES' EXIT
+            git fetch -q --depth=1 origin "$GITHUB_SHA"
+            git checkout -q "$GITHUB_SHA" -- $FILES
             /usr/bin/python3 "$RUNNER_TEMP/build_held_ow.py"
           fi
 
