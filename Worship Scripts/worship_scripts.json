@@ -1,7 +1,7 @@
 {
   "2027-01-10": {
     "path": "service-scripts/2027-01-10.pdf",
-    "modifiedTime": "2026-12-23T22:51:53.590Z",
+    "modifiedTime": "2026-12-25T00:39:38.807Z",
     "isCommunion": true,
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Jason Lambert\nLAV3: Katherine Lambert",
@@ -53,30 +53,6 @@
     "isCommunion": true,
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Sylvia Cardona\nLAV2: Rev. Michael Lehman\nLAV3: Doug Hart",
-    "speakerRulesVersion": 3
-  },
-  "2026-12-24 11pm": {
-    "path": "service-scripts/2026-12-24 11pm.pdf",
-    "modifiedTime": "2026-12-23T19:35:09.732Z",
-    "isCommunion": true,
-    "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nHandheld: Frank Hobbs (mic #7), Ianthe Marini (mic #8), Molly Pease (mic #8), Scott Graff (mics #7 and #8), Tiffany Ho (mic #7)\nScript mic notes: 2 Minister Mics, 2 handheld mics on stands for Quintet to speak (7 and 8 on stages left and right)",
-    "speakerRulesVersion": 3
-  },
-  "2026-12-24 8pm": {
-    "path": "service-scripts/2026-12-24 8pm.pdf",
-    "modifiedTime": "2026-12-23T19:30:59.451Z",
-    "isCommunion": false,
-    "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLectern: Doug Hart, Cynthia Siadat, Dr. Jay Prewitt\nScript mic notes: +2 Minister Mics, +All Speakers from Lectern",
-    "speakerRulesVersion": 3
-  },
-  "2026-12-24 5pm": {
-    "path": "service-scripts/2026-12-24 5pm.pdf",
-    "modifiedTime": "2026-12-17T19:21:45.912Z",
-    "isCommunion": false,
-    "coffeeHourRoom": "Forecourt",
-    "speakerInfo": "<strong>Speakers - 7 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLAV3: Alexis Matino\nLAV4: Gavin Gregorio\nLAV5: Hilary Wagner\nLAV6: Nick Wagner\nLAV7: Claire Kelly\nScript mic notes: 5 Wireless Microphones, 3 Minister Lavs",
     "speakerRulesVersion": 3
   }
 }
