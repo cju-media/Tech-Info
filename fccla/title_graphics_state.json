@@ -1,9 +1,9 @@
 {
   "last_run": {
-    "at": "2026-12-25T08:03:57-08:00",
-    "trigger": "manual",
-    "status": "built",
-    "message": "Title graphics for Sunday, December 27 are ready to pick (link below).\n1 orange #D37F1C \u00b7 2 blue #051D4F \u00b7 3 deeper orange #935914\nNote: preacher came from Gemini only: Rev. Lehman\nNote: no 'Sermon  <title>  Rev. <name>' row found; set preacher by hand"
+    "at": "2026-12-25T13:47:04-08:00",
+    "trigger": "pick",
+    "status": "picked",
+    "message": "Using #D37F1C (orange) for Sunday, December 27. Saved to iCloud (12-27-26). Sent to Drive (Worship Service + Sermon Series). The livestream gets it as soon as this week's title and description are ready (the description needs the worship script)."
   },
   "builds": {
     "12-27-26": {
@@ -55,7 +55,13 @@
           "sermon": "fccla/status/12-27-26_1225-0803/3-sermon.jpg"
         }
       ],
-      "pick": null,
+      "pick": {
+        "n": 1,
+        "hex": "#D37F1C",
+        "label": "orange, 50% of the photo's color",
+        "at": "2026-12-25T13:47:04-08:00",
+        "drive": "sent"
+      },
       "heading": [
         "The Door of Christmastide"
       ],
