@@ -19,21 +19,8 @@
     "Vox Femina - IN HER ELEMENT: A Story of Mother Earth|2026-11-14T19:00:00-08:00",
     "Yamandu Costa: The Brazilian Guitar|2026-12-04T19:30:00-08:00"
   ],
-  "card_events": [
-    {
-      "name": "Christmas Eve at The Cathedral: A Children's Christmas Eve",
-      "start": "2026-12-24T16:45:00-08:00"
-    },
-    {
-      "name": "Christmas Eve at The Cathedral: Candlelight Christmas Eve Service",
-      "start": "2026-12-24T19:30:00-08:00"
-    },
-    {
-      "name": "Christmas Eve at The Cathedral: Candlelight Communion Service",
-      "start": "2026-12-24T22:30:00-08:00"
-    }
-  ],
-  "card_fingerprint": "cb102df7c8b1b3172fb96964636f07de97dc4519ca35f5d683128b396f88c9ef",
+  "card_events": [],
+  "card_fingerprint": "3e8286044388886ee0875bb280f40fc655f55c2016794d6eee8a6012f9555f29",
   "classified": {
     "Adrienne Bawa's Sound Bath Meditation|2026-12-21T18:30:00-08:00": {
       "category": "WELLNESS",
@@ -336,6 +323,6 @@
       "recurring": false
     }
   },
-  "page_fingerprint": "90c862c5ed5211ec8ea0893593a70e2439cde6230b786b1ba2e232339a1b54f2",
-  "updated_at": "2026-12-21T18:47:28-08:00"
+  "page_fingerprint": "dbc95a49d5aa69ef7da7d3dac13eb6845a9792c983fef59143cb17df35ee4cc6",
+  "updated_at": "2026-12-24T22:47:27-08:00"
 }

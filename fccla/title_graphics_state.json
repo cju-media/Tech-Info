@@ -22,7 +22,7 @@
       },
       "ow": {
         "name": "12.24.26_5pm_OW.pdf",
-        "sha": "05b88990c9835501f82e0a6011e13487e29ed315"
+        "sha": "c9dda8d5f4e243db4fa14cbe41f65964ab806cad"
       },
       "built_at": "2026-12-17T18:14:12-08:00",
       "notes": [
@@ -84,7 +84,7 @@
       },
       "ow": {
         "name": "12.24.26_8pm_OW.pdf",
-        "sha": "37b607221ac8b7aa7e51f8bff3429c2255c36536"
+        "sha": "04d73d8c79cfc84396b4f687f02a7b58bcc84fa1"
       },
       "built_at": "2026-12-23T02:08:39-08:00",
       "notes": [],
@@ -142,7 +142,7 @@
       },
       "ow": {
         "name": "12.24.26_11pm_OW.pdf",
-        "sha": "eefa103f04f03d6c00fa81b03dae0363b8b786a5"
+        "sha": "14067d3817643a9f451c1c015f096bec6fcf3b8e"
       },
       "built_at": "2026-12-23T02:08:39-08:00",
       "notes": [
@@ -189,8 +189,8 @@
   },
   "seen": {
     "12.24.26_5pm_OW_Draft.pdf": "77ce9c1ee25100ed3fc64a3c9082bf567ddd4443",
-    "12.24.26_8pm_OW.pdf": "37b607221ac8b7aa7e51f8bff3429c2255c36536",
-    "12.24.26_11pm_OW.pdf": "eefa103f04f03d6c00fa81b03dae0363b8b786a5",
-    "12.24.26_5pm_OW.pdf": "05b88990c9835501f82e0a6011e13487e29ed315"
+    "12.24.26_8pm_OW.pdf": "04d73d8c79cfc84396b4f687f02a7b58bcc84fa1",
+    "12.24.26_11pm_OW.pdf": "14067d3817643a9f451c1c015f096bec6fcf3b8e",
+    "12.24.26_5pm_OW.pdf": "c9dda8d5f4e243db4fa14cbe41f65964ab806cad"
   }
 }

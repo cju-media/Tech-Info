@@ -11,10 +11,15 @@ from google.oauth2.credentials import Credentials
 import io
 import shutil
 import subprocess
+import sys
 import tempfile
 
 import sermon_audio
 import sermon_recording
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
+                                "Worship Scripts", "worship workflows"))
+import service_keys  # noqa: E402
 
 # The still shown over the sermon audio; the per-week Drive image is only the
 # YouTube thumbnail.
@@ -381,6 +386,22 @@ def build_sermon_video(service, folder_id, youtube_service, service_date, servic
         shutil.rmtree(work_dir, ignore_errors=True)
 
 
+def has_no_sermon(service_date):
+    """True when this Sunday's OW was read and has no sermon or reflection: both its
+    sermon-title.txt and sermon-minister.txt are blank. A Sunday whose OW was never
+    processed, or that has only one of the two, is not "no sermon": something is
+    missing, and the checks below say so."""
+    services = service_keys.services_on(service_date)
+    if not services:
+        return False
+    for key, _, _ in services:
+        for name in ("sermon-title.txt", "sermon-minister.txt"):
+            path = os.path.join(service_keys.titles_dir(key), name)
+            if not os.path.exists(path) or service_keys.read_text(path):
+                return False
+    return True
+
+
 def main():
     service = get_drive_service()
     if not service:
@@ -416,6 +437,13 @@ def main():
 
     sunday_str_formatted = sunday_date.strftime('%m-%d-%Y')
     print(f"Target Sunday date: {sunday_str_formatted}")
+
+    if has_no_sermon(sunday_date.date()):
+        msg = f"The {sunday_str_formatted} OW has no sermon or reflection, so there's no sermon video to make."
+        print(msg)
+        if RECORDING_UPLOADED:             # someone sent a recording and is waiting to hear
+            notify_problem(sunday_str_formatted, msg)
+        return
 
     # The video is rendered from the livestream's audio, so the Sunday's Drive
     # folder only needs to hold the title, description and thumbnail.

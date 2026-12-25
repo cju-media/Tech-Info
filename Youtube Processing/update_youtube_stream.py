@@ -18,6 +18,8 @@ PLAYLIST_ID = "PLGtiSp5WvUc_I0M_vvfSdGY9dJ43ZofXs"
 PUSH_STATE_FILE = "description_push_state.json"
 # Entries in the push state that aren't video IDs (never pruned).
 TIMINGS_HASH_KEY = "_attributed_timings"
+# How long before its service a stream may be scheduled to start (the prelude).
+PRELUDE_LEAD = timedelta(minutes=45)
 
 def get_youtube_service():
     creds_json = os.environ.get('YOUTUBE_CREDENTIALS_JSON')
@@ -45,15 +47,16 @@ def get_upcoming_streams(service):
         ).execute()
 
         video_ids = [item['snippet']['resourceId']['videoId'] for item in playlist_response.get('items', [])]
-        if not video_ids:
-            return upcoming_streams
+        videos = []
+        # videos().list takes at most 50 ids, which the playlist can fill alone.
+        for ids in (video_ids, recorded_video_ids(video_ids)):
+            if ids:
+                videos += service.videos().list(
+                    part='snippet,liveStreamingDetails',
+                    id=','.join(ids)
+                ).execute().get('items', [])
 
-        video_response = service.videos().list(
-            part='snippet,liveStreamingDetails',
-            id=','.join(video_ids)
-        ).execute()
-
-        for video in video_response.get('items', []):
+        for video in videos:
             snippet = video['snippet']
 
             # Allow updating both upcoming AND live/recently ended broadcasts if pushed
@@ -81,6 +84,18 @@ def get_upcoming_streams(service):
         sys.exit(1)
 
     return upcoming_streams
+
+def recorded_video_ids(already):
+    """Videos recorded (stream.json) for the last day's and coming services that
+    aren't in the playlist.
+
+    Christmas Eve 2026's 5pm stream was taken off the playlist at 7pm, so its
+    timings were filed under the Sunday before, the last ended stream left."""
+    since = datetime.now(LA_TZ) - timedelta(hours=18)
+    ids = [(service_keys.read_stream(key) or {}).get('video_id')
+           for key, date, time in service_keys.list_services()
+           if service_keys.service_start(date, time) >= since]
+    return [i for i in dict.fromkeys(ids) if i and i not in already]
 
 def load_push_state():
     """Tracks, per video ID, the hash of the last combined description we
@@ -115,7 +130,21 @@ def stream_service(stream):
     """(service key or None, service date, start "HH:MM", start as LA datetime) for a stream."""
     start_la = dateutil.parser.parse(stream['scheduledStartTime']).astimezone(LA_TZ)
     start_time = start_la.strftime("%H:%M")
-    return service_keys.resolve_key(start_la.date(), start_time), start_la.date(), start_time, start_la
+    key = service_keys.resolve_key(start_la.date(), start_time) or prelude_service(stream, start_la)
+    return key, start_la.date(), start_time, start_la
+
+def prelude_service(stream, start_la):
+    """The service whose prelude this stream opens with, or None.
+
+    On a day with several services resolve_key() needs the exact time, but a
+    stream is scheduled for its prelude: Christmas Eve 2026's were 4:45, 7:30
+    and 10:30 for the 5, 8 and 11pm services, so none was matched and the 5pm
+    video got no chapters. The time alone isn't proof, so the stream must
+    also be the service's own (recorded for it, or carrying its title)."""
+    found = [key for key, date, time in service_keys.services_on(start_la.date())
+             if timedelta(0) < service_keys.service_start(date, time) - start_la <= PRELUDE_LEAD
+             and service_keys.stream_belongs(key, stream['id'], stream['title'])]
+    return found[0] if len(found) == 1 else None
 
 def attribute_timings(streams, push_state):
     """File the timings.txt the booth's OSC server (or the dashboard's

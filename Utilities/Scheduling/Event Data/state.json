@@ -4,7 +4,6 @@
             "th-12-24-2026-christmas-eve-8pm-service"
         ],
         "Danny": [
-            "tu-12-22-2026-christmas-eve-11pm-rehearsal",
             "th-12-24-2026-christmas-eve-11pm-service",
             "su-1-17-2027-worship-service",
             "su-1-24-2027-worship-service"
@@ -94,11 +93,6 @@
             "date": "2026-12-24",
             "name": "Christmas Eve 5pm Service",
             "call_time": "2:00pm-6:00pm"
-        },
-        "tu-12-22-2026-christmas-eve-11pm-rehearsal": {
-            "date": "2026-12-22",
-            "name": "Christmas Eve 11pm Rehearsal",
-            "call_time": "7:30pm-9:30pm"
         }
     }
 }

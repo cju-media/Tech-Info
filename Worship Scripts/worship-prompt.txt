@@ -12,6 +12,9 @@ SECTION & FORMATTING RULES:
  * Sections labeled "X-title-composer" should be formatted: TITLE OF PIECE - COMPOSER OF PIECE.
  * Sections labeled "X-group" should be labeled the group performing the work. This also includes individual performer/conductor credit lines shown under a piece (e.g., "Name, Conductor, Name, Organ"), not only named ensembles like a choir name. Never leave "X-group" blank if any performer, conductor, or accompanist is credited under that piece in the PDF.
  * Sermon should be labeled Sermon - TITLE OF SERMON.
+   * A "Reflection" or "Homily" row counts as the sermon when there is no Sermon row; if it has no title of its own, use the row's name as the title (for example "Sermon - Reflection").
+   * A musical reflection is not a sermon, and neither is communion: "Reflection and Sharing of the Eucharist" is only the communion attribute.
+   * If there is no Sermon, Reflection or Homily row, leave both sermon-title and sermon-minister completely blank, without the word "Sermon".
  * Hymns should only attribute the name of the hymn, not the author.
  * Reading-name attributes the name of the reader of the verse.
  * Reader-verse attributes the verse being read.

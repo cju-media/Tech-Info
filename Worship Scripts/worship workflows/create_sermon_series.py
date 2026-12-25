@@ -299,6 +299,14 @@ def sunday_titles_source(now=None):
             return service_keys.titles_dir(key), sunday
     return "service-titles", get_sermon_title_target_date()
 
+def series_title(title, minister):
+    """The Sermon Series video title, or None when the service has no sermon (a
+    blank sermon-title.txt, e.g. the Sunday after Christmas)."""
+    title = re.sub(r"^sermon\s*-\s*", "", title.strip(), flags=re.IGNORECASE).strip()
+    if not title:
+        return None
+    return f"{title} - {minister} || FCCLA Sermon"
+
 def main():
     # 1. Read input files
     titles_dir, target_date = sunday_titles_source()
@@ -320,10 +328,10 @@ def main():
         return
 
     # 2. Process title
-    if title.lower().startswith("sermon - "):
-        title = title[9:].strip()
-
-    formatted_text = f"{title} - {minister} || FCCLA Sermon"
+    formatted_text = series_title(title, minister)
+    if not formatted_text:
+        print(f"{title_path} is blank: no sermon in this service. Not making Sermon Series files.")
+        return
 
     # 3. Calculate date and output filename
     #

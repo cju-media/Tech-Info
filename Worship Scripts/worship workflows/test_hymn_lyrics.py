@@ -126,6 +126,16 @@ class Refrain(unittest.TestCase):
         self.assertEqual(r, [["Verse,"]])
 
 
+class ChristmasHeadings(unittest.TestCase):
+    def test_hymn_of_christmas_and_hymn_of_response(self):
+        r = hl.extract("*Please stand for our Hymn of Christmas\n* Hymn of Christmas        Joy to the World\n"
+                       "Joy to the world!\n   -GPHaddon\nLighting of the Candles      Laude\n"
+                       "Please stand for our Christmas Hymn of Response\n"
+                       "*Christmas Hymn of Response     Good Christian Friends, Rejoice\nRejoice,\n"
+                       "Please be seated for the Postlude\n")
+        self.assertEqual(r, {"hymn-of-gathering": [["Joy to the world!"]], "hymn-for-journey": [["Rejoice,"]]})
+
+
 class FileText(unittest.TestCase):
     def test_round_trip(self):
         verses = [["One,", "Two."], ["Three,", "Four."]]

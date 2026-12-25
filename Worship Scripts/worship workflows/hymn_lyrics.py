@@ -17,9 +17,10 @@ sync_propresenter_hymns.py builds the hymn decks from them.
 import re
 
 HYMNS = {
-    # "*Hymn for the Journey", also "*Easter Hymn for the Journey"
-    "hymn-of-gathering": re.compile(r"^\*?\s*(?:\w+\s+)?Hymn of Gathering\b", re.I),
-    "hymn-for-journey": re.compile(r"^\*?\s*(?:\w+\s+)?Hymn for the Journey\b", re.I),
+    # "*Hymn for the Journey", also "*Easter Hymn for the Journey". The Sundays after Christmas
+    # call them "*Hymn of Christmas" and "*Christmas Hymn of Response".
+    "hymn-of-gathering": re.compile(r"^\*?\s*(?:\w+\s+)?Hymn of (?:Gathering|Christmas)\b", re.I),
+    "hymn-for-journey": re.compile(r"^\*?\s*(?:\w+\s+)?Hymn (?:for the Journey|of Response)\b", re.I),
 }
 
 # What ends a hymn: the next section's header ("*Prayer of Awareness      Rev. Fregin",

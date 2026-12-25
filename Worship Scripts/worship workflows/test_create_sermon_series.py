@@ -14,7 +14,7 @@ migration then skipped the YouTube upload.
 import datetime
 import unittest
 
-from create_sermon_series import get_acceptable_service_sundays, resolve_service_sunday
+from create_sermon_series import get_acceptable_service_sundays, resolve_service_sunday, series_title
 
 # 2026-08-30 is a Sunday; the surrounding days are used throughout.
 WED = datetime.date(2026, 8, 26)
@@ -87,6 +87,17 @@ class ResolveServiceSunday(unittest.TestCase):
         sunday, reason = resolve_service_sunday(PREV_SUN, now=MON)
         self.assertIsNone(sunday)
         self.assertIn("stale", reason)
+
+
+class SeriesTitleTest(unittest.TestCase):
+    def test_sermon(self):
+        self.assertEqual(series_title("Sermon - The Door of Love", "Rev. Laura Vail Fregin"),
+                         "The Door of Love - Rev. Laura Vail Fregin || FCCLA Sermon")
+
+    def test_no_sermon_makes_no_title(self):
+        for title in ("", "  ", "Sermon - ", "Sermon -"):
+            self.assertIsNone(series_title(title, ""))
+            self.assertIsNone(series_title(title, "Rev. Lehman"))
 
 
 if __name__ == "__main__":

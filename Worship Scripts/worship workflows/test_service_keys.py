@@ -292,6 +292,47 @@ class StreamMatching(ServicesDir):
         self.assertFalse(cys.verify_content_ready("2026-12-24_2000", D(2026, 12, 24), D(2026, 12, 27))[0])
 
 
+class PreludeStart(ServicesDir):
+    """Christmas Eve 2026 as it ran: streams scheduled for the prelude, not the service."""
+
+    def setUp(self):
+        super().setUp()
+        self.add("2026-12-24_1700", title="A Children\u2019s Christmas Eve")
+        self.add("2026-12-24_2000", title="Candlelight Christmas Eve")
+        self.add("2026-12-24_2300", title="Christmas Eve Candlelight & Communion")
+        self.add("2026-12-27", title="Sunday")
+
+    def key(self, title, utc, vid="v"):
+        return uys.stream_service({"id": vid, "title": title, "scheduledStartTime": utc})[0]
+
+    def test_each_stream_finds_its_service(self):
+        self.assertEqual(self.key("A Children\u2019s Christmas Eve", "2026-12-25T00:45:00Z"), "2026-12-24_1700")
+        self.assertEqual(self.key("Candlelight Christmas Eve", "2026-12-25T03:30:00Z"), "2026-12-24_2000")
+        self.assertEqual(self.key("Christmas Eve Candlelight & Communion", "2026-12-25T06:30:00Z"),
+                         "2026-12-24_2300")
+
+    def test_another_title_or_a_far_off_start_is_not_matched(self):
+        self.assertIsNone(self.key("Smith Wedding", "2026-12-25T03:30:00Z"))
+        self.assertIsNone(self.key("Candlelight Christmas Eve", "2026-12-25T03:00:00Z"))   # an hour early
+        self.assertIsNone(self.key("Candlelight Christmas Eve", "2026-12-25T04:10:00Z"))   # after it began
+
+    def test_a_recorded_stream_beats_a_matching_title(self):
+        sk.write_stream("2026-12-24_2000", "real")
+        self.assertEqual(self.key("Renamed", "2026-12-25T03:30:00Z", "real"), "2026-12-24_2000")
+        self.assertIsNone(self.key("Candlelight Christmas Eve", "2026-12-25T03:30:00Z", "other"))
+
+    def test_a_recorded_stream_off_the_playlist_is_still_found(self):
+        sk.write_stream("2026-12-24_1700", "kids")
+        sk.write_stream("2026-12-24_2000", "eight")
+        clock = mock.Mock(wraps=datetime.datetime)
+        clock.now.side_effect = lambda tz=None: at(2026, 12, 24, 20)
+        with mock.patch.object(uys, "datetime", clock):
+            self.assertEqual(uys.recorded_video_ids(["eight"]), ["kids"])
+        clock.now.side_effect = lambda tz=None: at(2026, 12, 27, 12)
+        with mock.patch.object(uys, "datetime", clock):
+            self.assertEqual(uys.recorded_video_ids([]), [])
+
+
 class StreamOwnership(ServicesDir):
     """A service only ever takes over its own stream, never another event's."""
 
