@@ -1,18 +1,18 @@
 {
+  "2027-01-03": {
+    "path": "service-scripts/2027-01-03.pdf",
+    "modifiedTime": "2026-12-25T10:38:50.998Z",
+    "isCommunion": false,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV2: Rev. Michael Lehman\nLAV3: Lisa Domke",
+    "speakerRulesVersion": 3
+  },
   "2027-01-10": {
     "path": "service-scripts/2027-01-10.pdf",
     "modifiedTime": "2026-12-25T00:39:38.807Z",
     "isCommunion": true,
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Jason Lambert\nLAV3: Katherine Lambert",
-    "speakerRulesVersion": 3
-  },
-  "2027-01-03": {
-    "path": "service-scripts/2027-01-03.pdf",
-    "modifiedTime": "2026-12-23T19:39:30.904Z",
-    "isCommunion": false,
-    "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV2: Rev. Michael Lehman\nLAV3: Lisa Domke",
     "speakerRulesVersion": 3
   },
   "2027-02-07": {
