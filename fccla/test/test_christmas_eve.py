@@ -404,6 +404,12 @@ class UpdateWeekScript(unittest.TestCase):
     var times = frame("Organ Prelude-Concert\\r10:30 AM pst\\rVirtual Service\\r11:00 AM pst");
     setServiceTimes([frame("December 24, 2026"), times], process.argv[2], true);
     out.times = times.contents;
+    var usual = "Organ Prelude-Concert\\r10:30 AM pst\\rVirtual Service\\r11:00 AM pst";
+    var piano = frame(usual);
+    setPreludeLabel([frame("Sunday"), piano], "Piano Prelude Concert");
+    out.piano = piano.contents;
+    setPreludeLabel([piano]);
+    out.nextWeek = piano.contents == usual;
     var a = frame("10:30 AM PST"), b = frame("11:00 AM PST");
     setServiceTimes([b, a], process.argv[2], true);
     out.split = [a.contents, b.contents];
@@ -429,6 +435,11 @@ class UpdateWeekScript(unittest.TestCase):
         self.assertIn("  times: 10:30 AM, 11:00 AM -> 7:30 PM, 8:00 PM", out["log"])
         self.assertEqual(self.run_js("5:30 PM")["split"], ["5:00 PM PST", "5:30 PM PST"])
         self.assertEqual(self.run_js("11:00 PM")["split"], ["10:30 PM PST", "11:00 PM PST"])
+
+    def test_prelude_label_for_one_week(self):
+        out = self.run_js("8:00 PM")
+        self.assertEqual(out["piano"], "Piano Prelude Concert\r10:30 AM pst\rVirtual Service\r11:00 AM pst")
+        self.assertTrue(out["nextWeek"])
 
     def test_service_only_needs_no_sermon_keys(self):
         out = self.run_js("5:30 PM")

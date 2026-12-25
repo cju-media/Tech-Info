@@ -6,6 +6,7 @@
 Uses the PDFs in ~/Documents/Programming/OW/OWs (a clone of cju-media/OW); skipped without them.
 """
 
+import datetime
 import os
 import sys
 import unittest
@@ -75,7 +76,13 @@ class ServiceOverrides(unittest.TestCase):
 
     def test_others_have_none(self):
         self.assertEqual(pw.service_overrides("12-24-26 8pm"), [])
-        self.assertEqual(pw.service_overrides("12-27-26"), [])
+        self.assertEqual(pw.service_overrides("1-3-27"), [])
+
+    def test_a_sunday_piano_prelude(self):
+        self.assertEqual(pw.service_overrides("12-27-26"), [("preludeLabel", "Piano Prelude Concert")])
+        f = {"heading": ["X"], "date": datetime.date(2026, 12, 27), "dateText": "December 27, 2026", "preacher": "Rev. X"}
+        data = pw.build_data("/r", "/r", f, "#123456", "12-27-26", "a.ai", "b.ai", "c.png", "ow.pdf")
+        self.assertRegex(data, r"(?m)^preludeLabel\s*= Piano Prelude Concert$")
 
     def test_every_entry_is_valid(self):
         import json
@@ -83,7 +90,7 @@ class ServiceOverrides(unittest.TestCase):
             for week, entry in json.load(fh).items():
                 if week.startswith("_"):
                     continue
-                self.assertTrue(set(entry) <= {"preludeTime", "serviceLabel"}, week)
+                self.assertTrue(set(entry) <= {"preludeTime", "serviceLabel", "preludeLabel"}, week)
                 if "preludeTime" in entry:
                     self.assertTrue(pw.parse_time_text(entry["preludeTime"]), week)
 

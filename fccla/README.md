@@ -103,6 +103,8 @@ as it is for the titles, description and stream. Upload each one as usual; Studi
 - **Its own prelude time or name**, when it isn't half an hour before a "Virtual Service":
   `fccla/service_overrides.json`, by week folder, gives `preludeTime` and `serviceLabel`
   (2026's 5pm: `4:45 PM`, `Children's Pageant`). They go into `week-data.txt` as is.
+- **Another name for the prelude**, any service: `preludeLabel` in the same file (12/27/26:
+  `Piano Prelude Concert`). The next week goes back to `Organ Prelude-Concert` by itself.
 - **Unlisted streams stay unlisted.** A pick sent to Drive only puts the thumbnail (and category)
   on a stream that was made unlisted by hand: it isn't added to the playlist, and its link isn't
   written to the repo or announced. To make it public later, see `release_unlisted_stream.yml`.
