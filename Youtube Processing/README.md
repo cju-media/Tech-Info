@@ -92,6 +92,14 @@ Settings → *Sanctuary Monitor ATEM* shows both connections and which source is
 - Every time must be backed by words in the captions or a quiet gap in the recording. Anything else is left alone, and a text says so if it looks wrong.
 - It uses one text-only Gemini request per service. `timestamp_check_state.json` records what was changed. To see what it would do to any stream in the playlist, run the workflow with its `video_id` and `dry_run`.
 
+## Backup: Timestamps From the Audio Alone
+
+When nobody could press the times (another room, no lower thirds), run the workflow "Timestamps From Audio" with the service's date once YouTube has captioned the stream. It prints every item with a time and marks `CHECK` on any that neither the captions' words nor a quiet gap backs up. Nothing changes on YouTube unless `publish` is ticked, and even then not if the description already has times or more than a third of the items need checking.
+
+- It measures the recording's volume first. No sound for more than a quarter of the service stops it, with a text to the tech team; a shorter loss is listed with its times. It runs after the service, so it can't warn anyone during it.
+- No captions, or Gemini refusing (its monthly spending cap): it says so and changes nothing. In the second case it prints the timed words and quiet gaps, to match by hand.
+- Back-to-back prelude pieces have no words to go by: check those by ear.
+
 ## Several Services on One Day (Christmas Eve)
 
 Every OW gets its own generated folder, `Worship Scripts/services/<key>/` (title files, `Description.txt`, `chapters.txt`, and the `timings.txt` pushed after its stream), keyed by date, plus time when the OW's name has one: `2026-12-27` for a Sunday, `2026-12-24_1730` for `12.24.26 5:30pm OW.pdf`. OWs are processed as soon as they're uploaded, up to 30 days ahead, so all of Christmas Eve's and the Sunday after's can go up early. See `Worship Scripts/worship workflows/service_keys.py`.

@@ -275,7 +275,7 @@ def settle(names, first, second):
     for i, j in zip(placed, placed[1:]):
         if out[j][0] - out[i][0] < MIN_CHAPTER_SECONDS:
             for k in (i, j):
-                if k and not out[k][2]:
+                if not (out[k][2] or out[k][1].startswith('Announcements')):
                     out[k] = (out[k][0], out[k][1], 'out of order or too close to its neighbour')
     return out
 
@@ -312,10 +312,27 @@ def backed_times(names, answers, words, quiet):
             for n, (time_, name, why) in enumerate(rows, 1)]
 
 
+def fill_in(rows, words):
+    """Items still without a time get the start of the longest stretch without talking
+    between the items around them (a hymn begins as its announcement ends): an estimate."""
+    out, i = list(rows), 0
+    while i < len(out):
+        group = []
+        while i + len(group) < len(out) and out[i + len(group)][0] is None:
+            group.append(i + len(group))
+        after = i + len(group)
+        if group and i and after < len(out):
+            starts = ct.where_talk_stops(len(group), out[i - 1][0] + MIN_CHAPTER_SECONDS, out[after][0], words)
+            for k, at in zip(group, starts):
+                out[k] = (at, out[k][1], 'an estimate, from where the talking stops')
+        i = after + 1
+    return out
+
+
 def times_from_captions(names, words, quiet, program, asker=ask):
     items = '\n'.join(f'{n}. {name}' for n, name in enumerate(names, 1))
     reply = asker([{'text': ct.PROMPT % (items, program or '(not available)', ct.transcript(words, quiet))}])
-    return backed_times(names, ct.parse_answers(json.dumps(reply)), words, quiet)
+    return fill_in(backed_times(names, ct.parse_answers(json.dumps(reply)), words, quiet), words)
 
 
 def work_out(video_id, names, duration, program, may_listen=False):

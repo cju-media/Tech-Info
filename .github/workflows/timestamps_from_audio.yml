@@ -1,0 +1,60 @@
+name: Timestamps From Audio
+
+# Backup for a service whose chapter times nobody pressed: works them out from the
+# recording (see Youtube Processing/timestamps_from_audio.py). Only ever run by hand,
+# once the stream has ended and YouTube has captioned it (2 to 14 hours).
+on:
+  workflow_dispatch:
+    inputs:
+      service:
+        description: 'The service, as its folder in Worship Scripts/services is named (2026-12-27)'
+        required: true
+        type: string
+      publish:
+        description: 'Put the times on YouTube, if the description has none yet (otherwise only print them)'
+        required: false
+        type: boolean
+        default: false
+      listen:
+        description: 'Without captions, let Gemini listen to the whole recording (costs many times more)'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: check-timestamps-from-audio
+  cancel-in-progress: false
+
+jobs:
+  times:
+    # Self-hosted: YouTube refuses caption and audio downloads from GitHub's own machines.
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          /usr/bin/python3 -m pip install --quiet google-api-python-client google-auth google-auth-oauthlib pytz python-dateutil requests
+          command -v ffmpeg >/dev/null || brew install ffmpeg
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/yt-dlp" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos
+          chmod +x "$RUNNER_TEMP/yt-dlp"
+          echo "YT_DLP=$RUNNER_TEMP/yt-dlp" >> "$GITHUB_ENV"
+
+      - name: Work out the times
+        env:
+          YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PAT: ${{ secrets.PAT }}
+          SERVICE: ${{ inputs.service }}
+          PUBLISH: ${{ inputs.publish && '--publish' || '' }}
+          LISTEN: ${{ inputs.listen && '--listen' || '' }}
+        run: /usr/bin/python3 -u "Youtube Processing/timestamps_from_audio.py" --service "$SERVICE" $PUBLISH $LISTEN
+
+      - name: Commit the times
+        if: inputs.publish
+        run: |
+          git add -A "Worship Scripts/services"
+          bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: Service timestamps from the audio"
