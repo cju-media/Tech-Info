@@ -280,6 +280,26 @@ def publish(drive, youtube, entries, entry, release):
         shutil.rmtree(work_dir, ignore_errors=True)
 
 
+def schedule_existing(youtube, entries, entry, video_id, now):
+    """A sermon that is on YouTube already, but not public, gets the next free day. Returns
+    a line for the text, or None if it was public."""
+    found = youtube.videos().list(part='status', id=video_id).execute()['items'][0]['status']
+    if found['privacyStatus'] == 'public':
+        entry.update(status='done', video_id=video_id)
+        return None
+    if found.get('publishAt'):
+        release = datetime.fromisoformat(found['publishAt'].replace('Z', '+00:00')).astimezone(TZ)
+    else:
+        release = release_times(entries, now, 1)[0]
+        # An update clears whatever it leaves out.
+        status = {k: found[k] for k in ('embeddable', 'license', 'publicStatsViewable', 'selfDeclaredMadeForKids') if k in found}
+        status.update(privacyStatus='private', publishAt=release.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'))
+        youtube.videos().update(part='status', body={'id': video_id, 'status': status}).execute()
+    entry.pop('notes', None)
+    entry.update(status='done', video_id=video_id, release=release.isoformat())
+    return f"{release:%a %b %-d}: {entry['title'].split(' || ')[0]}, https://youtu.be/{video_id} (it was on YouTube already)"
+
+
 def to_make(entries):
     """What still needs a video, those that failed before last."""
     todo = [e for e in entries if e.get('status') in (None, 'failed') and e.get('tries', 0) < GIVE_UP_AFTER]
@@ -308,9 +328,8 @@ def run_make(entries, youtube, now):
         print('Not during the Sunday service or before the Monday upload.')
         return quiet_minutes(now)
     entry, wait = todo[0], PAUSE_MINUTES
-    there = {title: v for v, title in playlist(youtube)}
-    if entry['title'] in there:
-        entry.update(status='done', video_id=there[entry['title']])
+    if entry['title'] in {title for _, title in playlist(youtube)}:
+        entry.update(status='made', notes=[])  # the next upload gives it a day
         wait = 1
     else:
         print(f"Making {entry['key']}: {entry['title']}")
@@ -343,19 +362,28 @@ def run_make(entries, youtube, now):
 
 def run_upload(entries, drive, youtube, now):
     """Upload the made videos that are due. The caller saves."""
+    there, lines = {title: v for v, title in playlist(youtube)}, []
     for entry in entries:
+        if entry['title'] in there and entry.get('status') in (None, 'failed', 'made'):
+            try:
+                line = schedule_existing(youtube, entries, entry, there[entry['title']], now)
+                lines += [line] if line else []
+            except Exception as e:
+                print(f'{type(e).__name__}: {e}')
+                entry['status'] = 'check'
+                lines.append(f"{entry['title']}: it is on YouTube already but could not be scheduled ({str(e)[:120]}). Set it in YouTube Studio")
+            save(entries)
+    for entry in entries:
+        if entry['title'] in there:
+            continue
         if entry.get('status') == 'made' and not os.path.exists(video_path(entry)):
             print(f"{entry['key']} is not in {VIDEOS_DIR}; it will be made again.")
             entry.pop('notes', None)
             del entry['status']
     slots = [s for s in release_times(entries, now, PER_RUN) if s <= now + UPLOAD_AHEAD]
-    there, lines = {title: v for v, title in playlist(youtube)}, []
     for entry in [e for e in entries if e.get('status') == 'made']:
         if not slots:
             break
-        if entry['title'] in there:
-            entry.update(status='done', video_id=there[entry['title']])
-            continue
         try:
             notes = publish(drive, youtube, entries, entry, slots[0])
             lines.append(f"{slots.pop(0):%a %b %-d}: {entry['title'].split(' || ')[0]}, https://youtu.be/{entry['video_id']}"
