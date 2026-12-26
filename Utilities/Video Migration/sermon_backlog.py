@@ -12,7 +12,7 @@ For the same reason nothing is made around the Sunday service or that upload (QU
 
 MODE=upload uploads what is due, each Friday: the usual title and description and that
 week's artwork, private with a time to go public (the next Tuesday, Thursday and Saturday
-at 10am Pacific; the very first on Friday, January 1), so there are days to check them
+at 10am Pacific), so there are days to check them
 first, and placed in the playlist by
 service date. Once public, backfill_choir_links.yml puts each on its service's page of the
 website (Watch Sermon, and the archive); a private one is left out until then.
@@ -21,6 +21,9 @@ The text sent after each upload says which were found by listening to the stream
 it had no chapters. To hold one back, clear its schedule in YouTube Studio. To leave a
 sermon out altogether, set its "status" to "skip" in sermon_backlog.json. To have one made
 again before it is uploaded, delete its file from VIDEOS_DIR.
+
+"remake_of" names a wrong copy already on YouTube. The remake comes before the others, and is
+found by listening alone, as the wrong copy came from the timestamps.
 
 The thumbnail is that week's sermon title graphic, from the "Worship and Sermon Series"
 folder in Studio Mini's iCloud; then the sermon's Drive folder; then the livestream's.
@@ -37,6 +40,7 @@ import sys
 import tempfile
 import time
 import urllib.request
+from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 import pytz
@@ -52,10 +56,9 @@ REPO = os.path.dirname(os.path.dirname(HERE))
 LIST_PATH = os.path.join(HERE, 'sermon_backlog.json')
 TEMPLATE_PATH = os.path.join(REPO, 'Worship Scripts', 'Sermon-Series', 'Sermon-Series-Description.txt')
 TZ = pytz.timezone('America/Los_Angeles')
-FIRST_RELEASE = TZ.localize(datetime(2027, 1, 1, 10))  # a Friday; from then on RELEASE_DAYS
 VIDEOS_DIR = os.path.expanduser('~/Movies/Sermon Backlog')
 MIN_FREE_BYTES = 10 * 1024 ** 3
-PER_RUN = 3
+PER_RUN = PER_WEEK = 3
 UPLOAD_AHEAD = timedelta(days=8)  # so a second run in the same week uploads nothing more
 PAUSE_MINUTES = 30           # between two sermons
 REFUSED_PAUSE_MINUTES = 180  # after YouTube refuses a download
@@ -76,18 +79,17 @@ def save(entries):
 
 
 def release_times(entries, now, count):
-    """The next free release slots, after everything already scheduled."""
-    taken = [datetime.fromisoformat(e['release']) + timedelta(days=1)
-             for e in entries if e.get('release')]  # never two days running
-    after = max([now + CHECKING_TIME] + taken)
-    slots = []
-    if not taken and after <= FIRST_RELEASE:
-        slots, after = [FIRST_RELEASE], FIRST_RELEASE + timedelta(days=1)
-    day = after.astimezone(TZ).date()
+    """The next free release days, no more than PER_WEEK in a week (Monday to Sunday)."""
+    taken = [datetime.fromisoformat(e['release']).astimezone(TZ) for e in entries if e.get('release')]
+    weeks = Counter(t.isocalendar()[:2] for t in taken)
+    slots, day = [], now.astimezone(TZ).date()
     while len(slots) < count:
         slot = TZ.localize(datetime(day.year, day.month, day.day, RELEASE_HOUR))
-        if day.weekday() in RELEASE_DAYS and slot > after:
+        week = day.isocalendar()[:2]
+        if (day.weekday() in RELEASE_DAYS and slot > now + CHECKING_TIME and weeks[week] < PER_WEEK
+                and day not in [t.date() for t in taken]):
             slots.append(slot)
+            weeks[week] += 1
         day += timedelta(days=1)
     return slots
 
@@ -130,7 +132,7 @@ def make(youtube, entry, work_dir):
         raise ValueError('the downloaded audio is not as long as the livestream')
     out = os.path.join(work_dir, 'sermon.mp4')
     sermon_audio.cut_sermon('', audio, migrate_videos.PODCAST_IMAGE, out,
-                            description=as_sermon(stream['snippet'].get('description', '')),
+                            description='' if entry.get('remake_of') else as_sermon(stream['snippet'].get('description', '')),
                             sermon_title=entry['title'].split('||')[0].strip())
     os.remove(audio)
     return out
@@ -157,6 +159,12 @@ def add_to_playlist(youtube, entry, video_id):
 
 def playlist(youtube):
     return [(video_id, title) for video_id, title, _ in sermon_playlist.items(youtube)]
+
+
+def on_youtube(youtube, entries):
+    """{title: video id} of the playlist, without the copies being made again."""
+    wrong = {e.get('remake_of') for e in entries}
+    return {title: v for v, title in playlist(youtube) if v not in wrong}
 
 
 def title_graphic(key):
@@ -304,7 +312,7 @@ def schedule_existing(youtube, entries, entry, video_id, now):
 def to_make(entries):
     """What still needs a video, those that failed before last."""
     todo = [e for e in entries if e.get('status') in (None, 'failed') and e.get('tries', 0) < GIVE_UP_AFTER]
-    return sorted(todo, key=lambda e: e.get('tries', 0))
+    return sorted(todo, key=lambda e: (e.get('tries', 0), not e.get('remake_of')))
 
 
 def quiet_minutes(now):
@@ -334,7 +342,7 @@ def run_make(entries, youtube, now):
         print('Not during the Sunday service or before the Monday upload.')
         return quiet_minutes(now)
     entry, wait = todo[0], PAUSE_MINUTES
-    if entry['title'] in {title for _, title in playlist(youtube)}:
+    if entry['title'] in on_youtube(youtube, entries):
         entry.update(status='made', notes=[])  # the next upload gives it a day
         wait = 1
     else:
@@ -370,7 +378,7 @@ def run_make(entries, youtube, now):
 
 def run_upload(entries, drive, youtube, now):
     """Upload the made videos that are due. The caller saves."""
-    there, lines = {title: v for v, title in playlist(youtube)}, []
+    there, lines = on_youtube(youtube, entries), []
     for entry in entries:
         if entry['title'] in there and entry.get('status') in (None, 'failed', 'made'):
             try:
@@ -391,7 +399,8 @@ def run_upload(entries, drive, youtube, now):
             entry.pop('notes', None)
             del entry['status']
     slots = [s for s in release_times(entries, now, PER_RUN) if s <= now + UPLOAD_AHEAD]
-    for entry in [e for e in entries if e.get('status') == 'made']:
+    made = [e for e in entries if e.get('status') == 'made']
+    for entry in sorted(made, key=lambda e: not e.get('remake_of')):
         if not slots:
             break
         try:

@@ -110,20 +110,24 @@ class BacklogTest(unittest.TestCase):
         self.assertIn('giving up', texts[0])
         self.assertIn('1 are waiting', texts[1])
 
-    def test_the_first_goes_public_on_january_1(self):
-        def publish(drive, youtube, entries, entry, release):
-            entry.update(status='done', video_id='v', release=release.isoformat())
-            return []
-        today = datetime(2026, 12, 26, 22, tzinfo=timezone.utc)
-        entries = self.sermons(4, 11, 18, 25, status='made', notes=[])
-        with tempfile.TemporaryDirectory() as folder:
-            for e in entries:
-                open(os.path.join(folder, e['key'] + '.mp4'), 'w').close()
-            for now, done in ((today, 1), (today + timedelta(days=1), 1), (FRIDAY, 4), (FRIDAY + timedelta(days=1), 4)):
-                entries, _, _ = self.run_backlog(entries, 'upload', now, VIDEOS_DIR=folder, publish=publish)
-                self.assertEqual(sum(e['status'] == 'done' for e in entries), done)
-        self.assertEqual([e['release'][:13] for e in entries],
-                         ['2027-01-01T10', '2027-01-05T10', '2027-01-07T10', '2027-01-09T10'])
+    def test_fills_this_week_first(self):
+        jan1 = [{'release': '2027-01-01T10:00:00-08:00'}]
+        sunday = b.TZ.localize(datetime(2026, 12, 27, 0, 12))
+        self.assertEqual([f'{s:%a %d}' for s in b.release_times(jan1, sunday, 4)], ['Tue 29', 'Thu 31', 'Tue 05', 'Thu 07'])
+
+    def test_a_remake_comes_first_and_ignores_the_wrong_copy(self):
+        made = []
+
+        def make(youtube, entry):
+            made.append(entry['key'])
+            entry.update(status='made', notes=[])
+        entries = self.sermons(4, 11) + self.sermons(18, remake_of='wrong')
+        with mock.patch.object(b, 'save'), mock.patch.object(b.migrate_videos, 'notify_problem'), \
+                mock.patch.object(b, 'playlist', lambda y: [('wrong', entries[2]['title'])]), \
+                mock.patch.object(b, 'make_and_keep', make):
+            b.run_make(entries, None, FRIDAY)
+            b.run_make(entries, None, FRIDAY)
+        self.assertEqual(made, ['1-18-26', '1-4-26'])
 
     def test_waits_out_the_service_and_the_monday_upload(self):
         at = lambda *when: b.quiet_minutes(b.TZ.localize(datetime(2027, 1, *when)))
@@ -178,10 +182,10 @@ class BacklogTest(unittest.TestCase):
             with mock.patch.object(b.migrate_videos, 'notify_problem') as text:
                 b.run_upload(entries, None, youtube, now)
                 b.run_upload(entries, None, youtube, now)
-        self.assertEqual([e.get('release', '')[:10] for e in entries], ['2027-01-01', '2027-01-05', '2027-01-07', ''])
+        self.assertEqual([e.get('release', '')[:10] for e in entries], ['2027-01-01', '2026-12-29', '2026-12-31', ''])
         self.assertEqual({e['status'] for e in entries}, {'done'})
         bodies = [c[1]['body'] for c in youtube.videos().update.call_args_list]
-        self.assertEqual(bodies[0], {'id': 'v11', 'status': {'license': 'youtube', 'privacyStatus': 'private', 'publishAt': '2027-01-05T18:00:00Z'}})
+        self.assertEqual(bodies[0], {'id': 'v11', 'status': {'license': 'youtube', 'privacyStatus': 'private', 'publishAt': '2026-12-29T18:00:00Z'}})
         self.assertEqual(len(bodies), 2)
         text.assert_called_once()
 
