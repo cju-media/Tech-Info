@@ -167,6 +167,24 @@ class BacklogTest(unittest.TestCase):
             self.assertEqual(later[4]['release'][:10], '2027-01-12')
             self.assertEqual(os.listdir(folder), ['1-11-26.mp4'])
 
+    def test_one_already_on_youtube_gets_a_day(self):
+        now = datetime(2026, 12, 26, 22, tzinfo=timezone.utc)
+        entries = self.sermons(4, status='done', video_id='a', release='2027-01-01T10:00:00-08:00') + self.sermons(11, 18, 25)
+        found = {'v11': {'privacyStatus': 'private', 'license': 'youtube'}, 'v18': {'privacyStatus': 'unlisted'}, 'v25': {'privacyStatus': 'public'}}
+        youtube = mock.MagicMock()
+        youtube.videos().list.side_effect = lambda part, id: mock.Mock(execute=lambda: {'items': [{'status': found[id]}]})
+        there = [('v' + e['key'].split('-')[1], e['title']) for e in entries[1:]]
+        with mock.patch.object(b, 'playlist', lambda y: there), mock.patch.object(b, 'save'):
+            with mock.patch.object(b.migrate_videos, 'notify_problem') as text:
+                b.run_upload(entries, None, youtube, now)
+                b.run_upload(entries, None, youtube, now)
+        self.assertEqual([e.get('release', '')[:10] for e in entries], ['2027-01-01', '2027-01-05', '2027-01-07', ''])
+        self.assertEqual({e['status'] for e in entries}, {'done'})
+        bodies = [c[1]['body'] for c in youtube.videos().update.call_args_list]
+        self.assertEqual(bodies[0], {'id': 'v11', 'status': {'license': 'youtube', 'privacyStatus': 'private', 'publishAt': '2027-01-05T18:00:00Z'}})
+        self.assertEqual(len(bodies), 2)
+        text.assert_called_once()
+
     def test_a_broken_upload_is_not_repeated(self):
         with tempfile.TemporaryDirectory() as folder:
             entries = self.sermons(4, status='made', notes=[])
