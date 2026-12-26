@@ -1,6 +1,7 @@
 """Tests for timestamps_from_audio.py: python3 "Youtube Processing/test_timestamps_from_audio.py" """
 import os
 import sys
+import tempfile
 import types
 import unittest
 from unittest import mock
@@ -46,6 +47,20 @@ class Captions(unittest.TestCase):
     def test_unbacked_time_is_marked(self):
         rows = ta.backed_times(NAMES, {**ANSWERS, 8: (1200, 'words', 'Thank you choir for')}, WORDS, QUIET)
         self.assertEqual(rows[7], (1200, 'Sermon - Hope - C', 'no words or quiet gap at that time'))
+
+    def test_music_heard_late_is_moved_back_and_marked(self):
+        rows = ta.backed_times(NAMES, {**ANSWERS, 7: (1010, 'quiet', '')}, WORDS, sorted(QUIET + [(1000, 1010)]))
+        self.assertEqual(rows[6], (980, 'Anthem - Choir', 'it could also be 16:50'))
+
+    def test_prelude_pieces(self):
+        clear = [(20, 40), (90, 95), (300, 320), (500, 515), (580, 600)]
+        self.assertEqual(ta.prelude_starts(3, 600, clear), ([40, 320, 515], True))
+        self.assertFalse(ta.prelude_starts(3, 600, sorted(clear + [(400, 413)]))[1])  # a pause inside a piece?
+        self.assertEqual(ta.prelude_starts(5, 600, clear), ([], False))
+
+    def test_unclear_prelude_is_marked(self):
+        rows = ta.backed_times(NAMES, ANSWERS, WORDS, sorted(QUIET + [(200, 218)]))
+        self.assertTrue(rows[1][2] and rows[2][2])
 
     def test_a_missing_hymn_is_estimated_and_marked(self):
         rows = ta.fill_in([(600, 'Welcome', None), (None, 'Hymn', 'not heard'), (900, 'Prayers', None)], WORDS)
@@ -132,6 +147,57 @@ class Publishing(unittest.TestCase):
     def test_lines_are_far_enough_apart(self):
         self.assertEqual(ta.chapter_text([(0, 'A', None), (None, 'B', 'x'), (50, 'D', None), (45, 'C', None)]),
                          [(0, 'A'), (45, 'C')])
+
+
+class Running(unittest.TestCase):
+    def run_main(self, *args, description='Welcome!', result=None, state='none'):
+        """(exit code, descriptions published, texts sent)."""
+        video = {'snippet': {'description': description, 'title': 't', 'liveBroadcastContent': state},
+                 'contentDetails': {'duration': 'PT1H40M'}}
+        call = types.SimpleNamespace(execute=lambda: {'items': [video]})
+        youtube = types.SimpleNamespace(videos=lambda: types.SimpleNamespace(list=lambda **kw: call))
+        updater = types.SimpleNamespace(get_youtube_service=lambda: youtube)
+        sent, texts = [], []
+
+        def work_out(*a):
+            if isinstance(result, Exception):
+                raise result
+            return [(at, name, None) for at, name in TRUE], []
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(ta, 'work_out', work_out), \
+                mock.patch.dict(sys.modules, update_youtube_stream=updater), \
+                mock.patch.object(sys, 'argv', ['x', '--service', '2027-01-03', *args]), \
+                mock.patch.multiple(ta.service_keys, read_stream=lambda key: {'video_id': 'v'},
+                                    read_text=lambda path: '\n'.join(NAMES), service_dir=lambda key: folder), \
+                mock.patch.multiple(ta.ct, fetch_program=lambda key: '', text_problem=texts.append,
+                                    publish=lambda y, v, s, d: sent.append(d)):
+            try:
+                ta.main()
+                code = 0
+            except SystemExit as e:
+                code = e.code
+        return code, sent, texts
+
+    def test_only_prints_unless_told_to_publish(self):
+        self.assertEqual(self.run_main(), (0, [], []))
+
+    def test_publishes_every_item(self):
+        code, sent, texts = self.run_main('--publish')
+        self.assertEqual((code, texts), (0, []))
+        self.assertTrue(sent[0].startswith('Welcome!\n\n00:00 Announcements\n2:00 Organ Prelude'))
+        self.assertEqual(len(ta.ct.chapters(sent[0])), len(TRUE))
+
+    def test_pressed_times_are_left(self):
+        code, sent, texts = self.run_main('--publish', description='0:00 A\n1:00 B\n2:00 C')
+        self.assertEqual((code, sent, len(texts)), (1, [], 1))
+
+    def test_a_failure_is_texted(self):
+        for problem in (ta.AudioProblem('90% of the recording has no sound'), ta.GeminiRefused('cap'), ValueError('x')):
+            code, sent, texts = self.run_main('--publish', result=problem)
+            self.assertEqual((code, sent), (1, []))
+            self.assertIn(str(problem), texts[0])
+
+    def test_still_live(self):
+        self.assertIn('not ready', self.run_main('--publish', state='live')[0])
 
 
 if __name__ == '__main__':

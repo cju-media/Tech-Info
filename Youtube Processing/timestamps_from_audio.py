@@ -52,6 +52,14 @@ LONG_SILENCE_SECONDS = 120
 MIN_CHAPTER_SECONDS = 10
 # Quieter than this (dB) is no sound at all: a room, even an empty one, is louder.
 DEAD_DB = -65
+# Matching music (see backed_times): gaps this close together are one pause; how much longer
+# the pauses between pieces must be than those inside them; how far back to look for the
+# talk before a piece; and how soon after it the hush before the music begins.
+SAME_PAUSE_SECONDS = 9
+CLEAR_SECONDS = 5
+LOOK_BACK_SECONDS = 90
+HUSH_SECONDS = 5
+_MUSIC = re.compile(r'Hymn|Carol|Musical|Anthem|Introit|Offertory|Choral|Prelude|Postlude|Postroll', re.I)
 
 LISTEN_PROMPT = """This is a part of a recorded church service. Listen to all of it and log what you \
 HEAR, in order, from the first second to the last, with no gaps. Ignore the picture.
@@ -270,7 +278,12 @@ def settle(names, first, second):
                 out.append((at, name, f'the second listen says {ct.stamp(again)}'))
             else:
                 out.append((again, name, None if sure else 'may be a different piece'))
-    # Out of order, or on top of one another: one of the two is wrong.
+    return in_order(out)
+
+
+def in_order(rows):
+    """rows, with any two that are out of order or on top of one another marked: one is wrong."""
+    out = list(rows)
     placed = [i for i, row in enumerate(out) if row[0] is not None]
     for i, j in zip(placed, placed[1:]):
         if out[j][0] - out[i][0] < MIN_CHAPTER_SECONDS:
@@ -294,22 +307,82 @@ def find_times(video_id, names, duration, program, asker=ask):
 
 # ---------------------------------------------------------------- captions and volume
 
+def is_music(name, basis):
+    """A quiet gap only shows that something starts there, not which piece it is, so music
+    needs more proof than speech. An item that isn't named as either goes by its answer."""
+    return not ct.is_spoken(name) and (basis != 'words' or bool(_MUSIC.search(name)))
+
+
+def breaks(quiet, start, end):
+    """[(total quiet, when the sound returns)] of the pauses between two times. Two gaps with a
+    cough or a creak between them are one pause (more are a very soft piece); the music
+    starts after its longer part."""
+    groups = []
+    for a, b in quiet:
+        if start <= a and b < end - ct.BEFORE_SPEECH_SECONDS:
+            if groups and len(groups[-1]) == 1 and a - groups[-1][-1][1] <= SAME_PAUSE_SECONDS:
+                groups[-1].append((a, b))
+            else:
+                groups.append([(a, b)])
+    return [(sum(b - a for a, b in g), max(g, key=lambda gap: (round((gap[1] - gap[0]) / 2), gap[1]))[1])
+            for g in groups]
+
+
+def prelude_starts(count, end, quiet):
+    """(starts, whether they are certain) of the pieces played before the welcome: after the
+    count longest pauses. Certain only if those are clearly longer than all the others."""
+    ranked = sorted(breaks(quiet, MIN_CHAPTER_SECONDS, end), reverse=True)
+    if len(ranked) < count:
+        return [], False
+    clear = len(ranked) == count or ranked[count - 1][0] - ranked[count][0] >= CLEAR_SECONDS
+    return sorted(at for _, at in ranked[:count]), clear
+
+
+def after_the_talk(at, words, quiet):
+    """When music heard at a time really began: once the talking before it stopped, or once
+    the hush right after that ended. Its soft start is easily missed. None if there was no
+    talking shortly before."""
+    talk = [t for t, w in words if not ct.is_sound(w) and at - LOOK_BACK_SECONDS <= t < at]
+    # A stray word is a caption of the singing, not talk.
+    talk = [t for t in talk if sum(t - 10 <= u <= t for u in talk) >= 3]
+    if not talk:
+        return None
+    stop = max(talk)
+    hush = [b for a, b in quiet if stop - 3 <= a <= stop + HUSH_SECONDS and b <= at + 1]
+    return hush[0] if hush else stop + 1
+
+
 def backed_times(names, answers, words, quiet):
-    """Rows like settle()'s from the answers to check_timestamps.PROMPT: a time counts only
-    if the captions or a quiet gap back it up."""
-    at = {n: ct.back_up(answers[n], words, quiet) for n in answers if 1 <= n <= len(names)}
-    at[1] = 0 if names[0].startswith('Announcements') else at.get(1)
-    # The prelude: when the long gaps are exactly as many as the pieces, they are the starts.
-    talk = next((n for n, name in enumerate(names, 1) if n > 1 and ct.is_spoken(name)), None)
-    if talk and at.get(talk):
-        run = names[1:talk - 1]
-        for name, time_ in ct.pieces_by_gaps(run, 0, at[talk], quiet).items():
-            at[names.index(name) + 1] = time_
-    first = {n: (t, True) for n, t in at.items() if t is not None}
-    rows = settle(names, first, {n: t for n, (t, _) in first.items()})
-    return [(answers[n][0], name, 'no words or quiet gap at that time')
-            if time_ is None and n in answers else (time_, name, why)
-            for n, (time_, name, why) in enumerate(rows, 1)]
+    """Rows like settle()'s from the answers to check_timestamps.PROMPT. A spoken item counts
+    if its words are in the captions at that time. Music counts only if a second way of
+    finding it, without Gemini, comes to the same time."""
+    rows = []
+    for n, name in enumerate(names, 1):
+        answer = answers.get(n)
+        at = ct.back_up(answer, words, quiet) if answer else None
+        if n == 1 and name.startswith('Announcements'):
+            rows.append((0, name, None))
+        elif not answer:
+            rows.append((None, name, 'not heard'))
+        elif at is None:
+            rows.append((answer[0], name, 'no words or quiet gap at that time'))
+        elif not is_music(name, answer[1]):
+            rows.append((at, name, None))
+        else:
+            began = after_the_talk(at, words, quiet)
+            if began is None:
+                rows.append((at, name, 'music with no talk before it'))
+            else:
+                rows.append((began, name, None if abs(began - at) <= AGREE_SECONDS else
+                             f'it could also be {ct.stamp(at)}'))
+    welcome = next((i for i, (at, name, _) in enumerate(rows) if i and at and not is_music(
+        name, answers.get(i + 1, (0, '', ''))[1])), None)
+    if welcome and welcome > 1:
+        starts, clear = prelude_starts(welcome - 1, rows[welcome][0], quiet)
+        for i in range(1, welcome):
+            why = None if clear else 'the pauses do not show which piece is which'
+            rows[i] = (starts[i - 1] if starts else rows[i][0], names[i], why)
+    return in_order(rows)
 
 
 def fill_in(rows, words):

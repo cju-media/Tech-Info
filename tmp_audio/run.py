@@ -17,5 +17,5 @@ def one(k):
     except BaseException as e: out.append(f'GEMINI {type(e).__name__} {e}')
     return '\n'.join(out)
 with ThreadPoolExecutor(2) as p:
-    for r in p.map(one,('12-20-26','12-6-26')): print(r,flush=True)
+    for r in p.map(one,('11-15-26',)): print(r,flush=True)
 print('TOKENS',ta.Tokens.used)
