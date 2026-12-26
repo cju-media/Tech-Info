@@ -348,6 +348,14 @@ a still image and uploads it to YouTube (into the sermon playlist). Writes the
 `last_upload.json` breadcrumb on a successful upload; anything that stops the
 upload dispatches `video_migration_upload_skipped` → iMessage.
 
+**Is it really the sermon?** The cut comes from the timestamps in the stream's YouTube
+description, else `timings.txt`. Before it is rendered, Gemini listens to it
+(`sermon_audio.confirm_cut`). If most of it isn't preaching, or it starts or stops in the
+wrong place, the whole service is listened to and that cut is used instead. A video found by
+listening, or one that is still in doubt, is uploaded as **private** with a text to check it.
+If Gemini can't be reached, the timestamps are used and the text says it wasn't checked.
+The sermon backlog uses the same check.
+
 **When YouTube refuses the audio download** (a sign-in check or a 403), the text
 says the stream needs uploading and links to it in YouTube Studio and to the
 upload dashboard's **Sermon Recording** zone, already set to that service.
