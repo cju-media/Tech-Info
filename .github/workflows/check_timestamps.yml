@@ -1,0 +1,61 @@
+name: Check Service Timestamps
+
+# After each service: works out where every item really starts and corrects the
+# chapter times on YouTube that are off (see Youtube Processing/check_timestamps.py).
+# Fired at 6:30 AM and 8 PM every day by org.fccla.check-timestamps on the Studio Mini;
+# most runs find nothing to do. YouTube needs 2 to 14 hours to caption a service, and the
+# sermon video is cut Monday at 9 AM or later, from the corrected times.
+on:
+  workflow_dispatch:
+    inputs:
+      video_id:
+        description: 'One video, even if already checked (default: new services only)'
+        required: false
+        type: string
+      dry_run:
+        description: 'Only print what would change'
+        required: false
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    # Self-hosted: YouTube refuses caption and audio downloads from GitHub's own machines.
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 45
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install dependencies
+        run: |
+          /usr/bin/python3 -m pip install --quiet google-api-python-client google-auth google-auth-oauthlib pytz python-dateutil requests
+          command -v ffmpeg >/dev/null || brew install ffmpeg
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/yt-dlp" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos
+          chmod +x "$RUNNER_TEMP/yt-dlp"
+          echo "YT_DLP=$RUNNER_TEMP/yt-dlp" >> "$GITHUB_ENV"
+
+      - name: Check the timestamps
+        env:
+          YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PAT: ${{ secrets.PAT }}
+          VIDEO_ID: ${{ inputs.video_id }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: /usr/bin/python3 -u "Youtube Processing/check_timestamps.py" $DRY_RUN
+
+      - name: Commit the corrected times
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add "Youtube Processing/timestamp_check_state.json" 2>/dev/null || true
+          git add -u "Worship Scripts/services" Utilities/Archives
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: Check service timestamps"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin HEAD:main && exit 0; sleep 5; done
+          exit 1

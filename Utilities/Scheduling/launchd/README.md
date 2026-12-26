@@ -30,6 +30,8 @@ in Los Angeles year round. The cron entries had to list both `17:xx` and
 | `org.fccla.server-health` | `server_health.yml` | every 10 min (`:04 :14 :24 :34 :44 :54`) |
 | `org.fccla.service-titles` | `service_titles_checker.yml` | every 30 min (`:02 :32`) — moves the live titles/chapters/streams on to the next service; Christmas Eve switches at 7pm and 10pm |
 | `org.fccla.sermon-video` | `video_migration.yml` | Mon 9:00am — the sermon upload to YouTube |
+| `org.fccla.check-timestamps` | `check_timestamps.yml` | daily 6:30am and 8:00pm — corrects the chapter times of a service that just ended |
+| `org.fccla.stream-key` | `check_stream_key.yml` | Sun 8:00am — texts if the ATEM has the wrong stream key |
 | `org.fccla.xmas-release` | `release_unlisted_stream.yml` | 12/20 5:00pm and 5:20pm — makes Christmas Eve's 8pm and 11pm streams public |
 | `org.fccla.live-order` | `order_worship_playlist.yml` | around 12/20–12/25 — keeps the live or next service on top of the playlist fccla.org/live plays |
 

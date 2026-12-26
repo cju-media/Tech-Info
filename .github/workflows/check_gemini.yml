@@ -1,0 +1,34 @@
+name: Check Gemini
+
+# Texts when Gemini's spending cap is reached and when it works again
+# (Utilities/Alerts/check_gemini.py). A few tokens per run.
+on:
+  schedule:
+    - cron: '13 */2 * * *'
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ask Gemini
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          PAT: ${{ secrets.PAT }}
+        run: python3 -u Utilities/Alerts/check_gemini.py
+      - name: Save the state
+        run: |
+          git config --local user.email "action@github.com"
+          git config --local user.name "GitHub Action"
+          git add Utilities/Alerts/gemini_state.json 2>/dev/null || true
+          git diff --staged --quiet && exit 0
+          git commit -m "chore: Gemini status changed"
+          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
+          exit 1

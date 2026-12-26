@@ -123,6 +123,15 @@ def save_push_state(state):
     except Exception as e:
         print(f"Error writing {PUSH_STATE_FILE}: {e}")
 
+def checked_hash(video_id):
+    """The hash of the text check_timestamps.py left on this video when it corrected its
+    chapter times, or None: it saved the same times here, which is not a new push."""
+    try:
+        with open("timestamp_check_state.json", encoding="utf-8") as f:
+            return json.load(f).get(video_id, {}).get("description_hash")
+    except (OSError, ValueError):
+        return None
+
 def content_hash(text):
     return hashlib.sha256(text.strip().encode('utf-8')).hexdigest()
 
@@ -300,7 +309,7 @@ def main():
             continue
 
         desc_hash = content_hash(combined_desc)
-        already_pushed = push_state.get(stream['id']) == desc_hash
+        already_pushed = desc_hash in (push_state.get(stream['id']), checked_hash(stream['id']))
 
         if already_pushed:
             # This exact generated content was already applied to this

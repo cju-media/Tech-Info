@@ -1,0 +1,36 @@
+name: Check ATEM Stream Key
+
+# Sunday 8 AM: texts if the main ATEM is not set to the key today's service needs
+# (Utilities/Alerts/check_stream_key.py). Fired by org.fccla.stream-key on the Studio Mini.
+on:
+  workflow_dispatch:
+    inputs:
+      service_date:
+        description: 'Check for this date instead of today (YYYY-MM-DD)'
+        required: false
+        type: string
+      dry_run:
+        description: 'Print the result instead of texting it'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    # Self-hosted: the ATEM is only reachable on the church's network.
+    runs-on: [self-hosted, macOS]
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Compare the ATEM with YouTube
+        env:
+          YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
+          PAT: ${{ secrets.PAT }}
+          SERVICE_DATE: ${{ inputs.service_date }}
+          DRY_RUN: ${{ inputs.dry_run && '--dry-run' || '' }}
+        run: |
+          /usr/bin/python3 -m pip install --quiet google-api-python-client google-auth google-auth-oauthlib pytz python-dateutil
+          /usr/bin/python3 -u Utilities/Alerts/check_stream_key.py $DRY_RUN

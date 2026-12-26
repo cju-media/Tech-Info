@@ -63,6 +63,15 @@ Additionally, the server constantly queries the YouTube API. When it detects tha
 
 `update_youtube_stream.py` also runs on an hourly chain (via "Generate YouTube Description"), not just when `timings.txt` is pushed. To keep that hourly poll from clobbering a manual fix made directly on YouTube (e.g. correcting a mistimed chapter in the description), the script records the hash of each generated description it actually applies to a stream in `description_push_state.json`. Once a given piece of generated content has been applied, later runs leave the live description alone -- even if it now differs from the generated version -- until the underlying content changes again (a fresh `timings.txt` push, an updated `Description.txt`, etc.), at which point it's cleared to update once more.
 
+## Timestamps Are Checked After Each Service
+
+`check_timestamps.py` (workflow "Check Service Timestamps", 6:30 AM and 8 PM daily) looks at each service once, after YouTube has captioned it, and corrects the chapter times that are off in the live description and the saved `timings.txt`:
+
+- Welcome, prayers, readings, sermon and the like follow the captions: moved when 5 seconds or more off.
+- Music is moved only when its time is provably out of place (pressed during another item, or together with one), because soft starts and pauses inside a piece look like beginnings.
+- Every time must be backed by words in the captions or a quiet gap in the recording. Anything else is left alone, and a text says so if it looks wrong.
+- It uses one text-only Gemini request per service. `timestamp_check_state.json` records what was changed. To see what it would do to any stream in the playlist, run the workflow with its `video_id` and `dry_run`.
+
 ## Several Services on One Day (Christmas Eve)
 
 Every OW gets its own generated folder, `Worship Scripts/services/<key>/` (title files, `Description.txt`, `chapters.txt`, and the `timings.txt` pushed after its stream), keyed by date, plus time when the OW's name has one: `2026-12-27` for a Sunday, `2026-12-24_1730` for `12.24.26 5:30pm OW.pdf`. OWs are processed as soon as they're uploaded, up to 30 days ahead, so all of Christmas Eve's and the Sunday after's can go up early. See `Worship Scripts/worship workflows/service_keys.py`.
