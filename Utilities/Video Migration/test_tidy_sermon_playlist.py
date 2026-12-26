@@ -1,6 +1,7 @@
+import json
 import random
 import unittest
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 
 import tidy_sermon_playlist as t
 
@@ -32,7 +33,10 @@ class TidyTest(unittest.TestCase):
         video = {'id': 'x', 'snippet': {'title': 'T', 'description': 'https://youtu.be/abcdefghijk', 'publishedAt': '2024-03-26T18:00:00Z'}}
         self.assertEqual(t.sermon_date(video, {}, {'abcdefghijk': date(2024, 3, 17)}, {})[0], date(2024, 3, 17))
         self.assertEqual(t.sermon_date(video, {}, {}, {})[0], date(2024, 3, 24))
-        self.assertEqual(t.sermon_date(video, {}, {}, {'x': '2024-02-04'})[0], date(2024, 2, 4))
+        self.assertEqual(t.sermon_date(video, {}, {}, {'x': '2024-02-04'})[0], '2024-02-04')
+        with open(t.DATES_PATH) as f:
+            for when in json.load(f).values():
+                self.assertEqual(when == 'remove' or datetime.fromisoformat(when).year > 2020, True)
 
 
 if __name__ == '__main__':

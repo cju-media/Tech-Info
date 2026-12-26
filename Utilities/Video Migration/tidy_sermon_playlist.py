@@ -20,7 +20,9 @@ import pytz
 import sermon_playlist
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-DATES_PATH = os.path.join(HERE, 'sermon_dates.json')  # {video id: "YYYY-MM-DD"}, or "remove" or "keep last"
+# {video id: "YYYY-MM-DD", or with "T20:00" for one of several that day}: sermons uploaded long
+# after they were preached, read off the livestreams' chapters; or "remove".
+DATES_PATH = os.path.join(HERE, 'sermon_dates.json')
 TZ = pytz.timezone('America/Los_Angeles')
 STREAM_MINUTES = 45
 MONTHS = 'January February March April May June July August September October November December'.split()
@@ -52,7 +54,7 @@ def is_stream(video):
 def sermon_date(video, ranks, streams, overrides):
     """(date, how it was found)"""
     if video['id'] in overrides:
-        return date.fromisoformat(overrides[video['id']]), 'by hand'
+        return overrides[video['id']], 'by hand'
     if video['id'] in ranks:
         return ranks[video['id']][0], 'website'
     text = video['snippet']['title'] + '\n' + video['snippet'].get('description', '')
@@ -88,7 +90,8 @@ def moves(ranks):
 def plan(rows):
     """[(item, new index)] to do one after another, each index as it is at that moment.
     rows: {'id', 'date'} in the present order."""
-    keep = moves([r['date'].toordinal() for r in rows])
+    order = sorted({r['date'] for r in rows})
+    keep = moves([order.index(r['date']) for r in rows])
     now, todo = list(rows), []
     settled = {rows[i]['id'] for i in keep}
     for row in [r for i, r in enumerate(rows) if i not in keep]:
@@ -144,7 +147,8 @@ def main():
                        live='liveStreamingDetails' in v, privacy=v['status']['privacyStatus'],
                        stream=is_stream(v) or video_id in out, date=streams.get(video_id), how='stream')
             if not row['stream']:
-                row['date'], row['how'] = sermon_date(v, ranks, streams, overrides)
+                when, row['how'] = sermon_date(v, ranks, streams, overrides)
+                row['date'] = str(when)  # as text, a time of day sorts after the day alone
         rows.append(row)
 
     if os.environ.get('REPORT_PATH'):
