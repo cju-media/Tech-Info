@@ -12,7 +12,8 @@ For the same reason nothing is made around the Sunday service or that upload (QU
 
 MODE=upload uploads what is due, each Friday: the usual title and description and that
 week's artwork, private with a time to go public (the next Tuesday, Thursday and Saturday
-at 10am Pacific), so there are days to check them first, and placed in the playlist by
+at 10am Pacific; the very first on Friday, January 1), so there are days to check them
+first, and placed in the playlist by
 service date. Once public, backfill_choir_links.yml puts each on its service's page of the
 website (Watch Sermon, and the archive); a private one is left out until then.
 
@@ -50,7 +51,7 @@ LIST_PATH = os.path.join(HERE, 'sermon_backlog.json')
 TEMPLATE_PATH = os.path.join(REPO, 'Worship Scripts', 'Sermon-Series', 'Sermon-Series-Description.txt')
 SERMON_LIST_PATH = os.path.join(REPO, 'Youtube Processing', 'sermon_videos.json')
 TZ = pytz.timezone('America/Los_Angeles')
-FIRST_UPLOAD = TZ.localize(datetime(2027, 1, 1, 13))  # for a first release on January 5
+FIRST_RELEASE = TZ.localize(datetime(2027, 1, 1, 10))  # a Friday; from then on RELEASE_DAYS
 VIDEOS_DIR = os.path.expanduser('~/Movies/Sermon Backlog')
 MIN_FREE_BYTES = 10 * 1024 ** 3
 PER_RUN = 3
@@ -81,9 +82,13 @@ def save(entries):
 
 def release_times(entries, now, count):
     """The next free release slots, after everything already scheduled."""
-    taken = [datetime.fromisoformat(e['release']) for e in entries if e.get('release')]
+    taken = [datetime.fromisoformat(e['release']) + timedelta(days=1)
+             for e in entries if e.get('release')]  # never two days running
     after = max([now + CHECKING_TIME] + taken)
-    slots, day = [], after.astimezone(TZ).date()
+    slots = []
+    if not taken and after <= FIRST_RELEASE:
+        slots, after = [FIRST_RELEASE], FIRST_RELEASE + timedelta(days=1)
+    day = after.astimezone(TZ).date()
     while len(slots) < count:
         slot = TZ.localize(datetime(day.year, day.month, day.day, RELEASE_HOUR))
         if day.weekday() in RELEASE_DAYS and slot > after:
@@ -421,14 +426,9 @@ def main(now=None):
         entries = json.load(f)
     if os.environ.get('DRY_RUN') == '1':
         left = [e for e in entries if e.get('status') in (None, 'failed', 'made')]
-        friday = max(now, FIRST_UPLOAD).astimezone(TZ)  # the next upload
-        friday += timedelta(days=(4 - friday.weekday()) % 7)
-        for entry, slot in zip(left, release_times(entries, friday, len(left))):
+        for entry, slot in zip(left, release_times(entries, now, len(left))):
             print(f"{slot:%a %b %-d, %Y %-I%p}  {entry['key']} ({entry.get('status') or 'to make'})  {entry['title']}\n"
                   f"    {title_graphic(entry['key']) or 'no title graphic in iCloud, so Drive or the livestream'}")
-        return 0
-    if os.environ.get('MODE') == 'upload' and now < FIRST_UPLOAD:
-        print(f'No uploads before {FIRST_UPLOAD:%b %-d}.')
         return 0
     if not any(e.get('status') in (None, 'failed', 'made') for e in entries):
         print('The backlog is finished.')
