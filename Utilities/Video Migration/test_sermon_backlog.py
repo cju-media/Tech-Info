@@ -8,7 +8,7 @@ from unittest import mock
 
 import sermon_backlog as b
 
-FRIDAY = datetime(2027, 1, 1, 18, tzinfo=timezone.utc)
+FRIDAY = datetime(2027, 1, 1, 22, tzinfo=timezone.utc)
 
 
 class BacklogTest(unittest.TestCase):
@@ -78,11 +78,20 @@ class BacklogTest(unittest.TestCase):
         self.assertIn('giving up', texts[0])
         self.assertIn('1 are waiting', texts[1])
 
-    def test_no_uploads_before_january(self):
-        publish, entries = mock.Mock(), self.sermons(4, status='made', notes=[])
-        after, wait, texts = self.run_backlog(entries, 'upload', datetime(2026, 12, 26, 22, tzinfo=timezone.utc), publish=publish)
-        self.assertEqual((after, wait, texts), (entries, None, []))
-        publish.assert_not_called()
+    def test_the_first_goes_public_on_january_1(self):
+        def publish(drive, youtube, entries, entry, release):
+            entry.update(status='done', video_id='v', release=release.isoformat())
+            return []
+        today = datetime(2026, 12, 26, 22, tzinfo=timezone.utc)
+        entries = self.sermons(4, 11, 18, 25, status='made', notes=[])
+        with tempfile.TemporaryDirectory() as folder:
+            for e in entries:
+                open(os.path.join(folder, e['key'] + '.mp4'), 'w').close()
+            for now, done in ((today, 1), (today + timedelta(days=1), 1), (FRIDAY, 4), (FRIDAY + timedelta(days=1), 4)):
+                entries, _, _ = self.run_backlog(entries, 'upload', now, VIDEOS_DIR=folder, publish=publish)
+                self.assertEqual(sum(e['status'] == 'done' for e in entries), done)
+        self.assertEqual([e['release'][:13] for e in entries],
+                         ['2027-01-01T10', '2027-01-05T10', '2027-01-07T10', '2027-01-09T10'])
 
     def test_waits_out_the_service_and_the_monday_upload(self):
         at = lambda *when: b.quiet_minutes(b.TZ.localize(datetime(2027, 1, *when)))
