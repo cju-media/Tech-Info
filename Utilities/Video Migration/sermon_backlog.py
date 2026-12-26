@@ -151,10 +151,8 @@ def upload(youtube, entry, path, release):
 
 def add_to_playlist(youtube, entry, video_id):
     if sermon_playlist.place(youtube, video_id, service_day(entry['key'])):
-        entry.pop('unplaced', None)
         return []
-    entry['unplaced'] = True  # tried again at the next upload
-    return ['the playlist sorts itself, so it could not be put in its place (set it to Manual in YouTube Studio)']
+    return ['the playlist sorts itself, so it could not be put in its place (set it to Manual in YouTube Studio, then run Tidy Sermon Playlist)']
 
 
 def playlist(youtube):
@@ -350,11 +348,6 @@ def run_upload(entries, drive, youtube, now):
             print(f"{entry['key']} is not in {VIDEOS_DIR}; it will be made again.")
             entry.pop('notes', None)
             del entry['status']
-        elif entry.get('unplaced'):
-            try:
-                add_to_playlist(youtube, entry, entry['video_id'])
-            except Exception as e:  # tried again next time
-                print(f"{entry['key']} is not in its place: {type(e).__name__}: {e}")
     slots = [s for s in release_times(entries, now, PER_RUN) if s <= now + UPLOAD_AHEAD]
     there, lines = {title: v for v, title in playlist(youtube)}, []
     for entry in [e for e in entries if e.get('status') == 'made']:
