@@ -1,0 +1,19 @@
+name: One-off audio timestamp test
+on:
+  push:
+    branches: [claude/project-thread-8kpsmu]
+    paths: ['tmp_audio/**']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: |
+          pip install -q requests
+          command -v ffmpeg >/dev/null || { sudo apt-get update -q; sudo apt-get install -yq ffmpeg >/dev/null; }
+          python3 -u tmp_audio/run.py $(cat tmp_audio/only 2>/dev/null)
