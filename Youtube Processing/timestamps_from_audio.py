@@ -1,16 +1,21 @@
 """Work out a service's chapter times from the recording alone, when nobody pressed them.
 
 The timestamps are normally pressed in the booth (osc_server.js) and corrected afterwards
-by check_timestamps.py. This is the backup for a service where they weren't:
+by check_timestamps.py. This is the backup for a service where they weren't. It tries, in
+this order:
 
-1. Gemini listens to the whole recording through its YouTube link, CHUNK_SECONDS at a time
-   (nothing is downloaded, so YouTube can't refuse it), and logs what it hears, and when.
-2. One text request matches the planned items (the service's chapters.txt) to that log.
-3. Each item is listened for again, on its own, in a short clip that says nothing about the
-   first answer. Only a time both listens agree on counts as found. The rest are marked
-   for a person to check.
+1. YouTube's captions and the recording's volume (free), matched to the planned items (the
+   service's chapters.txt) by one text-only Gemini request. Each time has to be backed up
+   by the captions' words at that moment, or by a quiet gap that ends there.
+2. If YouTube refuses those: Gemini listens to the recording through its YouTube link,
+   CHUNK_SECONDS at a time, then listens for each item again in a short clip that says
+   nothing about the first answer. Only a time both listens agree on counts as found.
+   This costs many times more, so it needs --listen.
+3. If Gemini refuses (its monthly spending cap, say): the timed words and quiet gaps are
+   printed, so that a person can match them.
 
-If the sound is missing or silent there is nothing to match: it says so and stops.
+Items without that backing are marked CHECK. If the sound is missing or silent there is
+nothing to match: it says so and stops.
 
     timestamps_from_audio.py --service 2026-12-27             print the times, change nothing
     timestamps_from_audio.py --service 2026-12-27 --publish   also put them on YouTube, if the
@@ -21,6 +26,7 @@ import json
 import os
 import re
 import sys
+import tempfile
 import time
 from concurrent.futures import ThreadPoolExecutor
 
@@ -44,6 +50,8 @@ SILENT_SHARE = 0.25
 LONG_SILENCE_SECONDS = 120
 # YouTube ignores all the chapters if two are closer than this.
 MIN_CHAPTER_SECONDS = 10
+# Quieter than this (dB) is no sound at all: a room, even an empty one, is louder.
+DEAD_DB = -65
 
 LISTEN_PROMPT = """This is a part of a recorded church service. Listen to all of it and log what you \
 HEAR, in order, from the first second to the last, with no gaps. Ignore the picture.
@@ -109,6 +117,10 @@ class AudioProblem(Exception):
     """The recording can't be listened to, or there is no sound on it."""
 
 
+class GeminiRefused(Exception):
+    """Gemini won't answer, and trying again won't help."""
+
+
 def ask(parts, tries=4):
     """Gemini's JSON reply."""
     body = {'contents': [{'parts': parts}],
@@ -120,6 +132,8 @@ def ask(parts, tries=4):
                                      json=body, timeout=400)
             if response.status_code in (400, 403, 404):
                 raise AudioProblem(f'Gemini could not open it ({response.status_code}: {response.text[:200]})')
+            if response.status_code == 429 and 'spending cap' in response.text:
+                raise GeminiRefused('the Gemini project has reached its monthly spending cap')
             response.raise_for_status()
             reply = response.json()
             Tokens.add(reply.get('usageMetadata', {}))
@@ -188,9 +202,21 @@ def silences(log, duration):
     return [(entry[0], end) for entry, end in zip(log, ends) if entry[1] == 'silence' and end > entry[0]]
 
 
-def check_sound(log, duration):
+def dead_stretches(levels, step=ct.LEVEL_STEP_SECONDS):
+    """[(start, end)] of the stretches with no sound at all, from the measured volume."""
+    found, start = [], None
+    for i, level in enumerate(levels + [0]):
+        if level < DEAD_DB and i < len(levels):
+            start = i if start is None else start
+        elif start is not None:
+            if (i - start) * step >= MIN_CHAPTER_SECONDS:
+                found.append((start * step, i * step))
+            start = None
+    return found
+
+
+def check_sound(quiet, duration):
     """Notes about long silences. AudioProblem if too much of it is silent."""
-    quiet = silences(log, duration)
     share = sum(b - a for a, b in quiet) / duration
     if share > SILENT_SHARE:
         raise AudioProblem(f'{share:.0%} of the recording has no sound')
@@ -257,13 +283,61 @@ def settle(names, first, second):
 def find_times(video_id, names, duration, program, asker=ask):
     """(rows as settle() gives them, notes, log). AudioProblem if there is no usable sound."""
     log = listen(video_id, duration, asker)
-    notes = check_sound(log, duration)
+    notes = check_sound(silences(log, duration), duration)
     first = match(names, log, program, asker)
     todo = [n for n in first if n != 1 and n <= len(names)]
     with ThreadPoolExecutor(WORKERS) as pool:
         again = pool.map(lambda n: listen_again(video_id, names[n - 1], first[n][0], n, duration, asker), todo)
         second = dict(zip(todo, again))
     return settle(names, first, second), notes, log
+
+
+# ---------------------------------------------------------------- captions and volume
+
+def backed_times(names, answers, words, quiet):
+    """Rows like settle()'s from the answers to check_timestamps.PROMPT: a time counts only
+    if the captions or a quiet gap back it up."""
+    at = {n: ct.back_up(answers[n], words, quiet) for n in answers if 1 <= n <= len(names)}
+    at[1] = 0 if names[0].startswith('Announcements') else at.get(1)
+    # The prelude: when the long gaps are exactly as many as the pieces, they are the starts.
+    talk = next((n for n, name in enumerate(names, 1) if n > 1 and ct.is_spoken(name)), None)
+    if talk and at.get(talk):
+        run = names[1:talk - 1]
+        for name, time_ in ct.pieces_by_gaps(run, 0, at[talk], quiet).items():
+            at[names.index(name) + 1] = time_
+    first = {n: (t, True) for n, t in at.items() if t is not None}
+    rows = settle(names, first, {n: t for n, (t, _) in first.items()})
+    return [(answers[n][0], name, 'no words or quiet gap at that time')
+            if time_ is None and n in answers else (time_, name, why)
+            for n, (time_, name, why) in enumerate(rows, 1)]
+
+
+def times_from_captions(names, words, quiet, program, asker=ask):
+    items = '\n'.join(f'{n}. {name}' for n, name in enumerate(names, 1))
+    reply = asker([{'text': ct.PROMPT % (items, program or '(not available)', ct.transcript(words, quiet))}])
+    return backed_times(names, ct.parse_answers(json.dumps(reply)), words, quiet)
+
+
+def work_out(video_id, names, duration, program, may_listen=False):
+    """(rows, notes). Raises AudioProblem, GeminiRefused or ValueError if it can't."""
+    with tempfile.TemporaryDirectory() as folder:
+        words = ct.fetch_captions(video_id, folder) or []
+        levels = ct.fetch_levels(video_id, folder)
+    notes = check_sound(dead_stretches(levels), len(levels) * ct.LEVEL_STEP_SECONDS) if levels else []
+    if not levels:
+        notes.append('the volume could not be measured')
+    if words:
+        quiet = ct.quiet_gaps(levels)
+        try:
+            return times_from_captions(names, words, quiet, program), notes
+        except (GeminiRefused, ValueError):
+            print('What was heard, to match by hand:\n' + ct.transcript(words, quiet))
+            raise
+    if not may_listen:
+        raise AudioProblem('there are no captions yet (YouTube takes 2 to 14 hours, and makes none '
+                           'for a recording without speech)')
+    rows, more, _ = find_times(video_id, names, duration, program)
+    return rows, notes + more
 
 
 # ---------------------------------------------------------------- one service
@@ -302,6 +376,8 @@ def main():
     parser = argparse.ArgumentParser()
     parser.add_argument('--service', required=True)
     parser.add_argument('--publish', action='store_true')
+    parser.add_argument('--listen', action='store_true',
+                        help='without captions, let Gemini listen to the recording')
     args = parser.parse_args()
     key = args.service
     video_id = (service_keys.read_stream(key) or {}).get('video_id')
@@ -321,8 +397,8 @@ def main():
     snippet = items[0]['snippet']
 
     try:
-        rows, notes, _ = find_times(video_id, names, duration, ct.fetch_program(key))
-    except (AudioProblem, ValueError) as e:
+        rows, notes = work_out(video_id, names, duration, ct.fetch_program(key), args.listen)
+    except (AudioProblem, GeminiRefused, ValueError) as e:
         ct.text_problem(f'Could not work out the {key} timestamps from the audio: {e}. Nothing was changed.')
         sys.exit(1)
     print(f'{key} ({video_id}), {ct.stamp(duration)} long:')
