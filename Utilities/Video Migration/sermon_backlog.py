@@ -22,8 +22,8 @@ it had no chapters. To hold one back, clear its schedule in YouTube Studio. To l
 sermon out altogether, set its "status" to "skip" in sermon_backlog.json. To have one made
 again before it is uploaded, delete its file from VIDEOS_DIR.
 
-"remake_of" names a wrong copy already on YouTube. The remake comes before the others, and is
-found by listening alone, as the wrong copy came from the timestamps.
+"remake_of" names a wrong copy already on YouTube. The remake comes before the others.
+"timings" are the right times, used instead of the livestream's own chapters.
 
 The thumbnail is that week's sermon title graphic, from the "Worship and Sermon Series"
 folder in Studio Mini's iCloud; then the sermon's Drive folder; then the livestream's.
@@ -44,6 +44,7 @@ from collections import Counter
 from datetime import datetime, timedelta, timezone
 
 import pytz
+import requests
 
 import migrate_videos
 import sermon_audio
@@ -132,7 +133,7 @@ def make(youtube, entry, work_dir):
         raise ValueError('the downloaded audio is not as long as the livestream')
     out = os.path.join(work_dir, 'sermon.mp4')
     sermon_audio.cut_sermon('', audio, migrate_videos.PODCAST_IMAGE, out,
-                            description='' if entry.get('remake_of') else as_sermon(stream['snippet'].get('description', '')),
+                            description=entry.get('timings') or as_sermon(stream['snippet'].get('description', '')),
                             sermon_title=entry['title'].split('||')[0].strip())
     os.remove(audio)
     return out
@@ -327,6 +328,19 @@ def out_of_quota(error):
     return 'quota' in str(error).lower() and 'HttpError' in type(error).__name__
 
 
+def gemini_answers():
+    """Whether Gemini can listen. It turns everything away near its monthly spending cap."""
+    key = os.environ.get('GEMINI_API_KEY')
+    if not key:
+        return True
+    url = f'{sermon_audio.GEMINI_BASE}/v1beta/models/{sermon_audio.GEMINI_MODEL}:generateContent'
+    body = {'contents': [{'parts': [{'text': 'Say OK'}]}], 'generationConfig': {'maxOutputTokens': 5}}
+    try:
+        return requests.post(url, headers={'x-goog-api-key': key}, json=body, timeout=60).status_code != 429
+    except requests.RequestException:
+        return True
+
+
 def refused(error):
     """Whether YouTube turned the download away, which is no fault of the sermon's."""
     stderr = getattr(error, 'stderr', '') or ''
@@ -342,6 +356,9 @@ def run_make(entries, youtube, now):
         print('Not during the Sunday service or before the Monday upload.')
         return quiet_minutes(now)
     entry, wait = todo[0], PAUSE_MINUTES
+    if not entry.get('timings') and not gemini_answers():
+        print('Gemini is near its spending cap, so the cut could not be checked by listening. Waiting.')
+        return REFUSED_PAUSE_MINUTES
     if entry['title'] in on_youtube(youtube, entries):
         entry.update(status='made', notes=[])  # the next upload gives it a day
         wait = 1
@@ -444,6 +461,10 @@ def main(now=None):
         return 0
     if not any(e.get('status') in (None, 'failed', 'made') for e in entries):
         print('The backlog is finished.')
+        return 0
+    local = now.astimezone(TZ)
+    if os.environ.get('MODE') == 'upload' and local.weekday() == 6 and local.hour < 13:
+        print("Not before Sunday 1 PM: the timestamp server needs the day's YouTube allowance for the service.")
         return 0
     youtube = migrate_videos.get_youtube_service()
     if not youtube:

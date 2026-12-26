@@ -189,6 +189,23 @@ class BacklogTest(unittest.TestCase):
         self.assertEqual(len(bodies), 2)
         text.assert_called_once()
 
+    def test_uploads_nothing_before_the_sunday_service_is_over(self):
+        touched = mock.Mock(side_effect=AssertionError)
+        for hour in (0, 12):
+            sunday = b.TZ.localize(datetime(2026, 12, 27, hour, 30))
+            with mock.patch.object(b, 'run_upload', touched):
+                after, wait, texts = self.run_backlog(self.sermons(4), 'upload', sunday)
+            self.assertEqual((after, wait, texts), (self.sermons(4), None, []))
+
+    def test_waits_for_gemini_unless_the_times_are_known(self):
+        made = mock.Mock(side_effect=lambda y, e: e.update(status='made'))
+        with mock.patch.object(b, 'save'), mock.patch.object(b, 'playlist', lambda y: []), \
+                mock.patch.object(b, 'gemini_answers', lambda: False), mock.patch.object(b, 'make_and_keep', made):
+            entries = self.sermons(4) + self.sermons(11, remake_of='wrong', timings='1:00 Sermon')
+            b.run_make(entries, None, FRIDAY)
+            self.assertEqual(b.run_make(entries, None, FRIDAY), b.REFUSED_PAUSE_MINUTES)
+        self.assertEqual([e.get('status') for e in entries], [None, 'made'])
+
     def test_waits_for_midnight_when_the_allowance_is_used_up(self):
         class HttpError(Exception):
             pass
