@@ -185,6 +185,30 @@ class BacklogTest(unittest.TestCase):
         self.assertEqual(len(bodies), 2)
         text.assert_called_once()
 
+    def test_waits_for_midnight_when_the_allowance_is_used_up(self):
+        class HttpError(Exception):
+            pass
+        spent = mock.Mock(side_effect=HttpError('you have exceeded your quota'))
+        evening = b.TZ.localize(datetime(2026, 12, 26, 22, 10))
+        after, wait, texts = self.run_backlog(self.sermons(4), 'make', evening, make_and_keep=spent)
+        self.assertEqual((after, wait, texts), (self.sermons(4), 'wait=120', []))
+        with tempfile.TemporaryDirectory() as folder:
+            entries = self.sermons(4, 11, status='made', notes=[])
+            for e in entries:
+                open(os.path.join(folder, e['key'] + '.mp4'), 'w').close()
+            after, _, texts = self.run_backlog(entries, 'upload', FRIDAY, VIDEOS_DIR=folder, upload=spent, get_stream=mock.Mock())
+        self.assertEqual([e['status'] for e in after], ['made', 'made'])
+        self.assertEqual(len(texts), 1)
+
+    def test_a_day_set_by_hand_is_used(self):
+        entry = self.sermons(4, release='2026-12-29T10:00:00-08:00')[0]
+        youtube = mock.MagicMock()
+        youtube.videos().list().execute.return_value = {'items': [{'status': {'privacyStatus': 'private'}}]}
+        for now, day in ((datetime(2026, 12, 27, 8, tzinfo=timezone.utc), '2026-12-29'), (FRIDAY, '2027-01-05')):
+            again = dict(entry)
+            b.schedule_existing(youtube, [], again, 'v', now)
+            self.assertEqual(again['release'][:10], day)
+
     def test_a_broken_upload_is_not_repeated(self):
         with tempfile.TemporaryDirectory() as folder:
             entries = self.sermons(4, status='made', notes=[])

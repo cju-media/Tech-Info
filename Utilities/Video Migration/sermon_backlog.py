@@ -281,8 +281,8 @@ def publish(drive, youtube, entries, entry, release):
 
 
 def schedule_existing(youtube, entries, entry, video_id, now):
-    """A sermon that is on YouTube already, but not public, gets the next free day. Returns
-    a line for the text, or None if it was public."""
+    """A sermon that is on YouTube already, but not public, gets the day set as its
+    "release" in sermon_backlog.json, else the next free one. Returns a line for the text, or None if it was public."""
     found = youtube.videos().list(part='status', id=video_id).execute()['items'][0]['status']
     if found['privacyStatus'] == 'public':
         entry.update(status='done', video_id=video_id)
@@ -290,7 +290,8 @@ def schedule_existing(youtube, entries, entry, video_id, now):
     if found.get('publishAt'):
         release = datetime.fromisoformat(found['publishAt'].replace('Z', '+00:00')).astimezone(TZ)
     else:
-        release = release_times(entries, now, 1)[0]
+        chosen = entry.get('release') and datetime.fromisoformat(entry['release'])
+        release = chosen if chosen and chosen > now else release_times(entries, now, 1)[0]
         # An update clears whatever it leaves out.
         status = {k: found[k] for k in ('embeddable', 'license', 'publicStatsViewable', 'selfDeclaredMadeForKids') if k in found}
         status.update(privacyStatus='private', publishAt=release.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ'))
@@ -311,6 +312,11 @@ def quiet_minutes(now):
     local = now.astimezone(TZ)
     first, last = QUIET.get(local.weekday(), (0, 0))
     return (last - local.hour) * 60 - local.minute if first <= local.hour < last else 0
+
+
+def out_of_quota(error):
+    """Whether the day's YouTube API allowance is used up. It starts again at midnight Pacific."""
+    return 'quota' in str(error).lower() and 'HttpError' in type(error).__name__
 
 
 def refused(error):
@@ -336,6 +342,8 @@ def run_make(entries, youtube, now):
         try:
             make_and_keep(youtube, entry)
         except Exception as e:  # one sermon's trouble must not stop the others
+            if out_of_quota(e):
+                raise
             print(f"{type(e).__name__}: {e} {(getattr(e, 'stderr', '') or '').strip().splitlines()[-1:]}")
             reason = sermon_recording.short_reason(e)
             if refused(e):
@@ -369,6 +377,8 @@ def run_upload(entries, drive, youtube, now):
                 line = schedule_existing(youtube, entries, entry, there[entry['title']], now)
                 lines += [line] if line else []
             except Exception as e:
+                if out_of_quota(e):
+                    raise
                 print(f'{type(e).__name__}: {e}')
                 entry['status'] = 'check'
                 lines.append(f"{entry['title']}: it is on YouTube already but could not be scheduled ({str(e)[:120]}). Set it in YouTube Studio")
@@ -390,6 +400,10 @@ def run_upload(entries, drive, youtube, now):
                          + (f" ({'; '.join(notes)})" if notes else ''))
         except Exception as e:  # one sermon's trouble must not stop the others
             print(f'{type(e).__name__}: {e}')
+            if out_of_quota(e):
+                entry['status'] = 'made'  # nothing was uploaded
+                lines.append('YouTube takes no more uploads today; the rest are tried again next time')
+                break
             if entry['status'] == 'check':
                 lines.append(f"{entry['title']}: the upload failed part way. Look for it in YouTube Studio; it is not tried again")
             else:
@@ -426,12 +440,20 @@ def main(now=None):
     if not youtube:
         migrate_videos.notify_problem('the sermon backlog', 'The sermon backlog could not sign in to YouTube.')
         return 1
-    if os.environ.get('MODE') == 'upload':
-        run_upload(entries, migrate_videos.get_drive_service(), youtube, now)
+    try:
+        if os.environ.get('MODE') == 'upload':
+            run_upload(entries, migrate_videos.get_drive_service(), youtube, now)
+            save(entries)
+            wait = 1 if to_make(entries) else None  # in case the making had stopped
+        else:
+            wait = run_make(entries, youtube, now)
+    except Exception as e:
+        if not out_of_quota(e):
+            raise
         save(entries)
-        wait = 1 if to_make(entries) else None  # in case the making had stopped
-    else:
-        wait = run_make(entries, youtube, now)
+        local = now.astimezone(TZ)
+        wait = 24 * 60 + 10 - local.hour * 60 - local.minute
+        print("The day's YouTube allowance is used up until midnight.")
     if wait:
         run_again_in(wait)
     return 0
