@@ -8,7 +8,7 @@ from unittest import mock
 
 import sermon_backlog as b
 
-FRIDAY = datetime(2027, 1, 1, 18, tzinfo=timezone.utc)
+FRIDAY = datetime(2027, 1, 1, 22, tzinfo=timezone.utc)
 
 
 class BacklogTest(unittest.TestCase):
