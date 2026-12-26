@@ -538,5 +538,14 @@
     "tv_note": null,
     "reason": "not on the church calendar; usually 1st and 3rd Sundays",
     "text": "Food at First: likely (a guess: not on the church calendar; usually 1st and 3rd Sundays)\nTVs: assume needed until the calendar says\nLocation: not listed yet"
+  },
+  "2027-12-26": {
+    "happening": "unlikely",
+    "tvs": "unlikely",
+    "location": null,
+    "time": null,
+    "tv_note": null,
+    "reason": "not on the church calendar; usually 1st and 3rd Sundays",
+    "text": "Food at First: unlikely (a guess: not on the church calendar; usually 1st and 3rd Sundays)"
   }
 }
