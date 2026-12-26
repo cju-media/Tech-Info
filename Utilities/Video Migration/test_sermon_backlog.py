@@ -78,13 +78,11 @@ class BacklogTest(unittest.TestCase):
         self.assertIn('giving up', texts[0])
         self.assertIn('1 are waiting', texts[1])
 
-    def test_nothing_before_the_service_is_over(self):
-        make = mock.Mock()
-        for mode in ('make', 'upload'):
-            after, wait, texts = self.run_backlog(self.sermons(4), mode, datetime(2026, 12, 27, 20, 59, tzinfo=timezone.utc),
-                                                  make_and_keep=make, publish=make)
-            self.assertEqual((after, wait, texts), (self.sermons(4), None, []))
-        make.assert_not_called()
+    def test_no_uploads_before_january(self):
+        publish, entries = mock.Mock(), self.sermons(4, status='made', notes=[])
+        after, wait, texts = self.run_backlog(entries, 'upload', datetime(2026, 12, 26, 22, tzinfo=timezone.utc), publish=publish)
+        self.assertEqual((after, wait, texts), (entries, None, []))
+        publish.assert_not_called()
 
     def test_waits_out_the_service_and_the_monday_upload(self):
         at = lambda *when: b.quiet_minutes(b.TZ.localize(datetime(2027, 1, *when)))

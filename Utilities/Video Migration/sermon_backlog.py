@@ -50,7 +50,7 @@ LIST_PATH = os.path.join(HERE, 'sermon_backlog.json')
 TEMPLATE_PATH = os.path.join(REPO, 'Worship Scripts', 'Sermon-Series', 'Sermon-Series-Description.txt')
 SERMON_LIST_PATH = os.path.join(REPO, 'Youtube Processing', 'sermon_videos.json')
 TZ = pytz.timezone('America/Los_Angeles')
-NOT_BEFORE = TZ.localize(datetime(2026, 12, 27, 13))  # after the December 27 service
+FIRST_UPLOAD = TZ.localize(datetime(2027, 1, 1))  # for a first release on January 5
 VIDEOS_DIR = os.path.expanduser('~/Movies/Sermon Backlog')
 MIN_FREE_BYTES = 10 * 1024 ** 3
 PER_RUN = 3
@@ -421,14 +421,14 @@ def main(now=None):
         entries = json.load(f)
     if os.environ.get('DRY_RUN') == '1':
         left = [e for e in entries if e.get('status') in (None, 'failed', 'made')]
-        friday = max(now, NOT_BEFORE).astimezone(TZ)  # the next upload
+        friday = max(now, FIRST_UPLOAD).astimezone(TZ)  # the next upload
         friday += timedelta(days=(4 - friday.weekday()) % 7)
         for entry, slot in zip(left, release_times(entries, friday, len(left))):
             print(f"{slot:%a %b %-d, %Y %-I%p}  {entry['key']} ({entry.get('status') or 'to make'})  {entry['title']}\n"
                   f"    {title_graphic(entry['key']) or 'no title graphic in iCloud, so Drive or the livestream'}")
         return 0
-    if now < NOT_BEFORE:
-        print(f'Not before {NOT_BEFORE:%b %-d, %-I%p}.')
+    if os.environ.get('MODE') == 'upload' and now < FIRST_UPLOAD:
+        print(f'No uploads before {FIRST_UPLOAD:%b %-d}.')
         return 0
     if not any(e.get('status') in (None, 'failed', 'made') for e in entries):
         print('The backlog is finished.')
