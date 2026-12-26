@@ -1,8 +1,8 @@
 {
-  "generated": "2026-12-25T16:52:40+00:00",
+  "generated": "2026-12-26T15:55:24+00:00",
   "window": {
-    "start": "2026-12-25",
-    "end": "2027-03-27"
+    "start": "2026-12-26",
+    "end": "2027-03-28"
   },
   "columns": [
     "Date",
@@ -34,6 +34,23 @@
         ""
       ],
       "note": ""
+    },
+    {
+      "kind": "event",
+      "cells": [
+        "SU 3/28/2027",
+        "Worship Service",
+        "Sanctuary",
+        "8:45am-12:30pm",
+        "Worship Service",
+        "2",
+        "",
+        "(Live) \n(Stream)",
+        "",
+        "",
+        "Leave Blank"
+      ],
+      "note": "weekly worship service (not on the Outlook calendar)"
     },
     {
       "kind": "event",
@@ -377,8 +394,8 @@
     }
   ],
   "counts": {
-    "events": 19,
-    "worship": 7,
+    "events": 20,
+    "worship": 8,
     "from_calendar": 12
   }
 }
