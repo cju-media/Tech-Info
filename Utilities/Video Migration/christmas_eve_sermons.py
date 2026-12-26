@@ -24,6 +24,7 @@ from datetime import datetime, timedelta, timezone
 
 import migrate_videos
 import sermon_audio
+import sermon_playlist
 import sermon_recording
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -297,9 +298,7 @@ def finish(drive, youtube, service, video_id):
     """Playlist and thumbnail. Returns what didn't work; the video is up either way."""
     notes = []
     try:
-        youtube.playlistItems().insert(part='snippet', body={'snippet': {
-            'playlistId': migrate_videos.YOUTUBE_PLAYLIST_ID,
-            'resourceId': {'kind': 'youtube#video', 'videoId': video_id}}}).execute()
+        sermon_playlist.place(youtube, video_id, datetime.strptime(DAY, '%m-%d-%Y').date())
     except Exception as e:
         print(f'Playlist: {e}')
         notes.append('it could not be added to the sermon playlist')
