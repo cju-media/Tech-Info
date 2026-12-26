@@ -86,17 +86,13 @@ Every OW gets its own generated folder, `Worship Scripts/services/<key>/` (title
 
 A stream can be made by hand, unlisted and kept off the worship playlist, and
 made public later. `.github/workflows/release_unlisted_stream.yml` runs
-`release_unlisted_stream.py` on a schedule: it finds the stream by its exact
-title and scheduled start (so the unlisted link never goes in this public
-repo), makes it public and adds it to the playlist. Running it again changes
-nothing, and after `RELEASE_NOT_AFTER` it does nothing, so a yearly cron is
-harmless. To release a different stream, change the workflow's `RELEASE_*`
-values and its cron (UTC).
+`release_unlisted_stream.py`: it finds the stream by its exact title and
+scheduled start (so the unlisted link never goes in this public repo), makes it
+public and adds it to the playlist. The start may be off by up to
+`RELEASE_WINDOW` minutes, so one moved by hand is still found. Running it again
+changes nothing. Titles, times and the release time come from
+`Utilities/Christmas Eve/plan.json` (see the README there).
 
-Each stream is a line of `RELEASE_STREAMS` (`Title @ 2026-12-24T20:00`); its
-start may be off by up to `RELEASE_WINDOW` minutes, so one moved by hand is
-still found. Set up for Christmas Eve 2026: the 8pm "Candlelight Christmas
-Eve" and the 11pm "Christmas Eve Candlelight & Communion" streams are released
-Sunday 12/20 at 5pm Pacific. The 5pm "A Children's Christmas Eve"
-stream stays unlisted for good; its Watch Service link on the OW page comes
-from `manual_streams.json` in cju-media/OW.
+A service marked `unlisted` in the plan is never released, like the 5pm
+children's service in 2026; its Watch Service link on the OW page comes from
+`manual_streams.json` in cju-media/OW.

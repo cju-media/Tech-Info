@@ -4,18 +4,10 @@ name: Release Unlisted Stream
 # at a set time (Youtube Processing/release_unlisted_stream.py). The stream is
 # found by its exact title and scheduled start, so its link never appears here.
 #
-# Christmas Eve 2026, released Sunday 12/20 at 5pm Pacific: the 8pm "Candlelight
-# Christmas Eve" (moved to 7:30 by hand, still found: each start may be off by up
-# to RELEASE_WINDOW minutes) and the 11pm "Christmas Eve Candlelight & Communion".
-# The 5pm stays unlisted. launchd on Studio Mini dispatches this at 5:00pm and
-# 5:20pm on 12/20 (Utilities/Scheduling/launchd/org.fccla.xmas-release.plist);
-# the cron (UTC: 01:00 on 12/21 is 5:00pm PST on 12/20) is only a backup, since
-# GitHub's schedule drops and delays runs. Running it again changes nothing.
-# To release other streams, change RELEASE_STREAMS and the cron (and
-# RELEASE_NOT_AFTER, which stops next year's cron from doing anything).
+# Which streams, and when they start, come from Utilities/Christmas Eve/plan.json. Only
+# started by the timers that Utilities/Christmas Eve/xmas.py installs from it, or by
+# hand. Until the plan is marked ready, and after its date, this changes nothing.
 on:
-  schedule:
-    - cron: '0 1 21 12 *'
   workflow_dispatch:
 
 concurrency:
@@ -34,14 +26,12 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -q google-api-python-client google-auth tzdata
+      - name: Read the plan
+        run: python "Utilities/Christmas Eve/xmas.py" env >> "$GITHUB_ENV"
       - name: Release the stream
         env:
           YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
-          RELEASE_STREAMS: |
-            Candlelight Christmas Eve @ 2026-12-24T20:00
-            Christmas Eve Candlelight & Communion @ 2026-12-24T23:00
           RELEASE_WINDOW: '60'
-          RELEASE_NOT_AFTER: '2026-12-31'
         run: python "Youtube Processing/release_unlisted_stream.py"
       # The release adds the 8pm and then the 11pm, so the 11pm would land on top of
       # the playlist, which is what fccla.org/live plays: put the soonest back on top.
@@ -49,7 +39,4 @@ jobs:
         if: always()
         env:
           YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
-          ORDER_NOT_AFTER: '2026-12-31'
-          # The 5pm children's service (unlisted; link already public on the OW page) shows 3-7pm 12/24.
-          SHOW_BETWEEN: ykDHiyGqRv0 2026-12-24T15:00 2026-12-24T19:00
         run: python "Youtube Processing/order_worship_playlist.py"

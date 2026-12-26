@@ -32,8 +32,6 @@ in Los Angeles year round. The cron entries had to list both `17:xx` and
 | `org.fccla.sermon-video` | `video_migration.yml` | Mon 9:00am — the sermon upload to YouTube |
 | `org.fccla.check-timestamps` | `check_timestamps.yml` | daily 6:30am and 8:00pm — corrects the chapter times of a service that just ended |
 | `org.fccla.stream-key` | `check_stream_key.yml` | Sun 8:00am — texts if the ATEM has the wrong stream key |
-| `org.fccla.xmas-release` | `release_unlisted_stream.yml` | 12/20 5:00pm and 5:20pm — makes Christmas Eve's 8pm and 11pm streams public |
-| `org.fccla.live-order` | `order_worship_playlist.yml` | around 12/20–12/25 — keeps the live or next service on top of the playlist fccla.org/live plays |
 
 All of them call the same `dispatch_workflow.py`; they differ only in label,
 workflow name, log path and schedule.
@@ -42,9 +40,9 @@ workflow name, log path and schedule.
 
 `install_launchd_agent.yml` (Actions → *Install launchd Agent (Studio Mini)*)
 installs one of these on the self-hosted Mac by its label, without going to
-it, and with *test_run* fires it once and shows its log. Installed
-2026-12-17: `org.fccla.events-card`, `org.fccla.xmas-release`,
-`org.fccla.live-order`.
+it, and with *test_run* fires it once and shows its log.
+
+Christmas Eve's timers are made from its plan: see `Utilities/Christmas Eve/README.md`.
 
 ## Install (on the self-hosted Mac)
 

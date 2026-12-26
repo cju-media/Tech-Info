@@ -5,13 +5,12 @@ name: Install launchd Agent (Studio Mini)
 # ~/Library/LaunchAgents and loaded. The plists call that Mac's own clone of
 # this repo (/Users/soundteam/Documents/Tech-Info), whose dispatch_workflow.py
 # and token (~/.config/fccla/dispatch-token) are already there.
-# test_run fires it once now (launchctl start) and shows its log; it's refused
-# for agents whose run can't be undone (the stream release).
+# test_run fires it once now (launchctl start) and shows its log.
 on:
   workflow_dispatch:
     inputs:
       label:
-        description: 'Agent to install, e.g. org.fccla.live-order'
+        description: 'Agent to install, e.g. org.fccla.events-card'
         required: true
         type: string
       test_run:
@@ -48,7 +47,6 @@ jobs:
           launchctl load "$DST"
           echo "loaded:"; launchctl list | grep "$LABEL"
           if [ "$TEST_RUN" = "true" ]; then
-            case "$LABEL" in org.fccla.xmas-release) echo "test_run refused for $LABEL (it would release the streams now)"; exit 1;; esac
             LOG=$(/usr/libexec/PlistBuddy -c 'Print :StandardOutPath' "$SRC")
             launchctl start "$LABEL"; sleep 8
             echo "log:"; tail -3 "$LOG"

@@ -1,4 +1,4 @@
-"""Tests for the Christmas Eve 2026 one-off. No network; the cut test needs ffmpeg.
+"""Tests for the Christmas Eve sermon videos, on 2026's plan. No network; the cut test needs ffmpeg.
 
 Run from this directory:  python -m unittest test_christmas_eve_sermons -v
 """
@@ -10,7 +10,8 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from unittest import mock
 
-import christmas_eve_sermons as xmas
+os.environ['XMAS_PLAN'] = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'Christmas Eve', 'plan-2026.json')
+import christmas_eve_sermons as xmas  # noqa: E402
 import migrate_videos
 import sermon_audio
 
@@ -60,8 +61,8 @@ class StreamTests(unittest.TestCase):
             xmas.find_stream(fake_youtube([FIVE]), EIGHT)
 
     def test_waits_for_the_end_and_for_processing(self):
-        for v in (video(V8['id'], 'x', '2026-12-25T03:29:00Z', None),
-                  video(V8['id'], 'x', '2026-12-25T03:29:00Z', '2026-12-25T05:30:00Z', 'P0D')):
+        for v in (video(V8['id'], V8['snippet']['title'], '2026-12-25T03:29:00Z', None),
+                  video(V8['id'], V8['snippet']['title'], '2026-12-25T03:29:00Z', '2026-12-25T05:30:00Z', 'P0D')):
             with self.assertRaises(xmas.NotReady):
                 xmas.find_stream(fake_youtube([v]), EIGHT)
 
@@ -189,6 +190,13 @@ class RunTests(unittest.TestCase):
             xmas.main(AT_3AM)
         self.assertEqual((self.uploads, self.texts, self.events), ([], [], []))
         self.assertFalse(os.path.exists(xmas.STATE_PATH))
+
+
+class PlanTests(unittest.TestCase):
+    def test_nothing_happens_until_the_plan_is_ready(self):
+        with mock.patch.dict(xmas.PLAN, {'ready': False}), mock.patch.object(migrate_videos, 'get_drive_service') as drive:
+            xmas.main(AT_3AM)
+        drive.assert_not_called()
 
 
 class DescriptionTests(unittest.TestCase):

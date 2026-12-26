@@ -1,19 +1,15 @@
-"""One-off: the Christmas Eve 2026 sermon videos (8pm and 11pm), early Christmas morning.
+"""The Christmas Eve sermon videos, early Christmas morning.
 
-migrate_videos.py handles one sermon per date, on Sundays, and finds the stream by
-date alone. Christmas Eve has three streams, so this picks its two by video ID and
-reuses the rest: the audio download, the cut, the render and the texts. The 5pm
-children's service gets no video, on purpose: it is simply not in SERVICES.
+migrate_videos.py handles one sermon per date, on Sundays, and finds the stream by date
+alone. Christmas Eve has several streams, so this finds each by its title and reuses the
+rest: the audio download, the cut, the render, the check by listening and the texts.
 
-    8pm    Christmas Reflection, Rev. Laura Vail Fregin (the "Sermon" chapter, minus
-           the invitation to the offering that follows it)
-    11pm   Rev. Michael Lehman's reflection before communion (the "Communion" chapter;
-           that service has no sermon)
-
-christmas_eve_sermons.yml calls this every ten minutes or so from 3am on 12/25 until
-noon. Each video is made once. One that can't be made yet (YouTube still processing
-the stream, or refusing the download) is tried again every RETRY_MINUTES, and each
-different problem is texted once. State is in christmas_eve_sermons.json.
+Which services get one, and which chapter of each holds the sermon, is in
+Utilities/Christmas Eve/plan.json. That plan's timer on Studio Mini starts
+christmas_eve_sermons.yml every half hour from 3am to noon on December 25. Each video is
+made once. One that can't be made yet (YouTube still processing the stream, or refusing
+the download, as it did at first in 2026) is tried again, and each different problem is
+texted once. State is in christmas_eve_sermons.json, by date.
 
 DRY_RUN=1 reports what it finds and uploads, texts and records nothing.
 """
@@ -38,16 +34,13 @@ TIMINGS_PATH = 'Youtube Processing/timings.txt'
 # Drive folder of the worship service thumbnails, one dated folder per service.
 SERVICE_THUMBNAILS_FOLDER_ID = '1KI_KifGRzRnafb5Z0IuXmdrgIEyB5_3f'
 
-# 3am Pacific on Christmas Day until the end of the 26th. Outside it only a dry run works.
-NOT_BEFORE = datetime(2026, 12, 25, 11, 0, tzinfo=timezone.utc)
-NOT_AFTER = datetime(2026, 12, 27, 8, 0, tzinfo=timezone.utc)
 RETRY_MINUTES = 25
 # A cut shorter than this is uploaded privately: a chapter may have been tapped late.
 SHORT_SECONDS = 3 * 60
 SHORTEST_SECONDS = 60
 
-OFFERING_PROMPT = """This is a short clip from a Christmas Eve church service. A preacher, \
-Rev. Laura Vail Fregin, finishes a reflection. After it there may be an organ interlude, and \
+OFFERING_PROMPT = """This is a short clip from a Christmas Eve church service. A preacher \
+finishes a reflection. After it there may be an organ interlude, and \
 then a different speaker invites the offering. The interlude and the invitation are NOT part \
 of the reflection. A closing "Amen" by the preacher is.
 
@@ -57,26 +50,26 @@ of this clip and written as "MM:SS". If the reflection does not end in this clip
 Respond with ONLY compact JSON, no markdown fences:
 {"time": "02:15"}"""
 
-SERVICES = [
-    {
-        'key': '8pm',
-        'video_id': 'dIRzmu8dR8M',
-        'stream_title': 'Candlelight Christmas Eve',
-        'title': 'Christmas Reflection - Rev. Laura Vail Fregin || FCCLA Sermon',
-        # Not just "Sermon": if the booth still had the 5pm's chapter list, its
-        # Sermon line is the children's conversation.
-        'chapter': re.compile(r'^Sermon\b.*Reflection', re.I),
-        'end_prompt': OFFERING_PROMPT,
-    },
-    {
-        'key': '11pm',
-        'video_id': 'HUKKir8EBRM',
-        'stream_title': 'Christmas Eve Candlelight & Communion',
-        'title': 'Christmas Eve Communion Reflection - Rev. Michael Lehman || FCCLA Sermon',
-        'chapter': re.compile(r'^Communion\b', re.I),
-        'end_prompt': None,
-    },
-]
+sys.path.insert(0, os.path.join(REPO, 'Utilities', 'Christmas Eve'))
+import xmas  # noqa: E402
+
+
+def services(plan):
+    """The services in plan.json that get a sermon video."""
+    return [{'key': s['key'], 'stream_title': s['stream_title'],
+             'title': s['sermon']['title'],
+             'chapter': re.compile(s['sermon']['chapter'], re.I),
+             'end_prompt': OFFERING_PROMPT if s['sermon'].get('stop_before_offering') else None}
+            for s in plan['services'] if s.get('sermon')]
+
+
+PLAN = xmas.load()
+SERVICES = services(PLAN)
+CHRISTMAS = datetime.fromisoformat(PLAN['date']).replace(tzinfo=timezone.utc) + timedelta(days=1)
+# 3am Pacific on Christmas Day until the end of the 26th. Outside it only a dry run works.
+NOT_BEFORE = CHRISTMAS + timedelta(hours=11)
+NOT_AFTER = CHRISTMAS + timedelta(days=2, hours=8)
+DAY = f'12-24-{CHRISTMAS.year}'
 
 
 class NotReady(Exception):
@@ -105,6 +98,10 @@ def parse_when(text):
     return datetime.fromisoformat(text.replace('Z', '+00:00'))
 
 
+def state_key(service):
+    return f"{PLAN['date']} {service['key']}"
+
+
 def is_due(entry, now):
     if entry.get('status') in ('done', 'check'):
         return False
@@ -113,9 +110,9 @@ def is_due(entry, now):
 
 
 def find_stream(youtube, service):
-    """The service's finished stream (a videos().list item). By ID; if that one never
-    ran, a stream with the same title that started that night (one made again by hand)."""
-    ids = [service['video_id']]
+    """The service's finished stream (a videos().list item). By its title and the
+    night it ran, so one made again by hand is found too."""
+    ids = []
     items = youtube.playlistItems().list(
         part='snippet', playlistId=migrate_videos.WORSHIP_STREAM_PLAYLIST_ID, maxResults=50).execute()
     ids += [i['snippet']['resourceId']['videoId'] for i in items.get('items', [])]
@@ -126,15 +123,14 @@ def find_stream(youtube, service):
     def that_night(video):
         started = (video.get('liveStreamingDetails') or {}).get('actualStartTime')
         # 6pm Pacific on the 24th to 3am on the 25th.
-        return started and (datetime(2026, 12, 25, 2, tzinfo=timezone.utc) <= parse_when(started)
-                            <= datetime(2026, 12, 25, 11, tzinfo=timezone.utc))
+        return started and (CHRISTMAS + timedelta(hours=2) <= parse_when(started)
+                            <= CHRISTMAS + timedelta(hours=11))
 
-    mine = [v for v in videos if v['id'] == service['video_id'] and that_night(v)]
-    mine += [v for v in videos if v['id'] != service['video_id'] and that_night(v)
-             and v['snippet']['title'].strip().casefold() == service['stream_title'].casefold()]
+    mine = [v for v in videos if that_night(v)
+            and v['snippet']['title'].strip().casefold() == service['stream_title'].casefold()]
     if not mine:
-        raise Problem(f"the {service['key']} livestream wasn't found (looked for "
-                      f"youtube.com/watch?v={service['video_id']} and the title '{service['stream_title']}')")
+        raise Problem(f"the {service['key']} livestream wasn't found in the worship playlist "
+                      f"(looked for the title '{service['stream_title']}')")
     stream = mine[0]
     if not stream['liveStreamingDetails'].get('actualEndTime'):
         raise NotReady('the stream has not ended')
@@ -182,7 +178,7 @@ def get_audio(drive, service, stream, work_dir):
     """The whole stream's audio: a recording left in the service's Drive folder, else YouTube's."""
     url = f"https://www.youtube.com/watch?v={stream['id']}"
     length = sermon_recording.parse_iso_duration(stream['contentDetails']['duration'])
-    folder_name = f"12-24-2026 {service['key']}"
+    folder_name = f"{DAY} {service['key']}"
     folder = find_folder(drive, migrate_videos.DEST_FOLDER_ID, folder_name)
     recording = sermon_recording.find_recording(drive, folder) if folder else None
     if recording:
@@ -269,7 +265,7 @@ def build_description(service, stream_url):
     with open(TEMPLATE_PATH, encoding='utf-8') as f:
         text = f.read()
     return (text.replace('YOUTUBE SERVICE LINK', stream_url)
-            .replace('OW LINK', f"https://www.fccla.org/ows/12-24-26-{service['key']}"))
+            .replace('OW LINK', f"https://www.fccla.org/ows/{DAY[:-4]}{DAY[-2:]}-{service['key']}"))
 
 
 def already_on_youtube(youtube, title):
@@ -308,7 +304,7 @@ def finish(drive, youtube, service, video_id):
         print(f'Playlist: {e}')
         notes.append('it could not be added to the sermon playlist')
     try:
-        name, thumb = f"12-24-2026 {service['key']}", None
+        name, thumb = f"{DAY} {service['key']}", None
         for parent in (migrate_videos.DEST_FOLDER_ID, SERVICE_THUMBNAILS_FOLDER_ID):
             folder = find_folder(drive, parent, name)
             thumb = migrate_videos.fetch_thumbnail(drive, folder) if folder else None
@@ -369,7 +365,7 @@ def make_video(drive, youtube, service, entry, state, dry_run):
     if notes:
         check = ('. It is PRIVATE: check it, then make it public in YouTube Studio' if private else '')
         migrate_videos.notify_problem(
-            '12-24-2026', f"The Christmas Eve {service['key']} sermon video uploaded, but "
+            DAY, f"The Christmas Eve {service['key']} sermon video uploaded, but "
                           f"{'; '.join(notes)}{check}.")
 
 
@@ -380,20 +376,23 @@ def text_once(entry, service, message):
     if kind in entry.setdefault('texted', []):
         return
     entry['texted'].append(kind)
-    migrate_videos.notify_problem('12-24-2026', f"Christmas Eve {service['key']} sermon video: {message}.")
+    migrate_videos.notify_problem(DAY, f"Christmas Eve {service['key']} sermon video: {message}.")
 
 
 def main(now=None):
     now = now or datetime.now(timezone.utc)
     dry_run = os.environ.get('DRY_RUN') == '1'
     if not dry_run and not NOT_BEFORE <= now < NOT_AFTER:
-        print('Only runs from 3am on 12/25/2026 through 12/26.')
+        print(f'Only runs from 3am on 12/25/{CHRISTMAS.year} through 12/26.')
+        return 0
+    if not PLAN.get('ready') and not dry_run:
+        print('plan.json is not marked ready.')
         return 0
     # The 11pm reflection may be under the Sunday minimum of 3 minutes.
     sermon_audio.MIN_SERMON_SECONDS = SHORTEST_SECONDS
 
     state = load_state()
-    due = [s for s in SERVICES if dry_run or is_due(state.get(s['key'], {}), now)]
+    due = [s for s in SERVICES if dry_run or is_due(state.get(state_key(s), {}), now)]
     if not due:
         print('Nothing due.')
         return 0
@@ -402,7 +401,7 @@ def main(now=None):
     failed = 0
     for service in due:
         print(f"--- {service['key']}: {service['title']}")
-        entry = state.setdefault(service['key'], {})
+        entry = state.setdefault(state_key(service), {})
         entry['last_attempt'] = now.isoformat()
         try:
             if not drive or not youtube:

@@ -3,7 +3,7 @@
 Some services' streams are made by hand, unlisted and off the worship playlist
 (create_youtube_stream.py only makes public, playlisted ones). This releases
 one or more at a set time: .github/workflows/release_unlisted_stream.yml runs
-it on a schedule with each stream's title and start time.
+it with each stream's title and start time, from Utilities/Christmas Eve/plan.json.
 
 Each stream is found by its exact title and a start within RELEASE_WINDOW
 minutes (default 60) of the given time, so no unlisted link has to be written

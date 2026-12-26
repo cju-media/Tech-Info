@@ -2,22 +2,20 @@
 
 fccla.org/live embeds the worship playlist (embed/videoseries), which plays the
 playlist's top video, and a video added to the playlist goes on top. That's
-right on an ordinary week. Christmas Eve 2026 isn't: the 8pm and 11pm streams
+right on an ordinary week. Christmas Eve isn't: the 8pm and 11pm streams
 are added together on the Sunday before (release_unlisted_stream.py), so the
-11pm would sit on top through the 8pm service, and the 12/27 stream goes on top
+11pm would sit on top through the 8pm service, and the next Sunday's goes on top
 as soon as it's created. This moves the right one up: the stream that's live,
 else the upcoming one that starts soonest. Nothing is changed when it's already
 on top or nothing is live or upcoming.
 
 SHOW_BETWEEN pins a stream to the top for a window and keeps it out of the
 playlist outside it, one per line: "VIDEO_ID 2026-12-24T15:00 2026-12-24T19:00"
-(Pacific). Christmas Eve 2026: the unlisted 5pm children's service (its link
-is already public on the OW page) shows 3pm-7pm. It stays unlisted.
+(Pacific). For an unlisted stream whose link is already public. It stays unlisted.
 
-Run by order_worship_playlist.yml, dispatched at set times by launchd on
-Studio Mini (Utilities/Scheduling/launchd/org.fccla.live-order.plist). After
-ORDER_NOT_AFTER (a Pacific date) it does nothing, so the yearly launchd dates
-are harmless.
+Run by order_worship_playlist.yml, dispatched at set times by timers on Studio
+Mini, from Utilities/Christmas Eve/plan.json. After ORDER_NOT_AFTER (a Pacific
+date) it does nothing.
 """
 import datetime
 import os

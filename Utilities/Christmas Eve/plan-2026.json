@@ -1,0 +1,56 @@
+{
+  "ready": true,
+  "date": "2026-12-24",
+  "release": "2026-12-20T17:00",
+  "nas_folder": "Christmas 2026",
+  "services": [
+    {
+      "key": "5pm",
+      "start": "17:00",
+      "set_booth_at": "12:00",
+      "stream_title": "A Children’s Christmas Eve",
+      "recording": "Christmas Eve Childrens 2026",
+      "nas_folder": "Childrens",
+      "unlisted": true,
+      "video_id": "ykDHiyGqRv0",
+      "show_from": "15:00",
+      "show_until": "19:00"
+    },
+    {
+      "key": "8pm",
+      "start": "20:00",
+      "set_booth_at": "19:00",
+      "stream_title": "Candlelight Christmas Eve",
+      "recording": "Christmas Eve 8pm 2026",
+      "nas_folder": "8pm",
+      "sermon": {
+        "title": "Christmas Reflection - Rev. Laura Vail Fregin || FCCLA Sermon",
+        "chapter": "^Sermon\\b.*Reflection",
+        "stop_before_offering": true
+      }
+    },
+    {
+      "key": "11pm",
+      "start": "23:00",
+      "set_booth_at": "22:15",
+      "stream_title": "Christmas Eve Candlelight & Communion",
+      "recording": "Christmas Eve 11pm 2026",
+      "nas_folder": "11pm",
+      "sermon": {
+        "title": "Christmas Eve Communion Reflection - Rev. Michael Lehman || FCCLA Sermon",
+        "chapter": "^Communion\\b",
+        "stop_before_offering": false
+      }
+    }
+  ],
+  "tower": [
+    ["2026-12-24T16:15", "White"],
+    ["2026-12-24T18:00", "Christmas"],
+    ["2026-12-24T19:00", "White"],
+    ["2026-12-24T21:00", "Christmas"],
+    ["2026-12-24T22:00", "White"],
+    ["2026-12-25T00:00", "Christmas"],
+    ["2026-12-25T16:00", "Christmas"]
+  ],
+  "tower_buttons": ["White", "Christmas", "Purple", "Green"]
+}
