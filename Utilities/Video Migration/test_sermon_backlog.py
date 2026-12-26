@@ -7,6 +7,7 @@ from datetime import date, datetime, timedelta, timezone
 from unittest import mock
 
 import sermon_backlog as b
+import sermon_playlist as p
 
 FRIDAY = datetime(2027, 1, 1, 22, tzinfo=timezone.utc)
 
@@ -30,13 +31,34 @@ class BacklogTest(unittest.TestCase):
         more = b.release_times([{'release': s.isoformat()} for s in first], FRIDAY, 2)
         self.assertEqual([f'{s:%a %d}' for s in more], ['Tue 12', 'Thu 14'])
 
+    def test_moves_a_sermon_once_the_playlist_allows_it(self):
+        ids = {'1-25-26': 'new', '1-18-26': 'mid', '1-4-26': 'old'}
+        rows = [{'id': 'i-' + v, 'snippet': {'title': v, 'resourceId': {'videoId': v}}} for v in ('x', 'new', 'mid', 'old')]
+        youtube = mock.MagicMock()
+        youtube.playlistItems().list().execute.return_value = {'items': rows}
+        days = {v: b.service_day(k) for k, v in ids.items()}
+        entry = {'key': '1-11-26', 'title': 'T', 'stream': 's', 'status': 'done', 'video_id': 'x', 'unplaced': True}
+        with mock.patch.object(p, 'known_days', return_value=days):
+            youtube.playlistItems().update().execute.side_effect = OSError('manualSortRequired')
+            self.assertEqual(len(b.add_to_playlist(youtube, entry, 'x')), 1)
+            self.assertTrue(entry['unplaced'])
+            youtube.playlistItems().update().execute.side_effect = None
+            self.assertEqual(b.add_to_playlist(youtube, entry, 'x'), [])
+            self.assertNotIn('unplaced', entry)
+            body = youtube.playlistItems().update.call_args[1]['body']
+            self.assertEqual((body['id'], body['snippet']['position']), ('i-x', 2))
+            youtube.playlistItems().insert.assert_not_called()
+            # A new Sunday's goes on top of a newest-first list.
+            self.assertTrue(p.place(youtube, 'sunday', date(2026, 12, 27)))
+            self.assertEqual(youtube.playlistItems().insert.call_args[1]['body']['snippet']['position'], 1)
+
     def test_place_in_the_playlist(self):
         d = lambda n: date(2026, 1, n)
-        self.assertEqual(b.position_for(d(5), [d(9), None, d(7), d(3)]), 3)  # newest first
-        self.assertEqual(b.position_for(d(5), [d(3), d(7), d(9)]), 1)        # oldest first
-        self.assertEqual(b.position_for(d(1), [d(9), d(7)]), 2)
-        self.assertEqual(b.position_for(d(20), [d(9), d(7)]), 0)
-        self.assertEqual(b.position_for(d(1), []), 0)
+        self.assertEqual(p.position_for(d(5), [d(9), None, d(7), d(3)]), 3)  # newest first
+        self.assertEqual(p.position_for(d(5), [d(3), d(7), d(9)]), 1)        # oldest first
+        self.assertEqual(p.position_for(d(1), [d(9), d(7)]), 2)
+        self.assertEqual(p.position_for(d(20), [d(9), d(7)]), 0)
+        self.assertEqual(p.position_for(d(1), []), 0)
 
     def run_backlog(self, entries, mode, now, **patches):
         """Runs main() on a list of its own. Returns (the list after, the pause asked for, the texts)."""

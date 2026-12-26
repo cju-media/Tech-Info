@@ -15,6 +15,7 @@ import sys
 import tempfile
 
 import sermon_audio
+import sermon_playlist
 import sermon_recording
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..",
@@ -566,18 +567,7 @@ def main():
 
                     if not TEST_RUN:
                         print(f"Adding video {uploaded_video_id} to playlist {YOUTUBE_PLAYLIST_ID}...")
-                        youtube_service.playlistItems().insert(
-                            part='snippet',
-                            body={
-                                'snippet': {
-                                    'playlistId': YOUTUBE_PLAYLIST_ID,
-                                    'resourceId': {
-                                        'kind': 'youtube#video',
-                                        'videoId': uploaded_video_id
-                                    }
-                                }
-                            }
-                        ).execute()
+                        sermon_playlist.place(youtube_service, uploaded_video_id, sunday_date.date())
                         print("Video added to playlist successfully.")
 
                     dispatch_event('sermon_series_video_uploaded', {

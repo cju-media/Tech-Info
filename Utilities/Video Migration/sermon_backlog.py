@@ -37,19 +37,20 @@ import sys
 import tempfile
 import time
 import urllib.request
-from datetime import date, datetime, timedelta, timezone
+from datetime import datetime, timedelta, timezone
 
 import pytz
 
 import migrate_videos
 import sermon_audio
+import sermon_playlist
 import sermon_recording
+from sermon_playlist import service_day
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
 LIST_PATH = os.path.join(HERE, 'sermon_backlog.json')
 TEMPLATE_PATH = os.path.join(REPO, 'Worship Scripts', 'Sermon-Series', 'Sermon-Series-Description.txt')
-SERMON_LIST_PATH = os.path.join(REPO, 'Youtube Processing', 'sermon_videos.json')
 TZ = pytz.timezone('America/Los_Angeles')
 FIRST_RELEASE = TZ.localize(datetime(2027, 1, 1, 10))  # a Friday; from then on RELEASE_DAYS
 VIDEOS_DIR = os.path.expanduser('~/Movies/Sermon Backlog')
@@ -66,12 +67,6 @@ RELEASE_HOUR = 10
 CHECKING_TIME = timedelta(hours=24)  # the least time between an upload and its release
 GRAPHICS_ROOT = '~/Library/Mobile Documents/com~apple~CloudDocs/FCCLA/Worship and Sermon Series'
 GIVE_UP_AFTER = 3  # failed tries
-
-
-def service_day(key):
-    """"12-24-25-8pm" -> date(2025, 12, 24)"""
-    month, day, year = key.split('-')[:3]
-    return date(2000 + int(year), int(month), int(day))
 
 
 def save(entries):
@@ -97,35 +92,11 @@ def release_times(entries, now, count):
     return slots
 
 
-def position_for(day, dates):
-    """Where a sermon of `day` goes in a playlist whose items have these service dates
-    (None = unknown). The playlist's own direction is followed, whichever it is."""
-    known = [(i, d) for i, d in enumerate(dates) if d]
-    pairs = list(zip(known, known[1:]))
-    newest_first = sum(a[1] > b[1] for a, b in pairs) >= sum(a[1] < b[1] for a, b in pairs)
-    for i, d in known:
-        if d < day if newest_first else d > day:
-            return i
-    return known[-1][0] + 1 if known else len(dates)
-
-
 def build_description(entry):
     with open(TEMPLATE_PATH, encoding='utf-8') as f:
         text = f.read().strip()
     return (text.replace('YOUTUBE SERVICE LINK', f"https://www.youtube.com/watch?v={entry['stream']}")
             .replace('OW LINK', f"https://www.fccla.org/ows/{entry['key']}"))
-
-
-def playlist(youtube):
-    """[(video id, title)] of the sermon playlist, in order."""
-    out, token = [], None
-    while True:
-        page = youtube.playlistItems().list(part='snippet', playlistId=migrate_videos.YOUTUBE_PLAYLIST_ID,
-                                            maxResults=50, pageToken=token).execute()
-        out += [(i['snippet']['resourceId']['videoId'], i['snippet']['title']) for i in page.get('items', [])]
-        token = page.get('nextPageToken')
-        if not token:
-            return out
 
 
 def as_sermon(text):
@@ -179,23 +150,15 @@ def upload(youtube, entry, path, release):
 
 
 def add_to_playlist(youtube, entry, video_id):
-    with open(SERMON_LIST_PATH, encoding='utf-8') as f:
-        days = {v['id']: service_day(key) for key, videos in json.load(f).items() for v in videos}
-    with open(LIST_PATH, encoding='utf-8') as f:
-        days.update({e['video_id']: service_day(e['key']) for e in json.load(f) if e.get('video_id')})
-    where = position_for(service_day(entry['key']), [days.get(v) for v, _ in playlist(youtube)])
-    snippet = {'playlistId': migrate_videos.YOUTUBE_PLAYLIST_ID, 'position': where,
-               'resourceId': {'kind': 'youtube#video', 'videoId': video_id}}
-    try:
-        youtube.playlistItems().insert(part='snippet', body={'snippet': snippet}).execute()
-    except Exception as e:
-        if 'manualSortRequired' not in str(e):
-            raise
-        # A playlist that sorts itself takes no positions.
-        del snippet['position']
-        youtube.playlistItems().insert(part='snippet', body={'snippet': snippet}).execute()
-        return ['the playlist sorts itself, so it could not be put in its place (set it to Manual in YouTube Studio)']
-    return []
+    if sermon_playlist.place(youtube, video_id, service_day(entry['key'])):
+        entry.pop('unplaced', None)
+        return []
+    entry['unplaced'] = True  # tried again at the next upload
+    return ['the playlist sorts itself, so it could not be put in its place (set it to Manual in YouTube Studio)']
+
+
+def playlist(youtube):
+    return [(video_id, title) for video_id, title, _ in sermon_playlist.items(youtube)]
 
 
 def title_graphic(key):
@@ -387,6 +350,11 @@ def run_upload(entries, drive, youtube, now):
             print(f"{entry['key']} is not in {VIDEOS_DIR}; it will be made again.")
             entry.pop('notes', None)
             del entry['status']
+        elif entry.get('unplaced'):
+            try:
+                add_to_playlist(youtube, entry, entry['video_id'])
+            except Exception as e:  # tried again next time
+                print(f"{entry['key']} is not in its place: {type(e).__name__}: {e}")
     slots = [s for s in release_times(entries, now, PER_RUN) if s <= now + UPLOAD_AHEAD]
     there, lines = {title: v for v, title in playlist(youtube)}, []
     for entry in [e for e in entries if e.get('status') == 'made']:

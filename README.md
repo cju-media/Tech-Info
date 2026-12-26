@@ -343,7 +343,8 @@ The lobby screens loop the videos in the Display Videos Drive folder
 
 `Utilities/Video Migration/migrate_videos.py` (`video_migration.yml`, Mondays
 9:00am Pacific). Cuts the sermon out of the livestream's audio, renders it over
-a still image and uploads it to YouTube (into the sermon playlist). Writes the
+a still image and uploads it to YouTube (into the sermon playlist, in its place by service
+date: `sermon_playlist.py`; keep that playlist's sorting on Manual in YouTube Studio). Writes the
 `last_upload.json` breadcrumb on a successful upload; anything that stops the
 upload dispatches `video_migration_upload_skipped` → iMessage.
 
