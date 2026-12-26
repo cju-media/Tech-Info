@@ -1,0 +1,41 @@
+name: Check Failures
+
+# Texts when an automation keeps failing (Utilities/Alerts/check_failures.py).
+# Started every hour by org.fccla.check-failures on Studio Mini; the cron is a backup.
+on:
+  schedule:
+    - cron: '43 */3 * * *'
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: 'Only show what it would text'
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Look for broken workflows
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PAT: ${{ secrets.PAT }}
+          DRY_RUN: ${{ inputs.dry_run && '1' || '' }}
+        run: python3 -u Utilities/Alerts/check_failures.py
+      - name: Save what was reported
+        if: ${{ !cancelled() }}
+        run: |
+          git add Utilities/Alerts/failure_state.json 2>/dev/null || true
+          bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: Failure alerts"

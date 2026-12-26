@@ -34,6 +34,7 @@ permissions:
 jobs:
   remind:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true') && '1' || '0' }}
       FORCE: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.force == 'true') && '1' || '0' }}

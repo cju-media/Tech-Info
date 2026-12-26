@@ -26,6 +26,7 @@ concurrency:
 jobs:
   push:
     runs-on: [self-hosted, macOS]
+    timeout-minutes: 10
     if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
 
     steps:

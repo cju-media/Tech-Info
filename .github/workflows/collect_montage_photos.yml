@@ -44,6 +44,7 @@ concurrency:
 jobs:
   collect-montage-photos:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     env:
       DRY_RUN: ${{ (github.event_name == 'workflow_dispatch' && github.event.inputs.dry_run == 'true') && '1' || '0' }}
       MAX_ISSUES: ${{ github.event.inputs.max_issues }}

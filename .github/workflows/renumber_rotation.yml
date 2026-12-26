@@ -49,6 +49,7 @@ concurrency:
 jobs:
   renumber-rotation:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     # workflow_run fires on failure too, and there's nothing to place if the
     # upload didn't land. The first clause matters: github.event.workflow_run
     # is null for schedule and workflow_dispatch, so testing the conclusion

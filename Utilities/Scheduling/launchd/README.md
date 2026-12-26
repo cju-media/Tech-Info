@@ -33,6 +33,7 @@ in Los Angeles year round. The cron entries had to list both `17:xx` and
 | `org.fccla.check-timestamps` | `check_timestamps.yml` | daily 6:30am and 8:00pm — corrects the chapter times of a service that just ended |
 | `org.fccla.reminders` | `imessage_notifications.yml` | 7:08, 8:38, 10:08am, 2:08, 3:08, 5:08, 8:08, 9:38pm — the team's reminder texts |
 | `org.fccla.schedule-emails` | `schedule_notifications.yml` | 5:21am to 9:21pm, 7 times a day — the team's schedule emails |
+| `org.fccla.check-failures` | `check_failures.yml` | hourly `:52` — texts if an automation keeps failing |
 | `org.fccla.stream-key` | `check_stream_key.yml` | Sun 8:00am — texts if the ATEM has the wrong stream key |
 
 All of them call the same `dispatch_workflow.py`; they differ only in label,

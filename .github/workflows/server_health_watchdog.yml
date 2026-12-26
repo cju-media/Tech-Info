@@ -15,6 +15,7 @@ concurrency:
 jobs:
   watchdog:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: write
 

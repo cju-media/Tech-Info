@@ -23,6 +23,7 @@ permissions:
 jobs:
   dedupe-events-folder:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
       - name: Checkout repository

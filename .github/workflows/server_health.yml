@@ -12,6 +12,7 @@ concurrency:
 jobs:
   poll:
     runs-on: [self-hosted, macOS]
+    timeout-minutes: 10
     permissions:
       contents: write
 

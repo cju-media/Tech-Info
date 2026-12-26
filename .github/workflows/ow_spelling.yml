@@ -36,7 +36,7 @@ jobs:
           python-version: '3.12'
 
       - name: Check and correct
-        timeout-minutes: 6
+        timeout-minutes: 10
         env:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PAT: ${{ secrets.PAT }}

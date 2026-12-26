@@ -29,6 +29,7 @@ on:
 jobs:
   run-imessages:
     runs-on: [self-hosted, macOS]
+    timeout-minutes: 15
 
     permissions:
       contents: write

@@ -37,6 +37,7 @@ concurrency:
 jobs:
   link:
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     env:
       APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
     steps:
