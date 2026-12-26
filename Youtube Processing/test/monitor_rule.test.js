@@ -36,8 +36,29 @@ test("Sunday service: waits for YouTube, ignores the ATEM", () => {
     r.setYoutubeLive(true);
     r.setYoutubeLive(true);
     assert.deepStrictEqual(calls, ["live"]);
-    r.setAtemLive(false);
+    r.setAtemLive(false); // the ATEM stops; YouTube still says live for a while
+    assert.deepStrictEqual(calls, ["live", "ended"]);
+    r.check();
+    r.setYoutubeLive(false);
+    assert.deepStrictEqual(calls, ["live", "ended"]);
+});
+
+test("Sunday service: YouTube ending first does not end it, the ATEM stopping does", () => {
+    const { r, calls } = setup(27, "10:25:00");
+    r.setAtemLive(true);
+    r.setYoutubeLive(true);
+    r.setYoutubeLive(false);
+    r.at("13:00:00");
     assert.deepStrictEqual(calls, ["live"]);
+    r.setAtemLive(false);
+    assert.deepStrictEqual(calls, ["live", "ended"]);
+    r.setAtemLive(true); // the next event
+    assert.deepStrictEqual(calls, ["live", "ended", "live"]);
+});
+
+test("Sunday service with the main ATEM never reached: goes by YouTube alone", () => {
+    const { r, calls } = setup(27, "10:25:00");
+    r.setYoutubeLive(true);
     r.setYoutubeLive(false);
     assert.deepStrictEqual(calls, ["live", "ended"]);
 });
@@ -85,18 +106,6 @@ test("1 PM: a service that runs over stays up until the ATEM stops", () => {
     assert.deepStrictEqual(calls, ["live"]);
     r.setAtemLive(false);
     assert.deepStrictEqual(calls, ["live", "ended"]);
-});
-
-test("1 PM: an ATEM left streaming after the service does not come back on", () => {
-    const { r, calls } = setup(27, "10:25:00");
-    r.setAtemLive(true);
-    r.setYoutubeLive(true);
-    r.setYoutubeLive(false);
-    r.at("13:00:00");
-    assert.deepStrictEqual(calls, ["live", "ended"]);
-    r.setAtemLive(false);
-    r.setAtemLive(true); // the next event
-    assert.deepStrictEqual(calls, ["live", "ended", "live"]);
 });
 
 test("1 PM: an event that started streaming at 12:45, not on YouTube, is shown", () => {

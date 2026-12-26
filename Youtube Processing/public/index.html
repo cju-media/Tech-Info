@@ -347,8 +347,9 @@
                 Switch automatically when the stream starts and ends
             </label>
             <p style="margin-top: 0; font-size: 12px; color: #888;">
-                Sundays 8 AM to 1 PM it follows the YouTube stream. At any other time it
-                follows the main ATEM's own stream, wherever that goes.
+                Sundays 8 AM to 1 PM it fades to the live input when YouTube goes live. At any
+                other time, when the main ATEM starts streaming, wherever that goes. It always
+                fades back when the main ATEM stops.
             </p>
             <div class="input-row">
                 <button class="btn-set" onclick="setAtemConfig()">Save</button>
@@ -541,7 +542,7 @@
             main.innerText = 'Main ATEM: ' + (st.streamAtemConnected
                 ? (st.streamAtemStreaming ? 'streaming' : 'not streaming')
                 : 'not connected' + (st.streamAtemError ? `: ${st.streamAtemError}` : ''))
-                + ` | now following ${st.monitorFollows === 'youtube' ? 'YouTube' : 'the main ATEM'}`;
+                + ` | start follows ${st.monitorFollows === 'youtube' ? 'YouTube' : 'the main ATEM'}`;
             main.style.color = st.streamAtemConnected ? '#4caf50' : '#e57373';
             if (!atemFormFilled) {
                 // Fill once so a status update never overwrites what's being typed.

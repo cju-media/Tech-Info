@@ -61,17 +61,21 @@ Additionally, the server constantly queries the YouTube API. When it detects tha
 
 ## Sanctuary Monitor ATEM
 
-The server also drives the **Sanctuary Monitor ATEM** (an ATEM Mini, Bonjour name `ATEM-AVA-7c2e0d0cc256.local`, normally `192.168.112.31`). It switches program to input **2 (PROG)** when we go live and back to input **1 (BALC)** when that ends. What counts as live depends on the time (Pacific):
+The server also drives the **Sanctuary Monitor ATEM** (an ATEM Mini, Bonjour name `ATEM-AVA-7c2e0d0cc256.local`, normally `192.168.112.31`). It fades program to input **2 (PROG)** when we go live and back to input **1 (BALC)** when the main ATEM (`192.168.112.23`) stops streaming. What counts as going live depends on the time (Pacific):
 
-- **Sundays 8 AM to 1 PM:** the YouTube stream. The ATEM starting to stream doesn't move the monitor. This rides on the same YouTube poll as the timer, so a switch can lag by up to about a minute.
-- **Any other time:** the main ATEM's own stream (`192.168.112.23`), wherever it goes, so events that aren't on our YouTube channel show on the monitor too. The switch is immediate. The main ATEM is only read, never changed.
+- **Sundays 8 AM to 1 PM:** the YouTube stream going live. The ATEM starting to stream doesn't move the monitor. This rides on the same YouTube poll as the timer, so it can lag by up to about a minute.
+- **Any other time:** the main ATEM starting to stream, wherever it goes, so events that aren't on our YouTube channel show on the monitor too. This is immediate.
 
-It only switches when that answer changes, so a manual change on the monitor is left alone until the next start or end. At the edges of the Sunday window:
+The switch back is always the main ATEM stopping, because YouTube runs behind the room. The main ATEM is only read, never changed.
+
+Both switches are AUTO transitions: the server sets the monitor ATEM's transition to Mix, puts the input in preview and presses AUTO. The fade lasts as long as the rate set on that ATEM. If someone's transition is already running, it waits for that to finish.
+
+It only switches on those starts and ends, so a manual change on the monitor is left alone until the next one. At the edges of the Sunday window:
 
 - **8 AM:** if the ATEM is already streaming but YouTube isn't live yet, the monitor goes back to input 1 until YouTube is.
-- **1 PM:** a stream still running stays up until the ATEM stops. An ATEM stream that never went to YouTube is shown from 1 PM. One left running after its YouTube service ended is not.
+- **1 PM:** a stream still running stays up until the ATEM stops. An ATEM stream that never went to YouTube is shown from 1 PM.
 
-Losing contact with YouTube or the main ATEM changes nothing by itself. If the monitor is unreachable when a switch is due, the switch is sent once it reconnects.
+Losing contact with YouTube or the main ATEM changes nothing by itself. (If the server has never reached the main ATEM, it goes by YouTube ending instead.) If the monitor is unreachable when a switch is due, the switch is sent once it reconnects.
 
 Settings → *Sanctuary Monitor ATEM* shows both connections and which source is being followed, lets you change the addresses, inputs and auto-switch, and has two test buttons. If the monitor's Bonjour name won't resolve, the server uses `atemFallbackIp` from `osc_config.json`. Code: `monitor_rule.js` (when) and `atem_monitor.js` (the ATEMs); tests: `npm test`.
 

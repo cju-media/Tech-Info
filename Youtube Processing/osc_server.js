@@ -29,8 +29,8 @@ const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
 
-// Sanctuary Monitor ATEM: program feed while live, balcony otherwise. "Live" means
-// YouTube on Sundays 8 AM to 1 PM and the main ATEM at any other time (monitor_rule.js).
+// Sanctuary Monitor ATEM: fades to the program feed when we go live, and back to the
+// balcony when the main ATEM stops streaming. See monitor_rule.js for what "live" means.
 const atemMonitor = new AtemMonitor({ onChange: sendAtemStatus });
 const monitorRule = new MonitorRule({
     onLive: (reason) => atemMonitor.streamWentLive(reason).catch(console.error),

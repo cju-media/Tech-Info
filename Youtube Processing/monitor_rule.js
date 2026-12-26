@@ -1,8 +1,11 @@
 // Decides when the Sanctuary Monitor shows the stream feed.
 //
-//   Sundays 8 AM to 1 PM Pacific: while the YouTube stream is live.
-//   Any other time:               while the main ATEM itself is streaming,
-//                                 wherever it streams to.
+//   Starts, Sundays 8 AM to 1 PM Pacific: when the YouTube stream goes live.
+//   Starts, any other time:               when the main ATEM itself goes live,
+//                                         wherever it streams to.
+//   Ends, always:                         when the main ATEM stops streaming.
+//                                         YouTube runs behind the room, so it
+//                                         would hold the feed up too long.
 //
 // It calls onLive() / onEnded() only when the answer changes, so a manual change
 // on the monitor is left alone until the next start or end. This file only
@@ -56,18 +59,27 @@ class MonitorRule {
     check() {
         if (this.atemLive && this.youtubeLive) this.atemStreamWasOnYoutube = true;
 
-        const source = this.source();
-        const live = source === "youtube" ? this.youtubeLive : this.atemLive;
-        if (live === null || live === this.showing) return;
+        const onYoutubeTime = this.source() === "youtube";
+        if (this.showing) {
+            const reason = this.endReason(onYoutubeTime);
+            if (!reason) return;
+            this.showing = false;
+            this.onEnded(reason);
+        } else if (onYoutubeTime ? this.youtubeLive && this.atemLive !== false : this.atemLive) {
+            // (YouTube can say "live" for a while after the ATEM has stopped.)
+            this.showing = true;
+            this.onLive(onYoutubeTime ? "YouTube is live" : "main ATEM is streaming");
+        }
+    }
 
-        // The service is over on YouTube but the ATEM was left streaming: don't
-        // bring the feed back when 1 PM comes.
-        if (live && source === "atem" && this.atemStreamWasOnYoutube && !this.youtubeLive) return;
-
-        this.showing = live;
-        const name = source === "youtube" ? "YouTube stream" : "main ATEM stream";
-        if (live) this.onLive(`${name} is live`);
-        else this.onEnded(`${name} is not live`);
+    endReason(onYoutubeTime) {
+        if (this.atemLive === false) return "main ATEM stopped streaming";
+        if (this.youtubeLive !== false) return null;
+        // Never heard from the main ATEM: YouTube is all there is to go by.
+        if (this.atemLive === null) return "YouTube stream ended";
+        // 8 AM came with the ATEM already streaming but not on YouTube yet.
+        if (onYoutubeTime && !this.atemStreamWasOnYoutube) return "waiting for YouTube to go live";
+        return null;
     }
 }
 

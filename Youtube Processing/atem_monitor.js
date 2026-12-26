@@ -29,6 +29,14 @@ const STREAM_ON_AIR = 4;
 
 const RECONNECT_CHECK_MS = 30000;
 
+// AUTO fades. MIX and BACKGROUND are atem-connection's TransitionStyle.MIX and
+// TransitionSelection.Background.
+const MIX = 0;
+const BACKGROUND = 1;
+const COMMAND_TIMEOUT_MS = 3000;
+const FADE_TIMEOUT_MS = 12000; // the ATEM's longest fade is about 10 seconds
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+
 // Keeps a connection to one ATEM open.
 class AtemLink {
     constructor(options = {}) {
@@ -147,6 +155,9 @@ class AtemMonitor extends AtemLink {
         this.idleInput = DEFAULTS.atemIdleInput;
         this.enabled = DEFAULTS.atemAutoSwitch;
         this.pendingInput = null;
+        this.pollMs = options.pollMs || 100;
+        this.fadeTimeoutMs = options.fadeTimeoutMs || FADE_TIMEOUT_MS;
+        this._fading = null;
     }
 
     configure(cfg = {}) {
@@ -180,7 +191,7 @@ class AtemMonitor extends AtemLink {
     }
 
     _onConnected() {
-        if (this.pendingInput !== null) this._send(this.pendingInput).catch(() => {});
+        if (this.pendingInput !== null) this._sendPending().catch(() => {});
     }
 
     streamWentLive(reason = "stream went live") {
@@ -194,7 +205,7 @@ class AtemMonitor extends AtemLink {
     // force: send even with auto-switch off (the manual test buttons in Settings).
     async switchTo(input, reason, { force = false } = {}) {
         if ((!this.enabled && !force) || !this.host) return false;
-        this.log.log(`${this.name}: ${reason}, switching program to input ${input}.`);
+        this.log.log(`${this.name}: ${reason}, fading program to input ${input}.`);
         this.pendingInput = input;
         if (!this.connected) {
             this.log.log(`${this.name}: not connected yet; will switch as soon as it connects.`);
@@ -202,23 +213,68 @@ class AtemMonitor extends AtemLink {
             this.onChange();
             return false;
         }
-        return this._send(input);
+        return this._sendPending();
     }
 
-    async _send(input) {
-        try {
-            await this.atem.changeProgramInput(input);
-            if (this.pendingInput === input) this.pendingInput = null;
-            this.lastError = null;
-            this.log.log(`${this.name}: program is now input ${input}.`);
-            return true;
-        } catch (e) {
-            this.lastError = `Switch to input ${input} failed: ${e.message || e}`;
-            this.log.error(`${this.name}: ${this.lastError}`);
-            return false;
-        } finally {
-            this.onChange();
+    // One fade at a time. If another switch is asked for during a fade, it follows.
+    _sendPending() {
+        if (!this._fading) {
+            this._fading = this._fadeToPending().finally(() => { this._fading = null; });
         }
+        return this._fading;
+    }
+
+    async _fadeToPending() {
+        let ok = false;
+        while (this.pendingInput !== null && this.connected) {
+            let input = this.pendingInput;
+            try {
+                // Setting preview during someone else's transition would change what it fades to.
+                await this._until(() => !this._me().transitionPosition?.inTransition, "a transition is still running");
+                input = this.pendingInput;
+                if (this._me().programInput !== input) {
+                    await this._command(this.atem.setTransitionStyle({ nextStyle: MIX, nextSelection: [BACKGROUND] }));
+                    await this._command(this.atem.changePreviewInput(input));
+                    await this._command(this.atem.autoTransition());
+                    await this._until(() => this._me().programInput === input && !this._me().transitionPosition?.inTransition,
+                        "the fade did not finish");
+                }
+                this.lastError = null;
+                this.log.log(`${this.name}: program is now input ${input}.`);
+                ok = true;
+            } catch (e) {
+                this.lastError = `Switch to input ${input} failed: ${e.message || e}`;
+                this.log.error(`${this.name}: ${this.lastError}`);
+                ok = false;
+                if (!this.connected) break; // still pending: sent on reconnect
+            }
+            if (this.pendingInput === input) this.pendingInput = null;
+        }
+        this.onChange();
+        return ok;
+    }
+
+    _me() {
+        const me = this.connected ? this.atem?.state?.video?.mixEffects?.[0] : null;
+        if (!me) throw new Error("connection lost");
+        return me;
+    }
+
+    async _until(done, problem) {
+        const deadline = Date.now() + this.fadeTimeoutMs;
+        while (!done()) {
+            if (Date.now() > deadline) throw new Error(problem);
+            await sleep(this.pollMs);
+        }
+    }
+
+    // A command sent as the connection drops may never be answered.
+    async _command(sent) {
+        let timer;
+        const timeout = new Promise((_, reject) => {
+            timer = setTimeout(() => reject(new Error("no answer from the ATEM")), COMMAND_TIMEOUT_MS);
+        });
+        try { await Promise.race([sent, timeout]); } finally { clearTimeout(timer); }
     }
 }
 
