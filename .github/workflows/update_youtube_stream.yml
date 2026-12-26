@@ -4,10 +4,10 @@ on:
   # No standalone hourly cron here: "Generate YouTube Description" already runs
   # hourly via its own chain off "Check Worship Scripts", so the workflow_run
   # trigger below already fires this job roughly every hour without a separate poll.
-  # Also chained off "Service Titles Checker" so a freshly generated title is
-  # pushed as soon as it lands, not up to an hour later.
+  # That one also runs right after "Service Titles Checker", so a new title is pushed
+  # within a minute or two. Not chained off both: each check then ran this twice.
   workflow_run:
-    workflows: ["Generate YouTube Description", "Service Titles Checker"]
+    workflows: ["Generate YouTube Description"]
     types:
       - completed
   push:
@@ -25,7 +25,9 @@ on:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Never cut off a run: it may have changed YouTube and not yet saved that it did.
+  # One that arrives meanwhile waits; only the newest of those is kept.
+  cancel-in-progress: false
 
 jobs:
   update-youtube:
@@ -71,7 +73,9 @@ jobs:
           GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
         run: cd "Youtube Processing" && python update_youtube_stream.py
 
+      # Even after a failure: it records which streams were already updated.
       - name: Commit and push regenerated content + push-state
+        if: ${{ !cancelled() }}
         run: |
           # The push-state, plus anything regenerate_worship_content() produced
           # this run (so the next run doesn't re-run Gemini for the same OW).

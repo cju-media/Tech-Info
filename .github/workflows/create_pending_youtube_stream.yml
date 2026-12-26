@@ -5,18 +5,20 @@ on:
   # YouTube Description" already runs hourly via its own chain off "Check
   # Worship Scripts", so this fires roughly every hour without a separate
   # poll, right after title.txt/Description.txt have had a chance to catch
-  # up for the week. Also chained off "Service Titles Checker" (the other,
-  # independent hourly cron) so a pending stream is created as soon as
-  # whichever of title/description finishes last, not up to an hour later.
+  # up for the week. That one also runs right after "Service Titles
+  # Checker", so nothing waits for the hour. Not chained off both: each check
+  # then ran this twice.
   workflow_run:
-    workflows: ["Generate YouTube Description", "Service Titles Checker"]
+    workflows: ["Generate YouTube Description"]
     types:
       - completed
   workflow_dispatch:
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Never cut off a run: it may have changed YouTube and not yet saved that it did.
+  # One that arrives meanwhile waits; only the newest of those is kept.
+  cancel-in-progress: false
 
 jobs:
   create-pending-stream:
@@ -61,7 +63,9 @@ jobs:
           GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
         run: python "Youtube Processing/create_pending_stream.py"
 
+      # Even after a failure: it records a stream that was already created.
       - name: Commit and push cleanup
+        if: ${{ !cancelled() }}
         run: |
           git add -A "Youtube Processing/pending_stream" || true
           # Breadcrumb create_youtube_stream.py writes when a broadcast is created (dashboard reads it).
