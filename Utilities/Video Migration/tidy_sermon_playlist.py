@@ -12,6 +12,7 @@ import json
 import os
 import re
 import sys
+import time
 from bisect import bisect_left
 from datetime import date, datetime, timedelta
 
@@ -25,6 +26,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 DATES_PATH = os.path.join(HERE, 'sermon_dates.json')
 TZ = pytz.timezone('America/Los_Angeles')
 STREAM_MINUTES = 45
+MOST_AT_ONCE = 10  # on the daily run; more changes than this looks like a fault
 MONTHS = 'January February March April May June July August September October November December'.split()
 
 
@@ -48,7 +50,8 @@ def written_dates(text):
 
 
 def is_stream(video):
-    return minutes(video['contentDetails'].get('duration')) >= STREAM_MINUTES
+    """Long and streamed live. Anything else is left in the playlist."""
+    return 'liveStreamingDetails' in video and minutes(video['contentDetails'].get('duration')) >= STREAM_MINUTES
 
 
 def sermon_date(video, ranks, streams, overrides):
@@ -169,6 +172,9 @@ def main():
         print(f"  {row['date']}  {row['title']}  -> {to + 1}")
     if os.environ.get('APPLY') != 'true':
         return 0
+    if os.environ.get('DAILY') == 'true' and len(remove) + len(todo) > MOST_AT_ONCE:
+        print('Too many changes for a daily run. Check them, then run it by hand with "apply".')
+        return 1
     for row in remove:
         youtube.playlistItems().delete(id=row['item']).execute()
         print(f"Removed {row['id']}  {row['title']}")
@@ -177,8 +183,11 @@ def main():
             'playlistId': sermon_playlist.PLAYLIST_ID, 'position': to,
             'resourceId': {'kind': 'youtube#video', 'videoId': row['id']}}}).execute()
         print(f"Moved {row['id']} to {to + 1}")
-    there = [v for v, _, _ in sermon_playlist.items(youtube)]
-    right = there == [r['id'] for r in after]
+    for _ in range(6):  # YouTube takes a moment to show the changes
+        right = [v for v, _, _ in sermon_playlist.items(youtube)] == [r['id'] for r in after]
+        if right:
+            break
+        time.sleep(20)
     print('The playlist is as planned.' if right else 'The playlist is NOT as planned.')
     return 0 if right else 1
 
