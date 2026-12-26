@@ -1,4 +1,5 @@
-"""The sermon playlist on YouTube, kept in order of service date.
+"""The sermon playlist on YouTube, kept in order of service date. It holds the livestreams
+too, each below its sermon.
 
 The playlist must be set to Manual sorting in YouTube Studio: one that sorts itself takes
 no positions, and one set to Manual puts a video added without a position at the end.
@@ -8,7 +9,7 @@ import os
 from datetime import date
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-SERMON_LIST_PATH = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'Youtube Processing', 'sermon_videos.json')
+LISTS = os.path.join(os.path.dirname(os.path.dirname(HERE)), 'Youtube Processing')
 BACKLOG_PATH = os.path.join(HERE, 'sermon_backlog.json')  # until it is done and deleted
 PLAYLIST_ID = 'PLGtiSp5WvUc9v95hvMCERRUvWBXJJsGrP'
 
@@ -30,36 +31,45 @@ def items(youtube):
             return out
 
 
-def position_for(day, dates):
-    """Where a sermon of `day` goes in a playlist whose items have these service dates
-    (None = unknown). The playlist's own direction is followed, whichever it is."""
-    known = [(i, d) for i, d in enumerate(dates) if d]
-    pairs = list(zip(known, known[1:]))
-    newest_first = sum(a[1] > b[1] for a, b in pairs) >= sum(a[1] < b[1] for a, b in pairs)
-    for i, d in known:
-        if d < day if newest_first else d > day:
-            return i
-    return known[-1][0] + 1 if known else len(dates)
+def position_for(rank, ranks):
+    """Where an item of `rank` goes among items of these ranks (None = unknown): the place
+    that leaves the fewest of them on the wrong side, as some may be out of order. The
+    playlist's own direction is followed, whichever it is."""
+    known = [r for r in ranks if r]
+    newest_first = sum(a > b for a, b in zip(known, known[1:])) >= sum(a < b for a, b in zip(known, known[1:]))
+    first = (lambda r: r > rank) if newest_first else (lambda r: r < rank)
+    last = (lambda r: r < rank) if newest_first else (lambda r: r > rank)
+    wrong = best = sum(first(r) for r in known)  # at the very top
+    where = 0
+    for i, r in enumerate(ranks):
+        if r:
+            wrong += last(r) - first(r)
+        if wrong < best:
+            best, where = wrong, i + 1
+    return where
 
 
-def known_days():
-    """{video id: service date} of the sermons on the website, and the backlog's not yet public."""
-    with open(SERMON_LIST_PATH, encoding='utf-8') as f:
-        days = {v['id']: service_day(key) for key, videos in json.load(f).items() for v in videos}
+def known_ranks():
+    """{video id: (service date, 1 for a sermon or 0 for a livestream)}, so that a sermon
+    comes above its own service. The backlog's sermons aren't on the website's list yet."""
+    ranks = {}
+    for name, kind in (('service_streams.json', 0), ('sermon_videos.json', 1)):
+        with open(os.path.join(LISTS, name), encoding='utf-8') as f:
+            ranks.update({v['id']: (service_day(key), kind) for key, videos in json.load(f).items() for v in videos})
     if os.path.exists(BACKLOG_PATH):
         with open(BACKLOG_PATH, encoding='utf-8') as f:
-            days.update({e['video_id']: service_day(e['key']) for e in json.load(f) if e.get('video_id')})
-    return days
+            ranks.update({e['video_id']: (service_day(e['key']), 1) for e in json.load(f) if e.get('video_id')})
+    return ranks
 
 
 def place(youtube, video_id, day):
     """Put a video in its place by service date, adding it if it isn't in the playlist.
     Returns whether it is in its place: False if the playlist sorts itself, and then it is
     only added."""
-    days, there = known_days(), items(youtube)
+    ranks, there = known_ranks(), items(youtube)
     now_at = next((i for i, item in enumerate(there) if item[0] == video_id), None)
     others = [item for item in there if item[0] != video_id]
-    where = position_for(day, [days.get(item[0]) for item in others])
+    where = position_for((day, 1), [ranks.get(item[0]) for item in others])
     if now_at == where:
         return True
     snippet = {'playlistId': PLAYLIST_ID, 'position': where, 'resourceId': {'kind': 'youtube#video', 'videoId': video_id}}

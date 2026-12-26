@@ -1,0 +1,43 @@
+name: Tidy Sermon Playlist
+
+# Lists the sermon playlist, and with "apply" takes the full streams out and puts the sermons
+# in order of service date (see Utilities/Video Migration/tidy_sermon_playlist.py). The report
+# artifact holds the playlist as it was before.
+on:
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: 'Change the playlist (unchecked = only list what would change)'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+
+jobs:
+  tidy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -q google-api-python-client google-auth google-auth-oauthlib pytz requests
+      - name: Test
+        run: cd "Utilities/Video Migration" && python -m unittest test_tidy_sermon_playlist
+      - name: List or tidy
+        env:
+          YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
+          APPLY: ${{ inputs.apply }}
+          REPORT_PATH: ${{ runner.temp }}/sermon_playlist_before.json
+        run: python -u "Utilities/Video Migration/tidy_sermon_playlist.py"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: sermon-playlist-before
+          path: ${{ runner.temp }}/sermon_playlist_before.json
+          retention-days: 90

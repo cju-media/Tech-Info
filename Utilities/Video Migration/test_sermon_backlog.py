@@ -31,34 +31,44 @@ class BacklogTest(unittest.TestCase):
         more = b.release_times([{'release': s.isoformat()} for s in first], FRIDAY, 2)
         self.assertEqual([f'{s:%a %d}' for s in more], ['Tue 12', 'Thu 14'])
 
-    def test_moves_a_sermon_once_the_playlist_allows_it(self):
-        ids = {'1-25-26': 'new', '1-18-26': 'mid', '1-4-26': 'old'}
+    def test_moves_or_adds_a_sermon(self):
         rows = [{'id': 'i-' + v, 'snippet': {'title': v, 'resourceId': {'videoId': v}}} for v in ('x', 'new', 'mid', 'old')]
         youtube = mock.MagicMock()
         youtube.playlistItems().list().execute.return_value = {'items': rows}
-        days = {v: b.service_day(k) for k, v in ids.items()}
-        entry = {'key': '1-11-26', 'title': 'T', 'stream': 's', 'status': 'done', 'video_id': 'x', 'unplaced': True}
-        with mock.patch.object(p, 'known_days', return_value=days):
+        ranks = {'new': (date(2026, 1, 25), 1), 'mid': (date(2026, 1, 18), 1), 'old': (date(2026, 1, 4), 1)}
+        with mock.patch.object(p, 'known_ranks', return_value=ranks):
             youtube.playlistItems().update().execute.side_effect = OSError('manualSortRequired')
-            self.assertEqual(len(b.add_to_playlist(youtube, entry, 'x')), 1)
-            self.assertTrue(entry['unplaced'])
+            self.assertFalse(p.place(youtube, 'x', date(2026, 1, 11)))
             youtube.playlistItems().update().execute.side_effect = None
-            self.assertEqual(b.add_to_playlist(youtube, entry, 'x'), [])
-            self.assertNotIn('unplaced', entry)
+            self.assertTrue(p.place(youtube, 'x', date(2026, 1, 11)))
             body = youtube.playlistItems().update.call_args[1]['body']
             self.assertEqual((body['id'], body['snippet']['position']), ('i-x', 2))
             youtube.playlistItems().insert.assert_not_called()
-            # A new Sunday's goes on top of a newest-first list.
             self.assertTrue(p.place(youtube, 'sunday', date(2026, 12, 27)))
-            self.assertEqual(youtube.playlistItems().insert.call_args[1]['body']['snippet']['position'], 1)
+            self.assertEqual(youtube.playlistItems().insert.call_args[1]['body']['snippet']['position'], 0)
 
     def test_place_in_the_playlist(self):
-        d = lambda n: date(2026, 1, n)
+        d = lambda n, kind=1: (date(2026, 1, n), kind)
         self.assertEqual(p.position_for(d(5), [d(9), None, d(7), d(3)]), 3)  # newest first
         self.assertEqual(p.position_for(d(5), [d(3), d(7), d(9)]), 1)        # oldest first
         self.assertEqual(p.position_for(d(1), [d(9), d(7)]), 2)
         self.assertEqual(p.position_for(d(20), [d(9), d(7)]), 0)
         self.assertEqual(p.position_for(d(1), []), 0)
+        # Above its own livestream, and not misled by a new one left at the end.
+        self.assertEqual(p.position_for(d(5), [d(9), d(9, 0), d(5, 0), d(3), d(20)]), 2)
+        # Nor by an old one near the top.
+        self.assertEqual(p.position_for(d(5), [d(9), d(1), d(8), d(7), d(3)]), 4)
+
+    def test_every_backlog_sermon_goes_above_its_own_service(self):
+        """In the playlist as it is: each livestream below its sermon, newest first."""
+        ranks = p.known_ranks()
+        order = sorted(ranks, key=ranks.get, reverse=True)
+        with open(b.LIST_PATH, encoding='utf-8') as f:
+            for e in json.load(f):
+                there = [v for v in order if v not in (e.get('video_id'),)]
+                day = b.service_day(e['key'])
+                below = there[p.position_for((day, 1), [ranks[v] for v in there])]
+                self.assertEqual(ranks[below], (day, 0), e['key'])
 
     def run_backlog(self, entries, mode, now, **patches):
         """Runs main() on a list of its own. Returns (the list after, the pause asked for, the texts)."""
