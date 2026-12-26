@@ -325,6 +325,37 @@
                 placing a timing and it appearing in the recorded video. Increase if timings
                 land too early in the video, decrease (or use a negative value) if too late.
             </p>
+
+            <h3 style="margin: 20px 0 8px;">Sanctuary Monitor ATEM</h3>
+            <p id="atemStatusLine" style="margin-top: 0; font-size: 12px; color: #888;">Status: unknown</p>
+            <p id="streamAtemStatusLine" style="margin-top: 0; font-size: 12px; color: #888;">Main ATEM: unknown</p>
+            <label class="config-label">Monitor ATEM Address (Bonjour name or IP)</label>
+            <div class="input-row">
+                <input type="text" id="atemHostInput" placeholder="ATEM-AVA-7c2e0d0cc256.local" />
+            </div>
+            <label class="config-label">Main ATEM Address (the one that streams)</label>
+            <div class="input-row">
+                <input type="text" id="streamAtemHostInput" placeholder="192.168.112.23" />
+            </div>
+            <label class="config-label">Input while live / after the stream ends</label>
+            <div class="input-row">
+                <input type="number" id="atemLiveInput" placeholder="2" min="1" step="1" />
+                <input type="number" id="atemIdleInput" placeholder="1" min="1" step="1" />
+            </div>
+            <label class="config-label" style="display: flex; align-items: center; gap: 8px;">
+                <input type="checkbox" id="atemAutoSwitchInput" style="width: auto;" />
+                Switch automatically when the stream starts and ends
+            </label>
+            <p style="margin-top: 0; font-size: 12px; color: #888;">
+                Sundays 8 AM to 1 PM it fades to the live input when YouTube goes live. At any
+                other time, when the main ATEM starts streaming, wherever that goes. It always
+                fades back when the main ATEM stops.
+            </p>
+            <div class="input-row">
+                <button class="btn-set" onclick="setAtemConfig()">Save</button>
+                <button class="btn-set" onclick="atemSwitch('live')">Test: Live input</button>
+                <button class="btn-set" onclick="atemSwitch('idle')">Test: Ended input</button>
+            </div>
         </div>
     </div>
 
@@ -479,6 +510,50 @@
                 closeConfigModal();
             }
         }
+
+        function setAtemConfig() {
+            socket.emit('setAtemConfig', {
+                atemHost: document.getElementById('atemHostInput').value,
+                streamAtemHost: document.getElementById('streamAtemHostInput').value,
+                atemLiveInput: document.getElementById('atemLiveInput').value,
+                atemIdleInput: document.getElementById('atemIdleInput').value,
+                atemAutoSwitch: document.getElementById('atemAutoSwitchInput').checked
+            });
+        }
+
+        function atemSwitch(which) {
+            socket.emit('atemSwitch', which);
+        }
+
+        let atemFormFilled = false;
+        socket.on('atemStatus', (st) => {
+            let line;
+            if (st.atemConnected) {
+                line = `Connected (${st.atemAddress}), program on input ${st.atemProgramInput}`;
+            } else {
+                line = 'Not connected' + (st.atemError ? `: ${st.atemError}` : '');
+            }
+            if (st.atemPendingInput !== null) line += ` (switch to input ${st.atemPendingInput} waiting)`;
+            if (!st.atemAutoSwitch) line += ' | auto-switch off';
+            const el = document.getElementById('atemStatusLine');
+            el.innerText = 'Status: ' + line;
+            el.style.color = st.atemConnected ? '#4caf50' : '#e57373';
+            const main = document.getElementById('streamAtemStatusLine');
+            main.innerText = 'Main ATEM: ' + (st.streamAtemConnected
+                ? (st.streamAtemStreaming ? 'streaming' : 'not streaming')
+                : 'not connected' + (st.streamAtemError ? `: ${st.streamAtemError}` : ''))
+                + ` | start follows ${st.monitorFollows === 'youtube' ? 'YouTube' : 'the main ATEM'}`;
+            main.style.color = st.streamAtemConnected ? '#4caf50' : '#e57373';
+            if (!atemFormFilled) {
+                // Fill once so a status update never overwrites what's being typed.
+                document.getElementById('atemHostInput').value = st.atemHost;
+                document.getElementById('streamAtemHostInput').value = st.streamAtemHost;
+                document.getElementById('atemLiveInput').value = st.atemLiveInput;
+                document.getElementById('atemIdleInput').value = st.atemIdleInput;
+                document.getElementById('atemAutoSwitchInput').checked = st.atemAutoSwitch;
+                atemFormFilled = true;
+            }
+        });
 
         function nextTiming() {
             socket.emit('nextTiming');
