@@ -1,9 +1,14 @@
 name: Tidy Sermon Playlist
 
-# Lists the sermon playlist, and with "apply" takes the full streams out and puts the sermons
+# Something outside this repo adds each week's full stream to the sermon playlist. Every day
+# this takes it out again (of the playlist only) and keeps the sermons in order.
+#
+# By hand it lists the sermon playlist, and with "apply" takes the full streams out and puts the sermons
 # in order of service date (see Utilities/Video Migration/tidy_sermon_playlist.py). The report
 # artifact holds the playlist as it was before.
 on:
+  schedule:
+    - cron: '17 17 * * *'  # 9:17am PST / 10:17am PDT
   workflow_dispatch:
     inputs:
       apply:
@@ -32,7 +37,8 @@ jobs:
       - name: List or tidy
         env:
           YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
-          APPLY: ${{ inputs.apply }}
+          APPLY: ${{ github.event_name == 'schedule' || inputs.apply }}
+          DAILY: ${{ github.event_name == 'schedule' }}
           REPORT_PATH: ${{ runner.temp }}/sermon_playlist_before.json
         run: python -u "Utilities/Video Migration/tidy_sermon_playlist.py"
       - uses: actions/upload-artifact@v4

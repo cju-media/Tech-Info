@@ -27,6 +27,12 @@ class TidyTest(unittest.TestCase):
             self.assertEqual(now, after)
             self.assertEqual([r['date'] for r in now], sorted((r['date'] for r in rows), reverse=True))
 
+    def test_only_a_long_live_video_is_a_full_stream(self):
+        long, short = {'duration': 'PT1H50M'}, {'duration': 'PT16M'}
+        self.assertTrue(t.is_stream({'contentDetails': long, 'liveStreamingDetails': {}}))
+        self.assertFalse(t.is_stream({'contentDetails': long}))
+        self.assertFalse(t.is_stream({'contentDetails': short, 'liveStreamingDetails': {}}))
+
     def test_dates(self):
         self.assertEqual(t.written_dates('Epiphany 5 - 2/1/26, March 24, 2024'), [date(2024, 3, 24), date(2026, 2, 1)])
         self.assertEqual(t.minutes('PT1H2M30S'), 62.5)
