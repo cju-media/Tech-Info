@@ -30,8 +30,9 @@ jobs:
       - name: Check poller freshness
         env:
           # raw Gist URL comes from Utilities/dashboard/server-health-config.json
-          # optional override; defaults to Cameron in team_emails.json
+          # optional override; defaults to Cameron in the team contacts
           HEALTH_ALERT_EMAIL: ${{ vars.HEALTH_ALERT_EMAIL }}
+          TEAM_CONTACTS_JSON: ${{ secrets.TEAM_CONTACTS_JSON }}
           SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           SMTP_SERVER: ${{ secrets.SMTP_SERVER || 'smtp.gmail.com' }}

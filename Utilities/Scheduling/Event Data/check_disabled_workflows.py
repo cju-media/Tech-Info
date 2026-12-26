@@ -4,18 +4,16 @@ import urllib.request
 import datetime
 import subprocess
 
+import team_contacts
+
 REPO = "cju-media/Tech-Info"
 STATE_FILE = "disabled_workflows_state.json"
 
 def get_cameron_phone():
-    script_dir = os.path.dirname(os.path.abspath(__file__))
-    phones_file = os.path.join(os.path.dirname(script_dir), "Team Data", "team_phones.json")
     try:
-        with open(phones_file, "r") as f:
-            phones = json.load(f)
-        return phones.get("Cameron")
-    except Exception as e:
-        print(f"Could not load team_phones.json: {e}")
+        return team_contacts.phones().get("Cameron")
+    except RuntimeError as e:
+        print(e)
         return None
 
 def send_imessage(phone, message):
@@ -28,15 +26,15 @@ def send_imessage(phone, message):
     end tell
     """
     if os.environ.get("DRY_RUN") == "1":
-        print(f"[DRY RUN] Would send iMessage to {phone}:\n{message}")
+        print(f"[DRY RUN] Would send iMessage to Cameron:\n{message}")
         return True
 
     try:
-        subprocess.run(["osascript", "-e", applescript], check=True, capture_output=True, text=True)
-        print(f"Successfully sent iMessage to {phone}")
+        subprocess.run(["osascript", "-e", applescript], check=True, capture_output=True, text=True, timeout=60)
+        print("Successfully sent iMessage to Cameron")
         return True
     except Exception as e:
-        print(f"Error sending iMessage: {e}")
+        print(f"Error sending iMessage: {team_contacts.scrub(getattr(e, 'stderr', '') or type(e).__name__)}")
         return False
 
 def check_disabled_workflows():

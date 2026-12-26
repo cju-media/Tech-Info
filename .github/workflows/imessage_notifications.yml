@@ -2,7 +2,9 @@ name: iMessage Notifications
 
 on:
   schedule:
-    - cron: '0 * * * *'  # Runs every hour, relies on python script to filter
+    # Only a backup: GitHub drops most of these. The runs that count are dispatched by
+    # org.fccla.reminders on Studio Mini (Utilities/Scheduling/launchd).
+    - cron: '0 * * * *'
   repository_dispatch:
     types: [drive_upload_complete, youtube_stream_created, youtube_stream_thumbnail_retrying, youtube_stream_thumbnail_failed, sermon_series_video_uploaded, sermon_series_title_description_uploaded, worship_title_description_uploaded, worship_thumbnail_needs_service, video_migration_upload_skipped, video_migration_placeholder_link, events_folder_manual_deletion_needed, events_folder_cleanup_failed, calendar_event_added, rtmp_watchdog_restart, rtmp_watchdog_restart_failed, montage_folder_reminder, newsletter_card_stale, ow_spelling_checked, tech_alert]
   workflow_dispatch:
@@ -37,10 +39,15 @@ jobs:
 
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # Not the commit it was started from: a run that waited must see what the last one sent.
+          ref: main
 
       - name: Send Custom Test iMessage
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.test_message != ''
-        run: /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "${{ github.event.inputs.test_message }}"
+        env:
+          TEST_MESSAGE: ${{ github.event.inputs.test_message }}
+        run: /usr/bin/python3 "Utilities/Scheduling/Event Data/send_imessage.py" "$TEST_MESSAGE"
 
       # Only install pango when it is missing: "brew install" on an installed
       # formula upgrades it and its dependencies, and on 2026-12-05 that pulled in
@@ -71,13 +78,14 @@ jobs:
         run: cd "Utilities/Scheduling/Event Data" && /usr/bin/python3 send_weekly_schedule.py
 
       - name: Check disabled workflows
-        if: github.event_name != 'repository_dispatch' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.test_message != '')
+        if: ${{ !cancelled() && github.event_name != 'repository_dispatch' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.test_message != '') }}
         env:
           GITHUB_PAT: ${{ secrets.PAT }}
         run: cd "Utilities/Scheduling/Event Data" && /usr/bin/python3 check_disabled_workflows.py
 
+      # Even after a failed text: it holds who was reminded, so nobody is reminded twice.
       - name: Commit and push state changes
-        if: github.event_name != 'repository_dispatch' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.test_message != '')
+        if: ${{ !cancelled() && github.event_name != 'repository_dispatch' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.test_message != '') }}
         run: |
           git config --local user.email "action@github.com"
           git config --local user.name "GitHub Action"

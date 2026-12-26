@@ -4,7 +4,8 @@ The scheduling and notification system has been consolidated into two main GitHu
 1. **Schedule and Notifications** (`.github/workflows/schedule_notifications.yml`): Runs general tasks and email notifications on a standard Ubuntu runner.
 2. **iMessage Notifications** (`.github/workflows/imessage_notifications.yml`): Runs tasks that strictly require sending native text messages via AppleScript on the self-hosted macOS runner.
 
-Both workflows run every hour at minute 0 (using the cron `0 * * * *`).
+Both are started by timers on Studio Mini (`org.fccla.reminders`, `org.fccla.schedule-emails`; see `launchd/README.md`),
+because GitHub's own hourly schedule drops most runs. That schedule is kept as a backup.
 
 The logic for determining which notifications and processes run is handled by the unified script `Utilities/Scheduling/Event Data/send_weekly_schedule.py`. The standard workflow runs in `RUN_MODE=auto`, and the iMessage workflow runs in `RUN_MODE=auto_imessage`. When executing, the script evaluates the current UTC time and triggers specific processing blocks.
 
@@ -41,7 +42,7 @@ The unified workflow checks the time and triggers the following modes automatica
 ### 5. iMessage Reminders (`imessage_reminder`)
 - **When it runs:** Three times a day, each once per day within a window (see
   "Catch-up windows" below). All times are local to the macOS runner:
-  - **`morning` — 5 AM, deadline 11 AM:** *regular shifts* (Call time > 7:00 AM) occurring today.
+  - **`morning` — 7 AM, deadline 11 AM:** *regular shifts* (Call time > 7:00 AM) occurring today.
   - **`day_before` — 3 PM, deadline 9 PM:** *all shifts* occurring the next day (Day-Before Reminder).
   - **`night` — 8 PM, deadline midnight:** *early morning shifts* (Call time <= 7:00 AM) occurring the next day.
 - **What it does:** Sends quick, native text message reminders to team members directly to their phones (using AppleScript on the macOS runner). It also texts a summary digest to the Admin.
@@ -50,7 +51,7 @@ The unified workflow checks the time and triggers the following modes automatica
   the digest is the only thing that will surface it — it is listed under
   "Nobody assigned", with the raw Assignment cell quoted when it names someone
   from outside the team. Events whose assignee has no number in
-  `team_phones.json` are listed under "Assigned but not textable". The digest
+  the team contacts are listed under "Assigned but not textable". The digest
   is suppressed only when the window genuinely contains no events.
 - **On a Sunday the digest ends with communion and Food@First**: whether there
   is one, where, and whether it needs TVs. `food_at_first.py` reads that from

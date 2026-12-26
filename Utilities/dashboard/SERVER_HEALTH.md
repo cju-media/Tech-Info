@@ -45,7 +45,7 @@ already set.
 
 `SMTP_EMAIL` / `SMTP_PASSWORD` / `SMTP_SERVER` / `SMTP_PORT` already exist and are
 reused. Optional: set an Actions **variable** `HEALTH_ALERT_EMAIL` to change the
-alert recipient (otherwise it's Cameron from `team_emails.json`).
+alert recipient (otherwise it's Cameron from the team contacts).
 
 To move to a different gist: update `gist_id` in `servers.json`, `gistRawUrl` in
 `server-health-config.json`, and rotate `HEARTBEAT_GIST_TOKEN`. The first poll

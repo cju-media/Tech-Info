@@ -190,8 +190,7 @@ Supporting scripts:
 - **`check_disabled_workflows.py`** — iMessages Cameron if any workflow in the
   repo has been auto-disabled by GitHub (state: `disabled_workflows_state.json`).
 
-Team contact info: `Utilities/Scheduling/Team Data/team_emails.json` /
-`team_phones.json`. Crew: Cameron, Danny, Jaffe, Kaspar, Marc, Saad.
+Team contact info is private: see `Utilities/Scheduling/Event Data/team_contacts.py`. Crew: Cameron, Danny, Jaffe, Kaspar, Marc, Saad.
 
 ## RF coordination
 
@@ -770,7 +769,6 @@ Utilities/
   Scheduling/
     Event Data/                send_weekly_schedule.py + schedule/notification scripts, state JSON
     RF Coordination/           Weekly RF interference scan
-    Team Data/                 team_emails.json, team_phones.json, per-member schedule PDFs
   Video Migration/             migrate_videos.py + last_upload.json breadcrumb
   RTMP Display Watchdog/       Raspberry Pi VLC watchdog, systemd units, read-plane-hash.c
   Archives/<date>/             Weekly snapshots of the YouTube text files

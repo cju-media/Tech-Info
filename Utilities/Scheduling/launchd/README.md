@@ -31,6 +31,8 @@ in Los Angeles year round. The cron entries had to list both `17:xx` and
 | `org.fccla.service-titles` | `service_titles_checker.yml` | every 30 min (`:02 :32`) — moves the live titles/chapters/streams on to the next service; Christmas Eve switches at 7pm and 10pm |
 | `org.fccla.sermon-video` | `video_migration.yml` | Mon 9:00am — the sermon upload to YouTube |
 | `org.fccla.check-timestamps` | `check_timestamps.yml` | daily 6:30am and 8:00pm — corrects the chapter times of a service that just ended |
+| `org.fccla.reminders` | `imessage_notifications.yml` | 7:08, 8:38, 10:08am, 2:08, 3:08, 5:08, 8:08, 9:38pm — the team's reminder texts |
+| `org.fccla.schedule-emails` | `schedule_notifications.yml` | 5:21am to 9:21pm, 7 times a day — the team's schedule emails |
 | `org.fccla.stream-key` | `check_stream_key.yml` | Sun 8:00am — texts if the ATEM has the wrong stream key |
 
 All of them call the same `dispatch_workflow.py`; they differ only in label,

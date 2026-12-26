@@ -11,7 +11,7 @@ Standard library only.
 
 Env:
   HEARTBEAT_GIST_RAW_URL  raw URL of the Gist's 'server-status.json'
-  HEALTH_ALERT_EMAIL      recipient (falls back to Cameron in team_emails.json)
+  HEALTH_ALERT_EMAIL      recipient (falls back to Cameron in team_contacts.py)
   SMTP_EMAIL / SMTP_PASSWORD / SMTP_SERVER / SMTP_PORT
   WATCHDOG_STALE_MINUTES  minutes without a poll before alerting (default 40)
   DRY_RUN=1               print instead of sending / writing
@@ -29,9 +29,8 @@ from email.message import EmailMessage
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 STATE_FILE = os.path.join(SCRIPT_DIR, "health_watchdog_state.json")
 DASHBOARD_CONFIG_FILE = os.path.join(SCRIPT_DIR, "server-health-config.json")
-TEAM_EMAILS_FILE = os.path.join(
-    SCRIPT_DIR, os.pardir, "Scheduling", "Team Data", "team_emails.json"
-)
+sys.path.insert(0, os.path.join(SCRIPT_DIR, os.pardir, "Scheduling", "Event Data"))
+import team_contacts  # noqa: E402
 
 
 def env(name, default=None):
@@ -72,8 +71,11 @@ def resolve_recipient():
     explicit = env("HEALTH_ALERT_EMAIL")
     if explicit:
         return explicit
-    team = load_json(TEAM_EMAILS_FILE, {})
-    return team.get("Cameron") or "cjohnston@fccla.org"
+    try:
+        return team_contacts.emails().get("Cameron") or "cjohnston@fccla.org"
+    except RuntimeError as e:
+        print(f"WARN: {e}")
+        return "cjohnston@fccla.org"
 
 
 def send_email(subject, body):
@@ -91,7 +93,7 @@ def send_email(subject, body):
     msg.set_content(body)
 
     if DRY_RUN or not creds["email"] or not creds["password"]:
-        print(f"[DRY RUN / no SMTP creds] Would email {to_email}\n"
+        print(f"[DRY RUN / no SMTP creds] Would email Cameron\n"
               f"Subject: {subject}\n{body}\n")
         return
     try:
@@ -99,9 +101,9 @@ def send_email(subject, body):
             s.starttls()
             s.login(creds["email"], creds["password"])
             s.send_message(msg)
-        print(f"Sent watchdog email to {to_email}: {subject}")
+        print(f"Sent watchdog email to Cameron: {subject}")
     except Exception as e:
-        print(f"ERROR: failed to send watchdog email: {e}")
+        print(f"ERROR: failed to send watchdog email: {type(e).__name__}")
 
 
 def gist_raw_url():

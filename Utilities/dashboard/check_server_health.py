@@ -10,7 +10,7 @@ Env:
   HEARTBEAT_GIST_TOKEN  classic PAT with the 'gist' scope (required to publish)
   HEARTBEAT_GIST_ID     id of the secret Gist holding 'server-status.json'
   HEALTH_ALERT_EMAIL    recipient for down/recovery alerts (falls back to
-                        Cameron in ../Scheduling/Team Data/team_emails.json)
+                        Cameron in team_contacts.py)
   SMTP_EMAIL / SMTP_PASSWORD / SMTP_SERVER / SMTP_PORT   outgoing mail (shared
                         with the other Tech-Info notification workflows)
   DRY_RUN=1             don't send mail or write the Gist, just print
@@ -30,9 +30,8 @@ from email.message import EmailMessage
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 CONFIG_FILE = os.path.join(SCRIPT_DIR, "servers.json")
 STATE_FILE = os.path.join(SCRIPT_DIR, "server_status_state.json")
-TEAM_EMAILS_FILE = os.path.join(
-    SCRIPT_DIR, os.pardir, "Scheduling", "Team Data", "team_emails.json"
-)
+sys.path.insert(0, os.path.join(SCRIPT_DIR, os.pardir, "Scheduling", "Event Data"))
+import team_contacts  # noqa: E402
 GIST_FILENAME = "server-status.json"
 DRY_RUN = os.environ.get("DRY_RUN") == "1"
 
@@ -172,8 +171,11 @@ def resolve_recipient():
     explicit = env("HEALTH_ALERT_EMAIL")
     if explicit:
         return explicit
-    team = load_json(TEAM_EMAILS_FILE, {})
-    return team.get("Cameron") or "cjohnston@fccla.org"
+    try:
+        return team_contacts.emails().get("Cameron") or "cjohnston@fccla.org"
+    except RuntimeError as e:
+        print(f"WARN: {e}")
+        return "cjohnston@fccla.org"
 
 
 def send_email(subject, body):
@@ -192,7 +194,7 @@ def send_email(subject, body):
     msg.set_content(body)
 
     if DRY_RUN or not creds["email"] or not creds["password"]:
-        print(f"[DRY RUN / no SMTP creds] Would email {to_email}\n"
+        print(f"[DRY RUN / no SMTP creds] Would email Cameron\n"
               f"Subject: {subject}\n{body}\n")
         return
 
@@ -201,9 +203,9 @@ def send_email(subject, body):
             s.starttls()
             s.login(creds["email"], creds["password"])
             s.send_message(msg)
-        print(f"Sent alert email to {to_email}: {subject}")
+        print(f"Sent alert email to Cameron: {subject}")
     except Exception as e:
-        print(f"ERROR: failed to send alert email: {e}")
+        print(f"ERROR: failed to send alert email: {type(e).__name__}")
 
 
 # --------------------------------------------------------------------------- #

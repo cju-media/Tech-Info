@@ -1,5 +1,6 @@
 import urllib.request
 import sys
+import team_contacts
 import json
 import re
 import pandas as pd
@@ -15,15 +16,17 @@ import food_at_first
 
 TEAM_MEMBERS = ["Cameron", "Danny", "Jaffe", "Kaspar", "Marc", "Saad"]
 
+FAILED_TEXTS = []     # who could not be texted this run
+
 def send_imessage(to_phone, message, is_dry_run=False):
     """
     Sends an iMessage natively using AppleScript (via osascript).
     """
     if is_dry_run:
-        print(f"[DRY RUN] Would send iMessage to {to_phone}:\n{message}\n")
+        print(f"[DRY RUN] Would send iMessage to {team_contacts.name_of(to_phone)}:\n{message}\n")
         return
 
-    print(f"Sending iMessage to {to_phone}...")
+    print(f"Sending iMessage to {team_contacts.name_of(to_phone)}...")
 
     # Properly escape quotes and backslashes for AppleScript string
     escaped_message = message.replace('\\', '\\\\').replace('"', '\\"')
@@ -37,12 +40,15 @@ def send_imessage(to_phone, message, is_dry_run=False):
     '''
 
     try:
-        subprocess.run(['osascript', '-e', applescript], check=True, capture_output=True, text=True)
-        print(f"Successfully sent iMessage to {to_phone}.")
+        subprocess.run(['osascript', '-e', applescript], check=True, capture_output=True, text=True, timeout=60)
+        print(f"Successfully sent iMessage to {team_contacts.name_of(to_phone)}.")
     except FileNotFoundError:
-        print(f"Failed to send iMessage to {to_phone}: 'osascript' command not found. Ensure this script is running on a macOS environment.")
-    except subprocess.CalledProcessError as e:
-        print(f"Failed to send iMessage to {to_phone}. Error: {e.stderr}")
+        print(f"Failed to send iMessage to {team_contacts.name_of(to_phone)}: 'osascript' command not found. Ensure this script is running on a macOS environment.")
+        FAILED_TEXTS.append(team_contacts.name_of(to_phone))
+    except (subprocess.CalledProcessError, subprocess.TimeoutExpired) as e:
+        print(f"Failed to send iMessage to {team_contacts.name_of(to_phone)}. "
+              f"Error: {team_contacts.scrub(getattr(e, 'stderr', '') or 'Messages did not answer')}")
+        FAILED_TEXTS.append(team_contacts.name_of(to_phone))
 
 def parse_time(time_str):
     if not time_str or time_str == 'None':
@@ -316,7 +322,7 @@ def send_email(to_email, member, start_date, pdf_filename, run_mode, is_dry_run=
 
     if is_dry_run or not creds['email'] or not creds['password']:
         cc_log = f" (CC: {cc_email})" if run_mode == 'daily_reminder' else ""
-        print(f"DRY RUN: Would send email to {to_email}{cc_log}")
+        print(f"DRY RUN: Would send email to {team_contacts.name_of(to_email)}{cc_log}")
         print(f"Subject: {subject}\nBody:\n{body}")
         return
 
@@ -327,9 +333,9 @@ def send_email(to_email, member, start_date, pdf_filename, run_mode, is_dry_run=
             to_addrs = [to_email, cc_email] if run_mode == 'daily_reminder' else [to_email]
             server.send_message(msg, to_addrs=to_addrs)
             cc_log = f" (CC: {cc_email})" if run_mode == 'daily_reminder' else ""
-            print(f"Successfully sent email to {to_email}{cc_log}")
+            print(f"Successfully sent email to {team_contacts.name_of(to_email)}{cc_log}")
     except Exception as e:
-        print(f"Failed to send email to {to_email}: {e}")
+        print(f"Failed to send email to {team_contacts.name_of(to_email)}: {team_contacts.scrub(e)}")
         sys.exit(1)
 
 
@@ -364,7 +370,7 @@ def send_broadcast_email(team_emails, global_new_events, pdf_filename, is_dry_ru
     msg.add_attachment(pdf_data, maintype='application', subtype='pdf', filename="Master_Upcoming_Schedule.pdf")
 
     if is_dry_run or not creds['email'] or not creds['password']:
-        print(f"DRY RUN: Would send broadcast email to {msg['To']} (CC: {cc_email})")
+        print(f"DRY RUN: Would send broadcast email to {len(to_emails)} members (CC: {cc_email})")
         print(f"Subject: {subject}")
         print(f"Attachment: {pdf_filename}")
         return
@@ -376,7 +382,7 @@ def send_broadcast_email(team_emails, global_new_events, pdf_filename, is_dry_ru
             server.send_message(msg, to_addrs=to_emails + [cc_email])
         print(f"Successfully sent broadcast email to {len(to_emails)} members (CC: {cc_email})")
     except Exception as e:
-        print(f"Failed to send broadcast email: {e}")
+        print(f"Failed to send broadcast email: {team_contacts.scrub(e)}")
         sys.exit(1)
 
 def send_admin_email(start_date, pdf_filenames, is_dry_run=False):
@@ -401,7 +407,7 @@ def send_admin_email(start_date, pdf_filenames, is_dry_run=False):
         msg.add_attachment(pdf_data, maintype='application', subtype='pdf', filename=basename)
 
     if is_dry_run or not creds['email'] or not creds['password']:
-        print(f"DRY RUN: Would send ADMIN email to {to_email}")
+        print(f"DRY RUN: Would send ADMIN email to {team_contacts.name_of(to_email)}")
         print(f"CC: {cc_email}")
         print(f"Subject: {subject}\nBody:\n{body}")
         return
@@ -411,9 +417,9 @@ def send_admin_email(start_date, pdf_filenames, is_dry_run=False):
             server.starttls()
             server.login(creds['email'], creds['password'])
             server.send_message(msg, to_addrs=[to_email, cc_email])
-        print(f"Successfully sent admin email to {to_email} (CC: {cc_email})")
+        print(f"Successfully sent admin email to {team_contacts.name_of(to_email)} (CC: {cc_email})")
     except Exception as e:
-        print(f"Failed to send admin email to {to_email}: {e}")
+        print(f"Failed to send admin email to {team_contacts.name_of(to_email)}: {team_contacts.scrub(e)}")
         sys.exit(1)
 
 def send_availability_email(changes, is_dry_run=False):
@@ -441,7 +447,7 @@ def send_availability_email(changes, is_dry_run=False):
     msg.set_content(body)
 
     if is_dry_run or not creds['email'] or not creds['password']:
-        print(f"DRY RUN: Would send availability email to {to_email}")
+        print(f"DRY RUN: Would send availability email to {team_contacts.name_of(to_email)}")
         print(f"Subject: {subject}\nBody:\n{body}")
         print(f"Body:\n{body}")
         return
@@ -451,9 +457,9 @@ def send_availability_email(changes, is_dry_run=False):
             server.starttls()
             server.login(creds['email'], creds['password'])
             server.send_message(msg)
-        print(f"Successfully sent availability email to {to_email}")
+        print(f"Successfully sent availability email to {team_contacts.name_of(to_email)}")
     except Exception as e:
-        print(f"Failed to send availability email to {to_email}: {e}")
+        print(f"Failed to send availability email to {team_contacts.name_of(to_email)}: {team_contacts.scrub(e)}")
         sys.exit(1)
 
 def send_test_email(start_date, pdf_filenames, is_dry_run=False):
@@ -476,7 +482,7 @@ def send_test_email(start_date, pdf_filenames, is_dry_run=False):
         msg.add_attachment(pdf_data, maintype='application', subtype='pdf', filename=basename)
 
     if is_dry_run or not creds['email'] or not creds['password']:
-        print(f"DRY RUN: Would send TEST email to {to_email}")
+        print(f"DRY RUN: Would send TEST email to {team_contacts.name_of(to_email)}")
         print(f"Subject: {subject}\nBody:\n{body}")
         return
 
@@ -485,9 +491,9 @@ def send_test_email(start_date, pdf_filenames, is_dry_run=False):
             server.starttls()
             server.login(creds['email'], creds['password'])
             server.send_message(msg)
-        print(f"Successfully sent test email to {to_email}")
+        print(f"Successfully sent test email to {team_contacts.name_of(to_email)}")
     except Exception as e:
-        print(f"Failed to send test email to {to_email}: {e}")
+        print(f"Failed to send test email to {team_contacts.name_of(to_email)}: {team_contacts.scrub(e)}")
         sys.exit(1)
 
 def get_assignment_state():
@@ -556,7 +562,7 @@ def save_avail_state(state):
 #     inside 07:00-23:59 UTC, the span where the UTC date still matches the
 #     church's local date, so `today` keeps meaning the right day.
 IMESSAGE_WINDOWS = {
-    'morning':        {'trigger': (5, 0),  'deadline': (11, 0),
+    'morning':        {'trigger': (7, 0),  'deadline': (11, 0),
                        'desc': "day-of reminder, shifts calling after 7:00 AM"},
     'update':         {'trigger': (14, 0), 'deadline': (23, 59),
                        'desc': "schedule-diff update"},
@@ -657,14 +663,8 @@ if __name__ == "__main__":
     print("Fetching events...")
     events = fetch_events_from_sheet()
 
-    with open('../Team Data/team_emails.json', 'r') as f:
-        team_emails = json.load(f)
-
-    try:
-        with open('../Team Data/team_phones.json', 'r') as f:
-            team_phones = json.load(f)
-    except FileNotFoundError:
-        team_phones = {}
+    team_emails = team_contacts.emails()
+    team_phones = team_contacts.phones()
 
     today = datetime.now().replace(hour=0, minute=0, second=0, microsecond=0)
 
@@ -1010,3 +1010,7 @@ if __name__ == "__main__":
                 window_state[key] = today_str
             save_window_state(window_state_file, window_state)
             print(f"Recorded windows {fired_windows} as sent for {today_str}.")
+
+    if FAILED_TEXTS:
+        # After the state is saved, so nobody else is texted twice; the failed run is what raises the alarm.
+        sys.exit(f"{len(FAILED_TEXTS)} text(s) could not be sent, to: {', '.join(FAILED_TEXTS)}")

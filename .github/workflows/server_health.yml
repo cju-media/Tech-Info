@@ -27,8 +27,9 @@ jobs:
           # gist id comes from Utilities/dashboard/servers.json; only the token
           # (classic PAT, 'gist' scope) has to be a secret.
           HEARTBEAT_GIST_TOKEN: ${{ secrets.HEARTBEAT_GIST_TOKEN }}
-          # optional override; defaults to Cameron in team_emails.json
+          # optional override; defaults to Cameron in the team contacts
           HEALTH_ALERT_EMAIL: ${{ vars.HEALTH_ALERT_EMAIL }}
+          TEAM_CONTACTS_JSON: ${{ secrets.TEAM_CONTACTS_JSON }}
           SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           SMTP_SERVER: ${{ secrets.SMTP_SERVER || 'smtp.gmail.com' }}

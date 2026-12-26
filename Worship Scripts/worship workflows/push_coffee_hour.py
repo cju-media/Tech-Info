@@ -226,10 +226,10 @@ def notify_disagreement(service_date, cal_room, alternate, script_room):
     cwd = os.getcwd()
     try:
         from send_imessage import send_imessage
-        os.chdir(REPO_ROOT)  # send_imessage reads team_phones.json relative to the repo root
+        os.chdir(REPO_ROOT)
         send_imessage(message)
     except Exception as e:
-        print(f"ERROR: could not text the disagreement: {e}")
+        print(f"ERROR: could not text the disagreement: {type(e).__name__}")
         return
     finally:
         os.chdir(cwd)

@@ -7,25 +7,23 @@ spread across imessage_notifications.yml and test_imessage.yml. Usage:
 
     python3 "Utilities/Scheduling/Event Data/send_imessage.py" "message text"
 
-Must be run from the repository root (it reads Utilities/Scheduling/Team Data/team_phones.json).
+The number comes from team_contacts.py and is never printed: the run logs are public.
 """
 import os
 import sys
-import json
 import subprocess
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import team_contacts  # noqa: E402
 
 
 def send_imessage(message):
-    phones_path = os.path.join("Utilities", "Scheduling", "Team Data", "team_phones.json")
-    with open(phones_path, "r") as f:
-        phones = json.load(f)
-
-    cameron_phone = phones.get("Cameron")
+    cameron_phone = team_contacts.phones().get("Cameron")
     if not cameron_phone:
         print("Could not find Cameron phone number.")
         sys.exit(1)
 
-    print(f"Sending via osascript to {cameron_phone}...")
+    print("Sending to Cameron via osascript...")
     escaped_message = message.replace("\\", "\\\\").replace('"', '\\"')
     applescript = f"""
     tell application "Messages"
@@ -34,7 +32,7 @@ def send_imessage(message):
         send "{escaped_message}" to targetBuddy
     end tell
     """
-    subprocess.run(["osascript", "-e", applescript], check=True, capture_output=True, text=True)
+    subprocess.run(["osascript", "-e", applescript], check=True, capture_output=True, text=True, timeout=60)
     print("Successfully sent iMessage via osascript.")
 
 
@@ -46,5 +44,10 @@ if __name__ == "__main__":
     try:
         send_imessage(sys.argv[1])
     except Exception as e:
-        print(f"Error preparing iMessage: {e}")
+        detail = getattr(e, "stderr", "") or (type(e).__name__ if isinstance(e, subprocess.SubprocessError) else e)
+        try:
+            detail = team_contacts.scrub(detail)
+        except RuntimeError:
+            pass
+        print(f"Error sending iMessage: {detail}")
         sys.exit(1)

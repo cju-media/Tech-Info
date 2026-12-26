@@ -2,7 +2,9 @@ name: Schedule and Notifications
 
 on:
   schedule:
-    - cron: '0 * * * *'  # Runs every hour at minute 0
+    # Only a backup: GitHub drops most of these. The runs that count are dispatched by
+    # org.fccla.schedule-emails on Studio Mini (Utilities/Scheduling/launchd).
+    - cron: '0 * * * *'
   workflow_dispatch:
     inputs:
       run_mode:
@@ -32,6 +34,9 @@ jobs:
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
+        with:
+          # Not the commit it was started from: a run that waited must see what the last one sent.
+          ref: main
 
       - name: Set up Python
         uses: actions/setup-python@v5
@@ -50,6 +55,7 @@ jobs:
 
       - name: Run unified schedule script
         env:
+          TEAM_CONTACTS_JSON: ${{ secrets.TEAM_CONTACTS_JSON }}
           SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
           SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
           SMTP_SERVER: ${{ secrets.SMTP_SERVER || 'smtp.gmail.com' }}
