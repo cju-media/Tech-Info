@@ -7,6 +7,8 @@ const fetch = require("node-fetch");
 const fs = require("fs");
 const { google } = require("googleapis");
 const child_process = require("child_process");
+const { AtemMonitor, StreamingAtem } = require("./atem_monitor");
+const { MonitorRule } = require("./monitor_rule");
 
 const OSC_IP = "0.0.0.0";
 const WEB_PORT = 3671;
@@ -26,6 +28,26 @@ function getChaptersUrl() {
 const app = express();
 const server = http.createServer(app);
 const io = new Server(server);
+
+// Sanctuary Monitor ATEM: program feed while live, balcony otherwise. "Live" means
+// YouTube on Sundays 8 AM to 1 PM and the main ATEM at any other time (monitor_rule.js).
+const atemMonitor = new AtemMonitor({ onChange: sendAtemStatus });
+const monitorRule = new MonitorRule({
+    onLive: (reason) => atemMonitor.streamWentLive(reason).catch(console.error),
+    onEnded: (reason) => atemMonitor.streamEnded(reason).catch(console.error)
+});
+const streamingAtem = new StreamingAtem({
+    onChange: sendAtemStatus,
+    onStreaming: (live) => monitorRule.setAtemLive(live)
+});
+
+function atemStatus() {
+    return { ...atemMonitor.status(), ...streamingAtem.status(), monitorFollows: monitorRule.source() };
+}
+
+function sendAtemStatus() {
+    io.emit('atemStatus', atemStatus());
+}
 
 app.use(express.static(path.join(__dirname, "public")));
 
@@ -125,6 +147,8 @@ function loadConfig() {
             if (config.timingOffsetSeconds !== undefined && !isNaN(config.timingOffsetSeconds)) {
                 timingOffsetSeconds = parseInt(config.timingOffsetSeconds);
             }
+            atemMonitor.configure(config);
+            streamingAtem.configure(config);
         }
     } catch (e) {
         console.error("Error reading config:", e);
@@ -137,7 +161,9 @@ function saveConfig() {
             oscPort: oscPort,
             youtubeApiKey: youtubeApiKey,
             githubPat: githubPat,
-            timingOffsetSeconds: timingOffsetSeconds
+            timingOffsetSeconds: timingOffsetSeconds,
+            ...atemMonitor.toConfig(),
+            ...streamingAtem.toConfig()
         };
         fs.writeFileSync(CONFIG_FILE, JSON.stringify(config, null, 2), "utf-8");
     } catch (e) {
@@ -348,6 +374,8 @@ async function fetchAndBroadcastState() {
                 const ytActualStart = currentVideo.liveStreamingDetails?.actualStartTime;
                 const ytActualEnd = currentVideo.liveStreamingDetails?.actualEndTime;
                 const isStreamEnded = currentVideo.snippet?.liveBroadcastContent === 'none' && ytActualEnd;
+
+                monitorRule.setYoutubeLive(currentVideo.snippet?.liveBroadcastContent === 'live' && !!ytActualStart && !ytActualEnd);
 
                 // Sync live state
                 if (ytActualStart && !ytActualEnd && currentVideo.snippet?.liveBroadcastContent === 'live') {
@@ -703,6 +731,31 @@ function startOscServer(port) {
 io.on("connection", (socket) => {
     console.log("Client connected to UI");
     fetchAndBroadcastState();
+    socket.emit('atemStatus', atemStatus());
+
+    socket.on("setAtemConfig", (cfg) => {
+        if (!cfg || typeof cfg !== 'object') return;
+        const oldHost = atemMonitor.host;
+        const oldStreamHost = streamingAtem.host;
+        atemMonitor.configure({
+            atemHost: cfg.atemHost,
+            atemLiveInput: cfg.atemLiveInput,
+            atemIdleInput: cfg.atemIdleInput,
+            atemAutoSwitch: cfg.atemAutoSwitch
+        });
+        streamingAtem.configure({ streamAtemHost: cfg.streamAtemHost });
+        console.log(`ATEM settings: ${JSON.stringify({ ...atemMonitor.toConfig(), ...streamingAtem.toConfig() })}`);
+        saveConfig();
+        if (atemMonitor.host !== oldHost) atemMonitor.restart();
+        if (streamingAtem.host !== oldStreamHost) streamingAtem.restart();
+        sendAtemStatus();
+    });
+
+    socket.on("atemSwitch", (which) => {
+        // Manual test buttons in Settings.
+        const input = which === 'live' ? atemMonitor.liveInput : atemMonitor.idleInput;
+        atemMonitor.switchTo(input, `manual ${which} test from UI`, { force: true }).catch(console.error);
+    });
 
     socket.on("requestState", () => {
         fetchAndBroadcastState();
@@ -823,6 +876,12 @@ io.on("connection", (socket) => {
 function main() {
     loadConfig();
     startOscServer(oscPort);
+    atemMonitor.start();
+    streamingAtem.start();
+    setInterval(() => {
+        monitorRule.check();
+        sendAtemStatus(); // keeps "now following" right in Settings as 8 AM and 1 PM pass
+    }, 5000);
 
     // Seed initial state
     fetchAndBroadcastState();

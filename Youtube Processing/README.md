@@ -59,6 +59,22 @@ To ensure a clean slate every week and prevent accidental testing pushes from ov
 
 Additionally, the server constantly queries the YouTube API. When it detects that the live stream has ended, it will automatically stop the timer and use your configured GitHub PAT to push the `timings.txt` file back to the repository. Note that pushes to GitHub are only permitted for a stream **scheduled within the last day** (a real service: a Sunday, or Christmas Eve on a weekday) to safeguard the system from testing during the week.
 
+## Sanctuary Monitor ATEM
+
+The server also drives the **Sanctuary Monitor ATEM** (an ATEM Mini, Bonjour name `ATEM-AVA-7c2e0d0cc256.local`, normally `192.168.112.31`). It switches program to input **2 (PROG)** when we go live and back to input **1 (BALC)** when that ends. What counts as live depends on the time (Pacific):
+
+- **Sundays 8 AM to 1 PM:** the YouTube stream. The ATEM starting to stream doesn't move the monitor. This rides on the same YouTube poll as the timer, so a switch can lag by up to about a minute.
+- **Any other time:** the main ATEM's own stream (`192.168.112.23`), wherever it goes, so events that aren't on our YouTube channel show on the monitor too. The switch is immediate. The main ATEM is only read, never changed.
+
+It only switches when that answer changes, so a manual change on the monitor is left alone until the next start or end. At the edges of the Sunday window:
+
+- **8 AM:** if the ATEM is already streaming but YouTube isn't live yet, the monitor goes back to input 1 until YouTube is.
+- **1 PM:** a stream still running stays up until the ATEM stops. An ATEM stream that never went to YouTube is shown from 1 PM. One left running after its YouTube service ended is not.
+
+Losing contact with YouTube or the main ATEM changes nothing by itself. If the monitor is unreachable when a switch is due, the switch is sent once it reconnects.
+
+Settings → *Sanctuary Monitor ATEM* shows both connections and which source is being followed, lets you change the addresses, inputs and auto-switch, and has two test buttons. If the monitor's Bonjour name won't resolve, the server uses `atemFallbackIp` from `osc_config.json`. Code: `monitor_rule.js` (when) and `atem_monitor.js` (the ATEMs); tests: `npm test`.
+
 ## Description Updates Are Applied Exactly Once
 
 `update_youtube_stream.py` also runs on an hourly chain (via "Generate YouTube Description"), not just when `timings.txt` is pushed. To keep that hourly poll from clobbering a manual fix made directly on YouTube (e.g. correcting a mistimed chapter in the description), the script records the hash of each generated description it actually applies to a stream in `description_push_state.json`. Once a given piece of generated content has been applied, later runs leave the live description alone -- even if it now differs from the generated version -- until the underlying content changes again (a fresh `timings.txt` push, an updated `Description.txt`, etc.), at which point it's cleared to update once more.
