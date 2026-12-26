@@ -1,21 +1,31 @@
-"""Publish the sermons that never got a video, three a week.
+"""Publish the sermons that never got a video: make them all, then upload three a week.
 
-sermon_backlog.json lists them in order: {key (cju-media/OW's), title, stream}. Each
-Friday sermon_backlog.yml makes the next three the way migrate_videos.py makes a
-Sunday's: the sermon cut from the livestream's audio over the podcast image, the usual
-title and description, that week's artwork. They are uploaded privately with a time to go
-public (the next Tuesday, Thursday and Saturday at 10am Pacific), so there are days to
-check them first, and placed among the other sermons by service date.
+sermon_backlog.json lists them in order: {key (cju-media/OW's), title, stream}.
+sermon_backlog.yml runs this in one of two modes:
 
-The text sent after each run says which were found by listening to the stream, because it
-had no chapters. To hold one back, clear its schedule in YouTube Studio. To leave a
-sermon out altogether, set its "status" to "skip" in sermon_backlog.json.
+MODE=make makes one video the way migrate_videos.py makes a Sunday's (the sermon cut from
+the livestream's audio over the podcast image) and keeps it in VIDEOS_DIR on Studio Mini.
+The workflow then starts itself again until all are made. It is one at a time, with a
+pause between, so Studio Mini's other jobs get their turn and YouTube isn't asked for many
+downloads at once: it then refuses them, for days, and the Monday sermon upload with them.
+For the same reason nothing is made around the Sunday service or that upload (QUIET).
+
+MODE=upload uploads what is due, each Friday: the usual title and description and that
+week's artwork, private with a time to go public (the next Tuesday, Thursday and Saturday
+at 10am Pacific), so there are days to check them first, and placed in the playlist by
+service date. Once public, backfill_choir_links.yml puts each on its service's page of the
+website (Watch Sermon, and the archive); a private one is left out until then.
+
+The text sent after each upload says which were found by listening to the stream, because
+it had no chapters. To hold one back, clear its schedule in YouTube Studio. To leave a
+sermon out altogether, set its "status" to "skip" in sermon_backlog.json. To have one made
+again before it is uploaded, delete its file from VIDEOS_DIR.
 
 The thumbnail is that week's sermon title graphic, from the "Worship and Sermon Series"
 folder in Studio Mini's iCloud; then the sermon's Drive folder; then the livestream's.
 
-DRY_RUN=1 only prints what the next run would make, and which graphic each sermon left
-would get; nothing is downloaded or uploaded.
+DRY_RUN=1 only prints when each sermon left would go public, and which graphic it would
+get; nothing is downloaded or uploaded.
 """
 import json
 import os
@@ -40,8 +50,16 @@ LIST_PATH = os.path.join(HERE, 'sermon_backlog.json')
 TEMPLATE_PATH = os.path.join(REPO, 'Worship Scripts', 'Sermon-Series', 'Sermon-Series-Description.txt')
 SERMON_LIST_PATH = os.path.join(REPO, 'Youtube Processing', 'sermon_videos.json')
 TZ = pytz.timezone('America/Los_Angeles')
-NOT_BEFORE = date(2026, 12, 26)  # the Mac and the YouTube quota are Christmas Eve's until then
+NOT_BEFORE = TZ.localize(datetime(2026, 12, 27, 13))  # after the December 27 service
+VIDEOS_DIR = os.path.expanduser('~/Movies/Sermon Backlog')
+MIN_FREE_BYTES = 10 * 1024 ** 3
 PER_RUN = 3
+UPLOAD_AHEAD = timedelta(days=8)  # so a second run in the same week uploads nothing more
+PAUSE_MINUTES = 30           # between two sermons
+REFUSED_PAUSE_MINUTES = 180  # after YouTube refuses a download
+TEXT_AFTER_REFUSALS = 3
+STOP_AFTER_REFUSALS = 24     # three days of them; the next Friday run starts again
+QUIET = {6: (5, 13), 0: (5, 11)}  # weekday: hours. Sunday's service, Monday's sermon upload
 RELEASE_DAYS = (1, 3, 5)  # Tuesday, Thursday, Saturday
 RELEASE_HOUR = 10
 CHECKING_TIME = timedelta(hours=24)  # the least time between an upload and its release
@@ -112,12 +130,20 @@ def as_sermon(text):
     return re.sub(r'^(\s*[\d:]+\s+)(?=(?:Homily|Christmas Reflection)\b)', r'\1Sermon - ', text or '', count=1, flags=re.I | re.M)
 
 
-def make(youtube, entry, work_dir):
-    """Cut and render. Returns (path, the stream's video item)."""
+def video_path(entry):
+    return os.path.join(VIDEOS_DIR, entry['key'] + '.mp4')
+
+
+def get_stream(youtube, entry):
     items = youtube.videos().list(part='snippet,contentDetails', id=entry['stream']).execute().get('items', [])
     if not items:
         raise ValueError('its livestream is gone from YouTube')
-    stream, cookies_path = items[0], None
+    return items[0]
+
+
+def make(youtube, entry, work_dir):
+    """Cut and render. Returns the path."""
+    stream, cookies_path = get_stream(youtube, entry), None
     if os.environ.get('YOUTUBE_COOKIES_TXT'):
         cookies_path = os.path.join(work_dir, 'cookies.txt')
         with open(cookies_path, 'w') as f:
@@ -131,7 +157,7 @@ def make(youtube, entry, work_dir):
                             description=as_sermon(stream['snippet'].get('description', '')),
                             sermon_title=entry['title'].split('||')[0].strip())
     os.remove(audio)
-    return out, stream
+    return out
 
 
 def upload(youtube, entry, path, release):
@@ -238,24 +264,43 @@ def artwork(drive, entry, stream, work_dir):
     return path
 
 
-def publish(drive, youtube, entries, entry, release):
-    """Make one video. Returns the notes for the text; raises if there is no video."""
+def make_and_keep(youtube, entry):
+    """Make one video and keep it in VIDEOS_DIR for its week."""
+    os.makedirs(VIDEOS_DIR, exist_ok=True)
+    if shutil.disk_usage(VIDEOS_DIR).free < MIN_FREE_BYTES:
+        raise ValueError('Studio Mini is nearly out of disk space')
     work_dir = tempfile.mkdtemp()
     try:
-        path, stream = make(youtube, entry, work_dir)
+        path = make(youtube, entry, work_dir)
         by_ear, doubtful = sermon_audio.RESULT['source'] == 'audio', sermon_audio.RESULT['private']
         # cut_sermon's own note about listening asks for something else.
         notes = [n for n in sermon_audio.NOTES if 'PRIVATE' not in n]
-        # From here on a failure could leave a copy on YouTube, so it is never tried again by itself.
-        entry['status'] = 'check'
-        save(entries)
-        video_id = upload(youtube, entry, path, release)
-        entry.update(status='done', video_id=video_id, release=release.isoformat())
-        save(entries)
         if by_ear:
             notes.append('found by listening, so check where it starts and ends')
         elif doubtful:
             notes.append('the timestamps look wrong, so check it or clear its schedule in YouTube Studio')
+        # Moved under another name first, so a half-copied file is never taken for a video.
+        shutil.move(path, video_path(entry) + '.part')
+        os.replace(video_path(entry) + '.part', video_path(entry))
+        entry.pop('refused', None)
+        entry.update(status='made', notes=notes)
+    finally:
+        shutil.rmtree(work_dir, ignore_errors=True)
+
+
+def publish(drive, youtube, entries, entry, release):
+    """Upload one made video. Returns the notes for the text; raises if there is no video."""
+    stream = get_stream(youtube, entry)
+    # From here on a failure could leave a copy on YouTube, so it is never tried again by itself.
+    entry['status'] = 'check'
+    save(entries)
+    video_id = upload(youtube, entry, video_path(entry), release)
+    notes = entry.pop('notes', [])
+    entry.update(status='done', video_id=video_id, release=release.isoformat())
+    save(entries)
+    os.remove(video_path(entry))
+    work_dir = tempfile.mkdtemp()
+    try:
         for step in (lambda: add_to_playlist(youtube, entry, video_id),
                      lambda: youtube.thumbnails().set(videoId=video_id, media_body=migrate_videos.MediaFileUpload(
                          artwork(drive, entry, stream, work_dir))).execute() and []):
@@ -269,55 +314,137 @@ def publish(drive, youtube, entries, entry, release):
         shutil.rmtree(work_dir, ignore_errors=True)
 
 
+def to_make(entries):
+    """What still needs a video, those that failed before last."""
+    todo = [e for e in entries if e.get('status') in (None, 'failed') and e.get('tries', 0) < GIVE_UP_AFTER]
+    return sorted(todo, key=lambda e: e.get('tries', 0))
+
+
+def quiet_minutes(now):
+    """Minutes until QUIET is over, or 0 outside it."""
+    local = now.astimezone(TZ)
+    first, last = QUIET.get(local.weekday(), (0, 0))
+    return (last - local.hour) * 60 - local.minute if first <= local.hour < last else 0
+
+
+def refused(error):
+    """Whether YouTube turned the download away, which is no fault of the sermon's."""
+    stderr = getattr(error, 'stderr', '') or ''
+    return 'not a bot' in stderr or 'HTTP Error 403' in stderr or 'HTTP Error 429' in stderr
+
+
+def run_make(entries, youtube, now):
+    """Make the next video. Returns the minutes to wait before another run, or None to stop."""
+    todo = to_make(entries)
+    if not todo:
+        return None
+    if quiet_minutes(now):
+        print('Not during the Sunday service or before the Monday upload.')
+        return quiet_minutes(now)
+    entry, wait = todo[0], PAUSE_MINUTES
+    there = {title: v for v, title in playlist(youtube)}
+    if entry['title'] in there:
+        entry.update(status='done', video_id=there[entry['title']])
+        wait = 1
+    else:
+        print(f"Making {entry['key']}: {entry['title']}")
+        try:
+            make_and_keep(youtube, entry)
+        except Exception as e:  # one sermon's trouble must not stop the others
+            print(f"{type(e).__name__}: {e} {(getattr(e, 'stderr', '') or '').strip().splitlines()[-1:]}")
+            reason = sermon_recording.short_reason(e)
+            if refused(e):
+                entry['refused'] = entry.get('refused', 0) + 1
+                stop = entry['refused'] % STOP_AFTER_REFUSALS == 0
+                wait = None if stop else REFUSED_PAUSE_MINUTES
+                if entry['refused'] == TEXT_AFTER_REFUSALS or stop:
+                    migrate_videos.notify_problem('the sermon backlog', (
+                        f'YouTube keeps refusing the downloads for the sermon backlog ({reason}). {len(todo)} are still to be made. '
+                        + ('It tries again on Friday.' if stop else 'It tries again every three hours.')))
+            else:
+                entry.update(status='failed', tries=entry.get('tries', 0) + 1)
+                if entry['tries'] >= GIVE_UP_AFTER:
+                    migrate_videos.notify_problem('the sermon backlog', f"{entry['title']}: could not be made ({reason}); giving up on it.")
+    save(entries)
+    if to_make(entries):
+        return wait
+    made = [e for e in entries if e.get('status') == 'made']
+    if made:
+        migrate_videos.notify_problem('the sermon backlog', f'All the older sermons that could be made are made: {len(made)} are waiting. '
+                                      'Three are uploaded each Friday, with a text to check them.')
+    return None
+
+
+def run_upload(entries, drive, youtube, now):
+    """Upload the made videos that are due. The caller saves."""
+    for entry in entries:
+        if entry.get('status') == 'made' and not os.path.exists(video_path(entry)):
+            print(f"{entry['key']} is not in {VIDEOS_DIR}; it will be made again.")
+            entry.pop('notes', None)
+            del entry['status']
+    slots = [s for s in release_times(entries, now, PER_RUN) if s <= now + UPLOAD_AHEAD]
+    there, lines = {title: v for v, title in playlist(youtube)}, []
+    for entry in [e for e in entries if e.get('status') == 'made']:
+        if not slots:
+            break
+        if entry['title'] in there:
+            entry.update(status='done', video_id=there[entry['title']])
+            continue
+        try:
+            notes = publish(drive, youtube, entries, entry, slots[0])
+            lines.append(f"{slots.pop(0):%a %b %-d}: {entry['title'].split(' || ')[0]}, https://youtu.be/{entry['video_id']}"
+                         + (f" ({'; '.join(notes)})" if notes else ''))
+        except Exception as e:  # one sermon's trouble must not stop the others
+            print(f'{type(e).__name__}: {e}')
+            if entry['status'] == 'check':
+                lines.append(f"{entry['title']}: the upload failed part way. Look for it in YouTube Studio; it is not tried again")
+            else:
+                lines.append(f"{entry['title']}: not uploaded ({sermon_recording.short_reason(e)}); tried again next time")
+        save(entries)
+    if lines:
+        left = sum(e.get('status') in (None, 'failed', 'made') for e in entries)
+        migrate_videos.notify_problem('the sermon backlog', 'Older sermons ready to check. Each goes public by itself on its day:\n'
+                                      + '\n'.join(lines) + f'\n{left} left after these.')
+
+
+def run_again_in(minutes):
+    """Tell the workflow to make another after a pause."""
+    print(f'Next one in {minutes} minutes.')
+    if os.environ.get('GITHUB_OUTPUT'):
+        with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+            f.write(f'wait={min(minutes, 300)}\n')  # a job may last six hours
+
+
 def main(now=None):
     now = now or datetime.now(timezone.utc)
-    dry_run = os.environ.get('DRY_RUN') == '1'
-    if not dry_run and now.astimezone(TZ).date() < NOT_BEFORE:
-        print(f'Not before {NOT_BEFORE}.')
-        return 0
     with open(LIST_PATH, encoding='utf-8') as f:
         entries = json.load(f)
-    todo = [e for e in entries if e.get('status') in (None, 'failed') and e.get('tries', 0) < GIVE_UP_AFTER][:PER_RUN]
-    slots = release_times(entries, now, PER_RUN)
-    if dry_run:
-        for entry, slot in zip(todo, slots):
-            print(f"{slot:%a %b %-d, %Y %-I%p}  {entry['title']}\n{build_description(entry)}\n")
-        for entry in entries:
-            if entry.get('status') in (None, 'failed'):
-                path = title_graphic(entry['key'])
-                print(f"{entry['key']}: {path or 'no title graphic in iCloud, so Drive or the livestream'}")
+    if os.environ.get('DRY_RUN') == '1':
+        left = [e for e in entries if e.get('status') in (None, 'failed', 'made')]
+        friday = max(now, NOT_BEFORE).astimezone(TZ)  # the next upload
+        friday += timedelta(days=(4 - friday.weekday()) % 7)
+        for entry, slot in zip(left, release_times(entries, friday, len(left))):
+            print(f"{slot:%a %b %-d, %Y %-I%p}  {entry['key']} ({entry.get('status') or 'to make'})  {entry['title']}\n"
+                  f"    {title_graphic(entry['key']) or 'no title graphic in iCloud, so Drive or the livestream'}")
         return 0
-    if not todo:
+    if now < NOT_BEFORE:
+        print(f'Not before {NOT_BEFORE:%b %-d, %-I%p}.')
+        return 0
+    if not any(e.get('status') in (None, 'failed', 'made') for e in entries):
         print('The backlog is finished.')
         return 0
-    drive, youtube = migrate_videos.get_drive_service(), migrate_videos.get_youtube_service()
+    youtube = migrate_videos.get_youtube_service()
     if not youtube:
         migrate_videos.notify_problem('the sermon backlog', 'The sermon backlog could not sign in to YouTube.')
         return 1
-    there, lines, made = {title: v for v, title in playlist(youtube)}, [], 0
-    for entry in todo:
-        if entry['title'] in there:
-            entry.update(status='done', video_id=there[entry['title']])
-        else:
-            try:
-                notes = publish(drive, youtube, entries, entry, slots[made])
-                lines.append(f"{slots[made]:%a %b %-d}: {entry['title'].split(' || ')[0]}, https://youtu.be/{entry['video_id']}"
-                             + (f" ({'; '.join(notes)})" if notes else ''))
-                made += 1
-            except Exception as e:  # one sermon's trouble must not stop the others
-                detail = (getattr(e, 'stderr', '') or '').strip().splitlines()[-1:]
-                print(f'{type(e).__name__}: {e} {detail}')
-                if entry.get('status') == 'check':
-                    lines.append(f"{entry['title']}: the upload failed part way. Look for it in YouTube Studio; it is not tried again")
-                else:
-                    entry.update(status='failed', tries=entry.get('tries', 0) + 1)
-                    lines.append(f"{entry['title']}: not made ({sermon_recording.short_reason(e)})"
-                                 + ('; giving up on it' if entry['tries'] >= GIVE_UP_AFTER else '; tried again next week'))
+    if os.environ.get('MODE') == 'upload':
+        run_upload(entries, migrate_videos.get_drive_service(), youtube, now)
         save(entries)
-    left = sum(e.get('status') in (None, 'failed') for e in entries)
-    if lines:
-        migrate_videos.notify_problem('the sermon backlog', f'Older sermons ready to check. Each goes public by itself on its day:\n'
-                                      + '\n'.join(lines) + f'\n{left} left after these.')
+        wait = 1 if to_make(entries) else None  # in case the making had stopped
+    else:
+        wait = run_make(entries, youtube, now)
+    if wait:
+        run_again_in(wait)
     return 0
 
 
