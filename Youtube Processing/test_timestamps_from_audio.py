@@ -57,6 +57,8 @@ class Captions(unittest.TestCase):
         self.assertEqual(ta.prelude_starts(3, 600, clear), ([40, 320, 515], True))
         self.assertFalse(ta.prelude_starts(3, 600, sorted(clear + [(400, 413)]))[1])  # a pause inside a piece?
         self.assertEqual(ta.prelude_starts(5, 600, clear), ([], False))
+        # As many pauses as pieces, but one is a breath in the talk before: Nov 15, 2026.
+        self.assertFalse(ta.prelude_starts(4, 600, clear)[1])
 
     def test_unclear_prelude_is_marked(self):
         rows = ta.backed_times(NAMES, ANSWERS, WORDS, sorted(QUIET + [(200, 218)]))
@@ -123,7 +125,8 @@ class Asking(unittest.TestCase):
                 return type(e), post.call_count
 
     def test_spending_cap_is_not_retried(self):
-        self.assertEqual(self.ask(reply(429, 'exceeded its monthly spending cap')), (ta.GeminiRefused, 1))
+        for answer in (reply(429, 'exceeded its monthly spending cap'), reply(402, 'Payment Required')):
+            self.assertEqual(self.ask(answer), (ta.GeminiRefused, 1))
 
     def test_busy_is_retried(self):
         self.assertEqual(self.ask(reply(429, 'busy')), (ValueError, 4))

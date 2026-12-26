@@ -140,8 +140,8 @@ def ask(parts, tries=4):
                                      json=body, timeout=400)
             if response.status_code in (400, 403, 404):
                 raise AudioProblem(f'Gemini could not open it ({response.status_code}: {response.text[:200]})')
-            if response.status_code == 429 and 'spending cap' in response.text:
-                raise GeminiRefused('the Gemini project has reached its monthly spending cap')
+            if response.status_code == 402 or 'spending cap' in response.text:
+                raise GeminiRefused('Gemini has reached its monthly spending cap, or needs a payment')
             response.raise_for_status()
             reply = response.json()
             Tokens.add(reply.get('usageMetadata', {}))
@@ -330,11 +330,13 @@ def breaks(quiet, start, end):
 
 def prelude_starts(count, end, quiet):
     """(starts, whether they are certain) of the pieces played before the welcome: after the
-    count longest pauses. Certain only if those are clearly longer than all the others."""
+    count longest pauses. Certain only if those are all long, and clearly longer than all the
+    others: one pause too few or too many moves every piece after it."""
     ranked = sorted(breaks(quiet, MIN_CHAPTER_SECONDS, end), reverse=True)
     if len(ranked) < count:
         return [], False
-    clear = len(ranked) == count or ranked[count - 1][0] - ranked[count][0] >= CLEAR_SECONDS
+    shortest, longest_left = ranked[count - 1][0], ranked[count][0] if len(ranked) > count else 0
+    clear = shortest >= ct.LONG_QUIET_SECONDS and shortest - longest_left >= CLEAR_SECONDS
     return sorted(at for _, at in ranked[:count]), clear
 
 
@@ -405,7 +407,9 @@ def fill_in(rows, words):
 def times_from_captions(names, words, quiet, program, asker=ask):
     items = '\n'.join(f'{n}. {name}' for n, name in enumerate(names, 1))
     reply = asker([{'text': ct.PROMPT % (items, program or '(not available)', ct.transcript(words, quiet))}])
-    return fill_in(backed_times(names, ct.parse_answers(json.dumps(reply)), words, quiet), words)
+    # "Heat." is what YouTube's captions make of music without words.
+    talk = [(t, w) for t, w in words if ct.plain(w) != 'heat']
+    return fill_in(backed_times(names, ct.parse_answers(json.dumps(reply)), talk, quiet), talk)
 
 
 def work_out(video_id, names, duration, program, may_listen=False):

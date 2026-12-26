@@ -98,7 +98,7 @@ When nobody could press the times (another room, no lower thirds), run the workf
 
 - It measures the recording's volume first. No sound for more than a quarter of the service stops it, with a text to the tech team; a shorter loss is listed with its times. It runs after the service, so it can't warn anyone during it.
 - No captions, or Gemini refusing (its monthly spending cap): it says so and changes nothing. In the second case it prints the timed words and quiet gaps, to match by hand.
-- Back-to-back prelude pieces have no words to go by: check those by ear.
+- Back-to-back prelude pieces have no words to go by, only the pauses between them. They are all marked `CHECK` unless those pauses are clearly longer than any inside a piece, and then `publish` usually refuses. Once someone has checked the list, save it as `Youtube Processing/timings.txt` on `main` the same day, as the booth does.
 
 ## Several Services on One Day (Christmas Eve)
 
