@@ -80,6 +80,12 @@ class Stop(Exception):
         self.status, self.message, self.code, self.notify, self.link = status, message, code, notify, link
 
 
+# Tries again when GitHub is briefly unavailable.
+web = requests.Session()
+web.mount("https://", requests.adapters.HTTPAdapter(max_retries=requests.adapters.Retry(
+    total=4, backoff_factor=3, status_forcelist=(429, 500, 502, 503, 504), raise_on_status=False)))
+
+
 def root_folder():
     return os.path.expanduser(os.environ.get("TITLE_GRAPHICS_ROOT") or pw.ICLOUD_ROOT)
 
@@ -194,7 +200,7 @@ def list_ows():
     headers = {"Accept": "application/vnd.github.v3+json"}
     if os.environ.get("GITHUB_TOKEN"):
         headers["Authorization"] = "Bearer " + os.environ["GITHUB_TOKEN"]
-    r = requests.get(OW_API, headers=headers, timeout=60)
+    r = web.get(OW_API, headers=headers, timeout=60)
     r.raise_for_status()
     return r.json()
 
@@ -744,7 +750,7 @@ def build_ow(a, ctx, state, ow):
     work = tempfile.mkdtemp(prefix="title-graphics-")
     try:
         pdf = os.path.join(work, ow["name"])
-        r = requests.get(ow.pop("download_url"), timeout=120)
+        r = web.get(ow.pop("download_url"), timeout=120)
         r.raise_for_status()
         with open(pdf, "wb") as fh:
             fh.write(r.content)

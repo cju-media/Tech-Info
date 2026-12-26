@@ -110,7 +110,7 @@ class Evening(unittest.TestCase):
 
     def run_ab(self, a, when, ows):
         with mock.patch.object(ab, "list_ows", return_value=ows), \
-             mock.patch.object(ab.requests, "get", side_effect=self.download), \
+             mock.patch.object(ab.web, "get", side_effect=self.download), \
              mock.patch.object(ab, "read_fields", side_effect=self.read_fields), \
              mock.patch.object(ab, "run_updateweek", side_effect=fake_updateweek), \
              mock.patch.object(ab.pw, "color_preview"), \

@@ -359,7 +359,7 @@ class NewOwThatChangesNothing(unittest.TestCase):
         built = []
         with mock.patch.object(ab, "list_ows", return_value=[new_ow]), \
              mock.patch.object(ab, "choose_ow", return_value=dict(new_ow)), \
-             mock.patch.object(ab.requests, "get", return_value=mock.Mock(content=b"%PDF")), \
+             mock.patch.object(ab.web, "get", return_value=mock.Mock(content=b"%PDF")), \
              mock.patch.object(ab, "read_fields", return_value=(dict(self.FIELDS), [])), \
              mock.patch.object(ab, "cover_of", return_value=self.photo), \
              mock.patch.object(ab, "build_options", side_effect=lambda *x: built.append(1) or {"id": "b", "week": self.WEEK}), \

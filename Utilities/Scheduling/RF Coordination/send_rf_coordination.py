@@ -10,6 +10,9 @@ import urllib.request
 import urllib.parse
 import math
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'ci'))
+import net  # noqa: E402
+
 # ---------------------------------------------------------------------------
 # Location of the church production space (540 S Commonwealth Ave, LA 90020).
 # RF / wireless-mic interference is a concern for anything happening within
@@ -56,7 +59,7 @@ def http_get(url, timeout=30):
     """GET a URL with browser-ish headers (some city sites 403 a bare UA)."""
     try:
         req = urllib.request.Request(url, headers=BROWSER_HEADERS)
-        return urllib.request.urlopen(req, timeout=timeout).read().decode('utf-8', 'replace')
+        return net.fetch(req, timeout, tries=3)[0].decode('utf-8', 'replace')
     except Exception as e:
         print(f"Fetch failed for {url}: {e}")
         return ""
@@ -376,8 +379,7 @@ def _event_dict(e, start_dt, end_dt, distance):
 def fetch_public_permits():
     try:
         req = urllib.request.Request(LA_PERMITS_URL, headers={'User-Agent': 'Mozilla/5.0'})
-        response = urllib.request.urlopen(req, timeout=60)
-        return json.loads(response.read().decode('utf-8'))
+        return json.loads(net.fetch(req)[0].decode('utf-8'))
     except Exception as e:
         print(f"Error fetching LA City data: {e}")
         return []
@@ -848,8 +850,7 @@ def fetch_events_from_sheet():
     url = f'https://docs.google.com/spreadsheets/d/{sheet_id}/gviz/tq?gid={gid}&headers=0'
 
     try:
-        response = urllib.request.urlopen(url)
-        data = response.read().decode('utf-8')
+        data = net.fetch(url)[0].decode('utf-8')
 
         match = re.search(r'google\.visualization\.Query\.setResponse\((.*)\);', data)
         if not match:

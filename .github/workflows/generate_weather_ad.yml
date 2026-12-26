@@ -79,8 +79,8 @@ jobs:
           done
           if [ -z "${resolved:-}" ]; then
             echo "No Chrome on the runner; installing Chromium."
-            sudo apt-get update
-            sudo apt-get install -y chromium-browser
+            sudo apt-get -o Acquire::Retries=5 update
+            sudo apt-get -o Acquire::Retries=5 install -y chromium-browser
             resolved="$(command -v chromium-browser)"
           fi
           echo "CHROME_BIN=$resolved" >> "$GITHUB_ENV"

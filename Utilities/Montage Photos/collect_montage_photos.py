@@ -55,6 +55,9 @@ import re
 import sys
 import urllib.request
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'ci'))
+import net  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 STATE_PATH = os.path.join(HERE, 'montage_photos_state.json')
 
@@ -132,8 +135,7 @@ EXTENSIONS = {'image/jpeg': '.jpg', 'image/png': '.png', 'image/gif': '.gif',
 def fetch_archive(timeout=60):
     req = urllib.request.Request(ARCHIVE_API, headers={
         'User-Agent': USER_AGENT, 'Origin': 'https://www.fccla.org'})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode('utf-8'))
+    return json.loads(net.fetch(req, timeout)[0].decode('utf-8'))
 
 
 def issues_to_process(archive, since, done):
@@ -202,9 +204,8 @@ def mark_images(raw_html):
 
 def download(url, timeout=60):
     req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        data = resp.read()
-        mime = (resp.headers.get('Content-Type') or '').split(';')[0].strip()
+    data, headers = net.fetch(req, timeout)
+    mime = (headers.get('Content-Type') or '').split(';')[0].strip()
     if not mime.startswith('image/'):
         mime = guess_mime(url)
     return data, mime

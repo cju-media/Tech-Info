@@ -63,6 +63,7 @@ import hashlib
 import datetime
 import zoneinfo
 import subprocess
+import time
 
 CALENDAR_URL = 'https://fccla.org/calendar'
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -343,11 +344,14 @@ def chrome_run(args, capture, timeout=180):
 def dump_dom(url):
     """The page's DOM after its JS has run. The virtual time budget gives the
     events widget room to fetch and render before we snapshot it."""
-    proc = chrome_run(['--virtual-time-budget=30000', '--dump-dom', url], capture=True)
-    dom = proc.stdout or ''
-    if len(dom) < 5000:
-        raise RuntimeError(f'Chrome returned only {len(dom)} bytes of DOM for {url}')
-    return dom
+    for attempt in range(3):
+        if attempt:
+            print(f'  Chrome returned only {len(dom)} bytes; trying again.')
+            time.sleep(15 * attempt)
+        dom = chrome_run(['--virtual-time-budget=30000', '--dump-dom', url], capture=True).stdout or ''
+        if len(dom) >= 5000:
+            return dom
+    raise RuntimeError(f'Chrome returned only {len(dom)} bytes of DOM for {url}')
 
 
 def render_png(html_path, png_path):

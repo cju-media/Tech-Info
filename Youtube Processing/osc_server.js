@@ -554,11 +554,6 @@ async function checkGitHubActionStatus(pat, attempts = 0) {
     setTimeout(() => checkGitHubActionStatus(pat, attempts + 1), 10000);
 }
 
-// Ensure title updates periodically
-setInterval(() => {
-    if (!isMockMode) fetchAndBroadcastState();
-}, 60000);
-
 async function handleNextTiming() {
     if (!isMockMode && !hasGoneLive) {
         console.log("Stream is not live yet. Cannot iterate timings.");

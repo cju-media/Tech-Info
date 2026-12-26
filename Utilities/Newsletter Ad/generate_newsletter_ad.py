@@ -48,6 +48,9 @@ import subprocess
 import sys
 import urllib.request
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'ci'))
+import net  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 HTML_PATH = os.path.join(HERE, 'newsletter-ad.html')
 PNG_PATH = os.path.join(HERE, 'newsletter-ad.png')
@@ -212,9 +215,7 @@ def fetch_issue(url, timeout=60):
     """The issue's HTML. conta.cc is a redirect to the Constant Contact copy,
     which is server-rendered, so this needs no browser."""
     req = urllib.request.Request(url, headers={'User-Agent': USER_AGENT})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        raw = resp.read()
-    return raw.decode('utf-8', errors='replace')
+    return net.fetch(req, timeout)[0].decode('utf-8', errors='replace')
 
 
 def issue_text(raw_html):

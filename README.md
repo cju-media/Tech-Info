@@ -404,8 +404,8 @@ All under `.github/workflows/`. Most also expose `workflow_dispatch` with a
 | -------- | ------------------ | ------ |
 | `worship_scripts_checker.yml` | hourly | ubuntu |
 | `youtube_description.yml` | after *Check Worship Scripts* | ubuntu |
-| `update_youtube_stream.yml` | after *Generate YouTube Description* / *Service Titles Checker*; push to `timings.txt` | ubuntu |
-| `create_pending_youtube_stream.yml` | after *Generate YouTube Description* / *Service Titles Checker* | ubuntu |
+| `update_youtube_stream.yml` | after *Generate YouTube Description*; push to `timings.txt` | ubuntu |
+| `create_pending_youtube_stream.yml` | after *Generate YouTube Description* | ubuntu |
 | `ow_spelling.yml` | `ow_proofread` dispatch (OW uploaded on the dashboard); manual | ubuntu |
 | `service_titles_checker.yml` | hourly (plus every 30 min from Studio Mini's launchd timer, `org.fccla.service-titles`); `ow_uploaded` dispatch | ubuntu |
 | `sync_service_titles.yml` | push to `service-titles/**` | ubuntu |

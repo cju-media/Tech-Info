@@ -36,6 +36,9 @@ import sys
 import datetime
 import urllib.request
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'ci'))
+import net  # noqa: E402
+
 # googleapiclient / google.oauth2 are imported lazily in get_sheets_service()
 # so other modules can reuse the ICS helpers here without the Sheets deps.
 
@@ -133,8 +136,7 @@ def fetch_events():
     Fest, staff meetings) reuse one UID across every occurrence, so the
     date is needed to key each instance separately and stably."""
     req = urllib.request.Request(ICS_URL, headers={'User-Agent': 'Mozilla/5.0'})
-    with urllib.request.urlopen(req, timeout=60) as response:
-        raw = response.read().decode('utf-8')
+    raw = net.fetch(req)[0].decode('utf-8')
 
     raw = raw.replace('\r\n', '\n')
     raw = re.sub(r'\n[ \t]', '', raw)  # unfold continuation lines
@@ -184,7 +186,7 @@ def get_sheet_props(service):
     meta = service.spreadsheets().get(
         spreadsheetId=SHEET_ID,
         fields='sheets(properties(sheetId,title,gridProperties(columnCount)))',
-    ).execute()
+    ).execute(num_retries=4)
     for sheet in meta.get('sheets', []):
         props = sheet.get('properties', {})
         if props.get('sheetId') == GID:
@@ -210,14 +212,13 @@ def read_grid(service, title):
         spreadsheetId=SHEET_ID,
         range=f"'{title}'!A:L",
         valueRenderOption='FORMULA',
-    ).execute()
+    ).execute(num_retries=4)
     return result.get('values', [])
 
 
 def fetch_grid_gviz():
     url = f'https://docs.google.com/spreadsheets/d/{SHEET_ID}/gviz/tq?gid={GID}&headers=0'
-    with urllib.request.urlopen(url) as response:
-        data = response.read().decode('utf-8')
+    data = net.fetch(url)[0].decode('utf-8')
     payload = json.loads(re.search(r'setResponse\((.*)\);', data).group(1))
     return [[(c['v'] if c else '') for c in row['c']] for row in payload['table']['rows']]
 

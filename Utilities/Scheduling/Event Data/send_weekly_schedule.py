@@ -11,6 +11,9 @@ import smtplib
 from email.message import EmailMessage
 import subprocess
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'ci'))
+import net  # noqa: E402
+
 import event_matching
 import food_at_first
 
@@ -82,8 +85,7 @@ def fetch_events_from_sheet():
     gid = '251348517'
     url = f'https://docs.google.com/spreadsheets/d/{sheet_id}/gviz/tq?gid={gid}&headers=0'
 
-    response = urllib.request.urlopen(url)
-    data = response.read().decode('utf-8')
+    data = net.fetch(url)[0].decode('utf-8')
 
     match = re.search(r'google\.visualization\.Query\.setResponse\((.*)\);', data)
     if not match:

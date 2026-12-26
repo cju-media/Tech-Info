@@ -41,6 +41,9 @@ import zoneinfo
 import subprocess
 import urllib.request
 
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'ci'))
+import net  # noqa: E402
+
 HERE = os.path.dirname(os.path.abspath(__file__))
 HTML_PATH = os.path.join(HERE, 'weather-at-a-glance.html')
 PNG_PATH = os.path.join(HERE, 'weather-at-a-glance.png')
@@ -193,8 +196,7 @@ def icon_svg(key, size):
 
 def fetch_forecast(url=API, timeout=30):
     req = urllib.request.Request(url, headers={'User-Agent': 'fccla-tech-info/1.0'})
-    with urllib.request.urlopen(req, timeout=timeout) as resp:
-        return json.loads(resp.read().decode('utf-8'))
+    return json.loads(net.fetch(req, timeout)[0].decode('utf-8'))
 
 
 def parse_local(stamp):
