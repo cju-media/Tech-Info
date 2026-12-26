@@ -151,6 +151,8 @@ class CutSermonTests(unittest.TestCase):
         with mock.patch.object(sermon_audio, 'choose_sermon_span', return_value=span), \
                 mock.patch.object(sermon_audio, 'trim_after_speech', side_effect=lambda a, s, e: e), \
                 mock.patch.object(sermon_audio, 'trim_trailing_silence', side_effect=lambda a, s, e: e), \
+                mock.patch.object(sermon_audio, 'cut_problem', return_value=None), \
+                mock.patch.dict(os.environ, {'GEMINI_API_KEY': 'k'}), \
                 mock.patch.object(sermon_audio, 'render_sermon_video'):
             sermon_audio.cut_sermon('', 'audio', 'image', 'out')
 
@@ -162,6 +164,81 @@ class CutSermonTests(unittest.TestCase):
     def test_a_cut_from_the_description_does_not(self):
         self.cut((4146, 4955, 'description'))
         self.assertEqual((sermon_audio.RESULT['source'], sermon_audio.NOTES), ('description', []))
+        self.assertFalse(sermon_audio.RESULT['private'])
+
+
+class CutProblemTests(unittest.TestCase):
+    """Christmas Eve 2026, 11pm: tapped at 5601, trimmed to 6034; preached 5615-5945."""
+
+    def problem(self, start, end, stretches, first=5615, last=5945):
+        def boundary(audio, around, duration, prompt, key):
+            at = first if 'begins the sermon' in prompt else last
+            if at is None or abs(at - around) > sermon_audio.BOUNDARY_WINDOW_SECONDS:
+                raise ValueError('null')
+            return at
+        with mock.patch.object(sermon_audio, 'probe_duration', return_value=7900.0), \
+                mock.patch.object(sermon_audio, 'label_sermon', return_value=stretches), \
+                mock.patch.object(sermon_audio, 'ask_gemini_for_boundary', side_effect=boundary):
+            return sermon_audio.cut_problem('audio', start, end, 'X', 'k')
+
+    def test_christmas_eve_ran_into_communion(self):
+        self.assertIn('runs on 89s', self.problem(5601, 6034, [(5615, 5946)]))
+
+    def test_a_good_cut(self):
+        self.assertIsNone(self.problem(5613, 5947, [(5614, 5946)]))
+        self.assertIsNone(self.problem(5601, 5947, [(5614, 5946)]))   # a little organ first
+
+    def test_something_else_altogether(self):
+        self.assertIn('0% of it', self.problem(3000, 3900, []))
+
+    def test_clipped_at_either_end(self):
+        self.assertIn('starts 40s after', self.problem(5655, 5947, [(5655, 5946)]))
+        self.assertIn('stops 60s before', self.problem(5613, 5885, [(5614, 5885)]))
+
+    def test_no_start_or_end_near_the_cut(self):
+        self.assertIn('does not start', self.problem(5613, 5947, [(5613, 5947)], first=None))
+        self.assertIn('does not end', self.problem(5613, 5947, [(5613, 5947)], last=None))
+
+
+class ConfirmCutTests(unittest.TestCase):
+    def confirm(self, problem, by_ear=None, key='k'):
+        sermon_audio.NOTES.clear()
+        sermon_audio.RESULT.update(source='description', private=False)
+        raised = lambda x: x if isinstance(x, Exception) else None
+        with mock.patch.dict(os.environ, {'GEMINI_API_KEY': key}), \
+                mock.patch.object(sermon_audio, 'cut_problem', return_value=problem, side_effect=raised(problem)), \
+                mock.patch.object(sermon_audio, 'find_sermon_by_ear', return_value=by_ear,
+                                  side_effect=raised(by_ear)) as self.ear:
+            return sermon_audio.confirm_cut('audio', 5601, 6034, 'X')
+
+    def test_the_sermon_is_kept_and_stays_public(self):
+        self.assertEqual(self.confirm(None), (5601, 6034, False))
+        self.ear.assert_not_called()
+        self.assertEqual((sermon_audio.RESULT['private'], sermon_audio.NOTES), (False, []))
+
+    def test_not_the_sermon_is_replaced_and_private(self):
+        self.assertEqual(self.confirm('it runs on 87s after the sermon', (5613, 5947)), (5613, 5947, True))
+        self.assertTrue(sermon_audio.RESULT['private'])
+        self.assertIn('runs on 87s', sermon_audio.NOTES[0])
+
+    def test_a_false_alarm_keeps_the_timestamps(self):
+        self.assertEqual(self.confirm('only 50% of it is the sermon', (5602, 6030)), (5601, 6034, False))
+        self.assertEqual((sermon_audio.RESULT['private'], sermon_audio.NOTES), (False, []))
+
+    def test_wrong_and_not_found_is_private(self):
+        self.assertEqual(self.confirm('only 0% of it is the sermon', ValueError('no')), (5601, 6034, False))
+        self.assertTrue(sermon_audio.RESULT['private'])
+        self.assertIn('PRIVATE', sermon_audio.NOTES[0])
+
+    def test_gemini_down_keeps_the_timestamps_and_says_so(self):
+        self.assertEqual(self.confirm(sermon_audio.requests.ConnectionError('down')), (5601, 6034, False))
+        self.ear.assert_not_called()
+        self.assertFalse(sermon_audio.RESULT['private'])
+        self.assertIn('could not be checked', sermon_audio.NOTES[0])
+
+    def test_no_key(self):
+        self.assertEqual(self.confirm('x', key=''), (5601, 6034, False))
+        self.ear.assert_not_called()
 
 
 if __name__ == '__main__':

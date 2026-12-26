@@ -205,6 +205,7 @@ class RenderTests(unittest.TestCase):
         out = os.path.join(self.dir, "sermon.mp4")
         env = {"GEMINI_API_KEY": env_key} if env_key else {}
         with mock.patch.dict(os.environ, env, clear=False), \
+                mock.patch.object(sermon_audio, "cut_problem", return_value=None), \
                 mock.patch.object(sermon_audio, "ask_gemini_for_speech", return_value=segments) as ask:
             if not env_key:
                 os.environ.pop("GEMINI_API_KEY", None)
@@ -251,6 +252,7 @@ class RenderTests(unittest.TestCase):
         audio, image = self._make_audio([("tone", 600)])
         out = os.path.join(self.dir, "sermon.mp4")
         with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k"}), \
+                mock.patch.object(sermon_audio, "cut_problem", return_value=None), \
                 mock.patch.object(sermon_audio, "ask_gemini_for_speech",
                                   side_effect=sermon_audio.requests.ConnectionError("down")):
             cut_sermon("00:00 Sermon - X\n10:00 Offering", audio, image, out)
@@ -261,6 +263,7 @@ class RenderTests(unittest.TestCase):
         out = os.path.join(self.dir, "sermon.mp4")
         # Window = whole 300s span; speech ends at 50s -> 52s left, under 3 minutes.
         with mock.patch.dict(os.environ, {"GEMINI_API_KEY": "k"}), \
+                mock.patch.object(sermon_audio, "cut_problem", return_value=None), \
                 mock.patch.object(sermon_audio, "ask_gemini_for_speech", return_value=[(0.0, 50.0)]):
             cut_sermon("00:00 Sermon - X\n5:00 Offering", audio, image, out)
         self.assertAlmostEqual(probe_duration(out), 300, delta=1.5)

@@ -29,8 +29,9 @@ END_PAD_SECONDS = 0
 NOTES = []
 
 # Where the latest cut_sermon call got its times: 'description', 'timings' or
-# 'audio'. migrate_videos.py uploads an 'audio' cut privately for a person to check.
-RESULT = {'source': None}
+# 'audio'. 'private' is True when a person must check the cut before the public sees
+# it: it was found by listening, or listening disagreed with the timestamps.
+RESULT = {'source': None, 'private': False}
 
 FADE_IN_SECONDS = 1
 FADE_OUT_SECONDS = 2
@@ -73,6 +74,16 @@ CHUNK_SECONDS = 10 * 60
 CHUNK_WORKERS = 4
 SERMON_GAP_SECONDS = 90
 BOUNDARY_WINDOW_SECONDS = 3 * 60
+
+# Checking a cut made from the timestamps (see cut_problem). It may start up to
+# START_EARLY_SECONDS before the preacher's first words and run on up to
+# END_LATE_SECONDS after the last ones, but may lose no more than CLIPPED_SECONDS at
+# either end (Gemini's times are a few seconds off), and at least SERMON_SHARE of it
+# must be preaching.
+START_EARLY_SECONDS = 30
+END_LATE_SECONDS = 30
+CLIPPED_SECONDS = 8
+SERMON_SHARE = 0.6
 GEMINI_BASE = 'https://generativelanguage.googleapis.com'
 
 _TIMING_LINE = re.compile(r'^\s*((?:\d+:)?\d{1,2}:\d{2})\s+(.*\S)\s*$')
@@ -282,7 +293,8 @@ def trim_after_speech(audio_path, start, end):
     api_key = os.environ.get('GEMINI_API_KEY')
     if not api_key:
         print("GEMINI_API_KEY not set; not looking for where the speech ends.")
-        NOTES.append("GEMINI_API_KEY is not set, so the music after the sermon was not trimmed.")
+        NOTES.append("GEMINI_API_KEY is not set, so the music after the sermon was not trimmed "
+                     "and the cut was not checked by listening.")
         return end
 
     window_start = max(start, end - SPEECH_WINDOW_SECONDS)
@@ -419,10 +431,10 @@ def longest_sermon(stretches):
     return start, end
 
 
-def ask_gemini_for_sermon(audio_path, hint, duration, api_key):
-    """Rough (start, end) of the sermon in the whole service, in seconds."""
+def label_sermon(audio_path, hint, first, last, api_key):
+    """[(start, end), ...]: the stretches Gemini calls sermon between two times."""
     def label(offset):
-        length = min(CHUNK_SECONDS, duration - offset)
+        length = min(CHUNK_SECONDS, last - offset)
         with tempfile.TemporaryDirectory() as work_dir:
             path = os.path.join(work_dir, 'piece.mp3')
             _extract_mp3(audio_path, path, '48k', offset, length)
@@ -430,9 +442,14 @@ def ask_gemini_for_sermon(audio_path, hint, duration, api_key):
                 _ask_gemini(CHUNK_PROMPT.format(hint=hint), _inline_audio(path), api_key), length)
         return [(offset + a, offset + b) for a, b in found]
 
-    offsets = range(0, int(duration), CHUNK_SECONDS)
+    offsets = range(int(first), int(last), CHUNK_SECONDS)
     with ThreadPoolExecutor(max_workers=CHUNK_WORKERS) as pool:
-        stretches = [stretch for found in pool.map(label, offsets) for stretch in found]
+        return [stretch for found in pool.map(label, offsets) for stretch in found]
+
+
+def ask_gemini_for_sermon(audio_path, hint, duration, api_key):
+    """Rough (start, end) of the sermon in the whole service, in seconds."""
+    stretches = label_sermon(audio_path, hint, 0, duration, api_key)
     print("Gemini labelled as sermon: {}".format(
         ", ".join(f"{a:.0f}-{b:.0f}" for a, b in stretches) or "nothing"))
     return longest_sermon(stretches)
@@ -451,13 +468,89 @@ def ask_gemini_for_boundary(audio_path, around, duration, prompt, api_key):
     return window_start + offset
 
 
+def _hint(sermon_title):
+    return f'Its title and preacher are: {sermon_title}. ' if sermon_title else ''
+
+
+def edge_problem(start, end, first_words, last_words):
+    """What is wrong with a cut, given when the preacher starts and stops; None if nothing."""
+    if start - first_words > CLIPPED_SECONDS:
+        return f"it starts {start - first_words:.0f}s after the sermon does"
+    if first_words - start > START_EARLY_SECONDS:
+        return f"it starts {first_words - start:.0f}s before the sermon does"
+    if last_words - end > CLIPPED_SECONDS:
+        return f"it stops {last_words - end:.0f}s before the sermon does"
+    if end - last_words > END_LATE_SECONDS:
+        return f"it runs on {end - last_words:.0f}s after the sermon"
+    return None
+
+
+def cut_problem(audio_path, start, end, sermon_title, api_key):
+    """Listen to a cut made from the timestamps: what is wrong with it, or None if it is
+    the sermon. Raises requests.RequestException and the like if Gemini can't be asked."""
+    hint, duration = _hint(sermon_title), probe_duration(audio_path)
+    try:
+        preaching = sum(b - a for a, b in label_sermon(audio_path, hint, start, end, api_key))
+    except ValueError as e:
+        return f"Gemini could not tell what it is ({e})"
+    print(f"{preaching / (end - start):.0%} of the timestamped cut sounds like the sermon.")
+    if preaching < SERMON_SHARE * (end - start):
+        return f"only {preaching / (end - start):.0%} of it is the sermon"
+    heard = []
+    for name, around, prompt in (('start', start, START_PROMPT), ('end', end, END_PROMPT)):
+        try:
+            heard.append(ask_gemini_for_boundary(audio_path, around, duration, prompt.format(hint=hint), api_key))
+        except ValueError:
+            return f"the sermon does not {name} near where it does"
+    print(f"The preacher is heard from {heard[0]:.0f}s to {heard[1]:.0f}s.")
+    return edge_problem(start, end, *heard)
+
+
+def confirm_cut(audio_path, start, end, sermon_title=''):
+    """(start, end, replaced): the timestamped cut if it is the sermon, otherwise the one
+    found by listening to the whole service. Sets RESULT['private'] and adds to NOTES when
+    a person has to look at it."""
+    api_key = os.environ.get('GEMINI_API_KEY')
+    if not api_key:  # trim_after_speech has already said so in NOTES
+        print("GEMINI_API_KEY not set; not checking the cut by listening.")
+        return start, end, False
+    try:
+        problem = cut_problem(audio_path, start, end, sermon_title, api_key)
+    except (requests.RequestException, subprocess.CalledProcessError, ValueError, KeyError, IndexError) as e:
+        print(f"Could not check the cut by listening ({type(e).__name__}: {e}); keeping the timestamps.")
+        NOTES.append("it could not be checked by listening, so check that it is the sermon.")
+        return start, end, False
+    if not problem:
+        print("Listening agrees that the timestamped cut is the sermon.")
+        return start, end, False
+
+    print(f"The timestamped cut {start:.0f}s-{end:.0f}s is wrong: {problem}. Listening to the whole service.")
+    try:
+        heard_start, heard_end = find_sermon_by_ear(audio_path, sermon_title)
+    except ValueError as e:
+        print(f"Listening did not find the sermon either: {e}")
+        RESULT['private'] = True
+        NOTES.append(f"the timestamps look wrong ({problem}) and listening did not find the sermon either. "
+                     "It is PRIVATE: check it, then make it public in YouTube Studio or fix the timestamps.")
+        return start, end, False
+    if not edge_problem(start, end, heard_start, heard_end):
+        print("The whole service puts the sermon where the timestamps do after all; keeping them.")
+        return start, end, False
+    print(f"Using {heard_start:.0f}s-{heard_end:.0f}s, found by listening.")
+    RESULT['private'] = True
+    NOTES.append(f"the timestamps were wrong ({problem}), so the sermon was found by listening to the "
+                 "stream. It is PRIVATE: check that it starts and ends in the right place, "
+                 "then make it public in YouTube Studio.")
+    return heard_start, heard_end, True
+
+
 def find_sermon_by_ear(audio_path, sermon_title=''):
     """(start, end) of the sermon from the audio alone. Raises ValueError if Gemini
     can't find it or its rough and exact answers don't agree."""
     api_key = os.environ.get('GEMINI_API_KEY')
     if not api_key:
         raise ValueError("GEMINI_API_KEY is not set")
-    hint = f'Its title and preacher are: {sermon_title}. ' if sermon_title else ''
+    hint = _hint(sermon_title)
     duration = probe_duration(audio_path)
     try:
         rough_start, rough_end = ask_gemini_for_sermon(audio_path, hint, duration, api_key)
@@ -534,19 +627,33 @@ def render_sermon_video(audio_path, image_path, start, end, out_path):
     return out_path
 
 
-def cut_sermon(timings_text, audio_path, image_path, out_path, description='', sermon_title=''):
-    """Find the sermon (see choose_sermon_span), cut it from audio_path, render to out_path.
-
-    Raises ValueError if no source gives a plausible sermon.
-    """
+def find_cut(timings_text, audio_path, description='', sermon_title=''):
+    """(start, end) of the sermon: from the timestamps if listening agrees with them,
+    otherwise found by listening. Sets RESULT and NOTES. Raises ValueError if no source
+    gives a plausible sermon."""
     NOTES.clear()
-    RESULT['source'] = None
+    RESULT.update(source=None, private=False)
     start, end, RESULT['source'] = choose_sermon_span(
         timings_text, audio_path, description, sermon_title)
     if RESULT['source'] == 'audio':
+        RESULT['private'] = True
         NOTES.append("the timestamps were unusable, so the sermon was found by listening to the "
                      "stream. It is PRIVATE: check that it starts and ends in the right place, "
                      "then make it public in YouTube Studio.")
     end = trim_after_speech(audio_path, start, end)
     end = trim_trailing_silence(audio_path, start, end)
+    if RESULT['source'] != 'audio':
+        start, end, replaced = confirm_cut(audio_path, start, end, sermon_title)
+        if replaced:
+            RESULT['source'] = 'audio'
+            end = trim_trailing_silence(audio_path, start, end)
+    return start, end
+
+
+def cut_sermon(timings_text, audio_path, image_path, out_path, description='', sermon_title=''):
+    """Find the sermon (see find_cut), cut it from audio_path, render to out_path.
+
+    Raises ValueError if no source gives a plausible sermon.
+    """
+    start, end = find_cut(timings_text, audio_path, description, sermon_title)
     return render_sermon_video(audio_path, image_path, start, end, out_path)

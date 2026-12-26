@@ -526,8 +526,8 @@ def main():
 
                 print("Sermon video rendered. Starting YouTube upload...")
                 privacy_status = 'private' if TEST_RUN else os.environ.get('YOUTUBE_PRIVACY_STATUS', 'public')
-                if sermon_audio.RESULT['source'] == 'audio':
-                    # Found by ear: a person checks it before the public sees it.
+                if sermon_audio.RESULT['private']:
+                    # Found by ear, or in doubt: a person checks it before the public sees it.
                     privacy_status = 'private'
                 upload_title = f"[TEST] {video_title}" if TEST_RUN else video_title
 

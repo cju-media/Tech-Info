@@ -243,7 +243,7 @@ def publish(drive, youtube, entries, entry, release):
     work_dir = tempfile.mkdtemp()
     try:
         path, stream = make(youtube, entry, work_dir)
-        by_ear = sermon_audio.RESULT['source'] == 'audio'
+        by_ear, doubtful = sermon_audio.RESULT['source'] == 'audio', sermon_audio.RESULT['private']
         # cut_sermon's own note about listening asks for something else.
         notes = [n for n in sermon_audio.NOTES if 'PRIVATE' not in n]
         # From here on a failure could leave a copy on YouTube, so it is never tried again by itself.
@@ -254,6 +254,8 @@ def publish(drive, youtube, entries, entry, release):
         save(entries)
         if by_ear:
             notes.append('found by listening, so check where it starts and ends')
+        elif doubtful:
+            notes.append('the timestamps look wrong, so check it or clear its schedule in YouTube Studio')
         for step in (lambda: add_to_playlist(youtube, entry, video_id),
                      lambda: youtube.thumbnails().set(videoId=video_id, media_body=migrate_videos.MediaFileUpload(
                          artwork(drive, entry, stream, work_dir))).execute() and []):
