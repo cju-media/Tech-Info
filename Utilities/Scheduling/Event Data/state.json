@@ -1,17 +1,11 @@
 {
     "assignments": {
-        "Cameron": [
-            "th-12-24-2026-christmas-eve-8pm-service"
-        ],
+        "Cameron": [],
         "Danny": [
-            "th-12-24-2026-christmas-eve-11pm-service",
             "su-1-17-2027-worship-service",
             "su-1-24-2027-worship-service"
         ],
         "Jaffe": [
-            "th-12-24-2026-christmas-eve-11pm-service",
-            "th-12-24-2026-christmas-eve-8pm-service",
-            "th-12-24-2026-christmas-eve-5pm-service",
             "we-1-6-2027-weiqian-jiang-lan-zhang-wedding",
             "su-1-10-2027-worship-service",
             "su-1-24-2027-worship-service"
@@ -26,7 +20,6 @@
             "su-1-31-2027-worship-service"
         ],
         "Saad": [
-            "th-12-24-2026-christmas-eve-5pm-service",
             "su-12-27-2026-worship-service",
             "su-1-3-2027-worship-service",
             "su-1-17-2027-worship-service",
@@ -78,21 +71,6 @@
             "date": "2026-12-27",
             "name": "Worship Service",
             "call_time": "8:45am-12:30pm"
-        },
-        "th-12-24-2026-christmas-eve-11pm-service": {
-            "date": "2026-12-24",
-            "name": "Christmas Eve 11pm Service",
-            "call_time": "8:00pm-1:00am"
-        },
-        "th-12-24-2026-christmas-eve-8pm-service": {
-            "date": "2026-12-24",
-            "name": "Christmas Eve 8pm Service",
-            "call_time": "5:00pm-10:00pm"
-        },
-        "th-12-24-2026-christmas-eve-5pm-service": {
-            "date": "2026-12-24",
-            "name": "Christmas Eve 5pm Service",
-            "call_time": "2:00pm-6:00pm"
         }
     }
 }
