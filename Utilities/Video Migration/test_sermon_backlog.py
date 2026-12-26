@@ -1,5 +1,6 @@
 import json
 import os
+import subprocess
 import tempfile
 import unittest
 from datetime import date, datetime, timedelta, timezone
@@ -37,31 +38,119 @@ class BacklogTest(unittest.TestCase):
         self.assertEqual(b.position_for(d(20), [d(9), d(7)]), 0)
         self.assertEqual(b.position_for(d(1), []), 0)
 
-    def test_one_failure_does_not_stop_or_shift_the_rest(self):
-        entries = [{'key': f'1-{n}-26', 'title': f'T{n} || FCCLA Sermon', 'stream': 's'} for n in (4, 11, 18, 25)]
+    def run_backlog(self, entries, mode, now, **patches):
+        """Runs main() on a list of its own. Returns (the list after, the pause asked for, the texts)."""
         with tempfile.TemporaryDirectory() as folder:
-            path = os.path.join(folder, 'list.json')
+            path, output = os.path.join(folder, 'list.json'), os.path.join(folder, 'output')
             with open(path, 'w') as f:
                 json.dump(entries, f)
-
-            def publish(drive, youtube, all_entries, entry, release):
-                if entry['key'] == '1-4-26':
-                    raise ValueError('no sermon')
-                entry.update(status='done', video_id='v' + entry['key'], release=release.isoformat())
-                return []
-            with mock.patch.object(b, 'LIST_PATH', path), mock.patch.object(b, 'publish', publish), \
-                    mock.patch.object(b, 'playlist', lambda y: []), mock.patch.object(b.migrate_videos, 'get_drive_service'), \
+            env = {'DRY_RUN': '', 'MODE': mode, 'GITHUB_OUTPUT': output}
+            with mock.patch.multiple(b, LIST_PATH=path, playlist=lambda y: [], **patches), \
+                    mock.patch.object(b.migrate_videos, 'get_drive_service'), \
                     mock.patch.object(b.migrate_videos, 'get_youtube_service'), \
-                    mock.patch.object(b.migrate_videos, 'notify_problem') as text, mock.patch.dict(os.environ, {'DRY_RUN': ''}):
-                b.main(datetime(2026, 12, 24, tzinfo=timezone.utc))
-                text.assert_not_called()
-                b.main(FRIDAY)
-                b.main(FRIDAY + timedelta(days=7))
+                    mock.patch.object(b.migrate_videos, 'notify_problem') as text, mock.patch.dict(os.environ, env):
+                b.main(now)
             with open(path) as f:
                 after = json.load(f)
-        self.assertEqual([e['status'] for e in after], ['failed', 'done', 'done', 'done'])
-        self.assertEqual([e.get('release', '')[:10] for e in after], ['', '2027-01-05', '2027-01-07', '2027-01-12'])
-        self.assertIn('T4 || FCCLA Sermon: not made', text.call_args_list[0][0][1])
+            wait = None
+            if os.path.exists(output):
+                with open(output) as f:
+                    wait = f.read().strip()
+        return after, wait, [call[0][1] for call in text.call_args_list]
+
+    @staticmethod
+    def sermons(*days, **more):
+        return [{'key': f'1-{n}-26', 'title': f'T{n} || FCCLA Sermon', 'stream': 's', **more} for n in days]
+
+    def test_makes_one_at_a_time_until_all_are_made(self):
+        def make(youtube, entry):
+            if entry['key'] == '1-4-26':
+                raise ValueError('no sermon')
+            entry.update(status='made', notes=[])
+        entries, order = self.sermons(4, 11), []
+        for _ in range(4):
+            entries, wait, texts = self.run_backlog(entries, 'make', FRIDAY, make_and_keep=make)
+            order.append(([e.get('status') for e in entries], wait))
+        # The failed one goes last, and is given up after three tries.
+        self.assertEqual(order, [(['failed', None], 'wait=30'), (['failed', 'made'], 'wait=30'),
+                                 (['failed', 'made'], 'wait=30'), (['failed', 'made'], None)])
+        self.assertEqual(entries[0]['tries'], 3)
+        self.assertIn('giving up', texts[0])
+        self.assertIn('1 are waiting', texts[1])
+
+    def test_no_uploads_before_january(self):
+        publish, entries = mock.Mock(), self.sermons(4, status='made', notes=[])
+        after, wait, texts = self.run_backlog(entries, 'upload', datetime(2026, 12, 26, 22, tzinfo=timezone.utc), publish=publish)
+        self.assertEqual((after, wait, texts), (entries, None, []))
+        publish.assert_not_called()
+
+    def test_waits_out_the_service_and_the_monday_upload(self):
+        at = lambda *when: b.quiet_minutes(b.TZ.localize(datetime(2027, 1, *when)))
+        self.assertEqual([at(3, 4, 59), at(3, 5), at(3, 12, 30), at(3, 13)], [0, 480, 30, 0])
+        self.assertEqual([at(4, 9), at(4, 11), at(5, 9)], [120, 0, 0])
+        make = mock.Mock()
+        _, wait, _ = self.run_backlog(self.sermons(4), 'make', b.TZ.localize(datetime(2027, 1, 3, 5)), make_and_keep=make)
+        self.assertEqual(wait, 'wait=300')
+        make.assert_not_called()
+
+    def test_a_refused_download_is_not_the_sermons_fault(self):
+        make = mock.Mock(side_effect=subprocess.CalledProcessError(1, ['yt-dlp'], stderr="ERROR: confirm you're not a bot"))
+        entries, waits, texts = self.sermons(4), [], []
+        for _ in range(b.STOP_AFTER_REFUSALS):
+            entries, wait, text = self.run_backlog(entries, 'make', FRIDAY, make_and_keep=make)
+            waits.append(wait)
+            texts += text
+        self.assertEqual(entries[0].get('tries', 0), 0)
+        self.assertEqual(waits, ['wait=180'] * (b.STOP_AFTER_REFUSALS - 1) + [None])
+        self.assertEqual(len(texts), 2)
+
+    def test_uploads_three_a_week(self):
+        with tempfile.TemporaryDirectory() as folder:
+            entries = self.sermons(4, 11, 18, 25, status='made', notes=['check it'])
+            entries[1]['status'] = 'failed'
+            entries += self.sermons(26, 27, status='made', notes=[])
+            for e in entries:
+                if e['key'] != '1-27-26':
+                    open(os.path.join(folder, e['key'] + '.mp4'), 'w').close()
+            patches = dict(VIDEOS_DIR=folder, upload=lambda y, entry, path, release: 'v' + entry['key'],
+                           add_to_playlist=mock.Mock(return_value=[]), artwork=mock.Mock(), get_stream=mock.Mock())
+            with mock.patch.object(b.migrate_videos, 'MediaFileUpload'):
+                once, wait, texts = self.run_backlog(entries, 'upload', FRIDAY, **patches)
+                again, _, none = self.run_backlog(once, 'upload', FRIDAY + timedelta(days=1), **patches)
+                later, _, _ = self.run_backlog(again, 'upload', FRIDAY + timedelta(days=7), **patches)
+            self.assertEqual([e.get('release', '')[:10] for e in once], ['2027-01-05', '', '2027-01-07', '2027-01-09', '', ''])
+            self.assertEqual(once[5].get('status'), None)  # its file is gone, so it is made again
+            self.assertEqual(wait, 'wait=1')
+            self.assertIn('T4, https://youtu.be/v1-4-26 (check it)', texts[0])
+            self.assertEqual((again, none), (once, []))
+            self.assertEqual(later[4]['release'][:10], '2027-01-12')
+            self.assertEqual(os.listdir(folder), ['1-11-26.mp4'])
+
+    def test_a_broken_upload_is_not_repeated(self):
+        with tempfile.TemporaryDirectory() as folder:
+            entries = self.sermons(4, status='made', notes=[])
+            open(os.path.join(folder, '1-4-26.mp4'), 'w').close()
+            upload = mock.Mock(side_effect=OSError('gone'))
+            for _ in range(2):
+                entries, _, _ = self.run_backlog(entries, 'upload', FRIDAY, VIDEOS_DIR=folder, upload=upload, get_stream=mock.Mock())
+            self.assertEqual(entries[0]['status'], 'check')
+            upload.assert_called_once()
+            self.assertTrue(os.listdir(folder))
+
+    def test_keeps_the_video_and_what_to_check(self):
+        with tempfile.TemporaryDirectory() as folder:
+            def make(youtube, entry, work_dir):
+                b.sermon_audio.NOTES[:] = ['It is PRIVATE: x', 'music at the end']
+                b.sermon_audio.RESULT.update(source='audio', private=True)
+                path = os.path.join(work_dir, 'sermon.mp4')
+                open(path, 'w').close()
+                return path
+            entry = self.sermons(4)[0]
+            videos = os.path.join(folder, 'videos')
+            with mock.patch.multiple(b, VIDEOS_DIR=videos, make=make, MIN_FREE_BYTES=0):
+                b.make_and_keep(None, entry)
+            self.assertEqual(os.listdir(videos), ['1-4-26.mp4'])
+            self.assertEqual((entry['status'], len(entry['notes'])), ('made', 2))
 
     def test_title_graphic(self):
         with tempfile.TemporaryDirectory() as root, mock.patch.dict(os.environ, {'TITLE_GRAPHICS_ROOT': root}):

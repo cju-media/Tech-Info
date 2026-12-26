@@ -1,45 +1,57 @@
 name: Sermon Backlog
 
-# Makes the next three missing sermon videos for release the following Tuesday,
-# Thursday and Saturday (see Utilities/Video Migration/sermon_backlog.py). Delete it,
-# that script, its test and its .json once every entry in the .json is done.
+# Makes the missing sermon videos one after another, then uploads three each Friday for
+# release the following Tuesday, Thursday and Saturday (see Utilities/Video Migration/
+# sermon_backlog.py). Delete it, that script, its test and its .json once every entry in
+# the .json is done.
 on:
   schedule:
-    - cron: '0 22 * * 5'  # Friday afternoon Pacific
+    - cron: '0 21 27 12 *'   # December 27, 1pm Pacific: go on making them, should the first runs have stopped
+    - cron: '0 22 * * 5,6'   # Friday afternoon Pacific: upload. Saturday only if Friday was dropped
   workflow_dispatch:
     inputs:
-      dry_run:
-        description: 'Only list what the next run would make'
+      mode:
+        description: 'dry run: only list what is left and when. make: the next video, and so on until all are made. upload: what is due'
         required: false
-        default: true
-        type: boolean
+        default: 'dry run'
+        type: choice
+        options: ['dry run', make, upload]
 
 concurrency:
-  group: sermon-backlog
+  group: sermon-backlog-${{ inputs.mode || (github.event.schedule == '0 21 27 12 *' && 'make') || 'upload' }}
   cancel-in-progress: false
+
+env:
+  MODE: ${{ inputs.mode || (github.event.schedule == '0 21 27 12 *' && 'make') || 'upload' }}
 
 jobs:
   backlog:
-    # Self-hosted: YouTube refuses downloads from GitHub's own machines.
+    # Self-hosted: YouTube refuses downloads from GitHub's own machines. One video a run, so
+    # the other jobs that need Studio Mini are never kept waiting long.
     runs-on: [self-hosted, macOS]
-    timeout-minutes: 180
+    timeout-minutes: 90
     permissions:
       contents: write
+    outputs:
+      wait: ${{ steps.run.outputs.wait }}
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref_name }}  # as it is now, not when this run was queued
 
       - name: Install dependencies
         run: |
           /usr/bin/python3 -m pip install --quiet --upgrade google-api-python-client google-auth google-auth-oauthlib pytz requests
           command -v ffmpeg >/dev/null || brew install ffmpeg
           # See video_migration.yml: the standalone yt-dlp, and a JavaScript runtime for it.
-          curl -fsSL -o "$RUNNER_TEMP/yt-dlp" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/yt-dlp" https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp_macos
           chmod +x "$RUNNER_TEMP/yt-dlp"
           echo "YT_DLP=$RUNNER_TEMP/yt-dlp" >> "$GITHUB_ENV"
           command -v deno >/dev/null || command -v node >/dev/null || brew install deno
 
-      - name: Make the videos
+      - name: Make or upload
+        id: run
         env:
           GDRIVE_OAUTH_JSON: ${{ secrets.GDRIVE_OAUTH_JSON }}
           YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
@@ -47,12 +59,28 @@ jobs:
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           PAT: ${{ secrets.PAT }}
           TITLE_GRAPHICS_ROOT: ${{ vars.TITLE_GRAPHICS_ROOT }}
-          DRY_RUN: ${{ github.event.inputs.dry_run == 'true' && '1' || '' }}
+          DRY_RUN: ${{ env.MODE == 'dry run' && '1' || '' }}
         run: /usr/bin/python3 -u "Utilities/Video Migration/sermon_backlog.py"
 
       # Even after a failure: it holds what was uploaded, so nothing is uploaded twice.
       - name: Commit the list
-        if: always() && github.event.inputs.dry_run != 'true'
+        if: always() && env.MODE != 'dry run'
         run: |
           git add "Utilities/Video Migration/sermon_backlog.json"
           bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: Sermon backlog progress"
+
+  # Waits on GitHub's machine, not Studio Mini, then starts the next one.
+  next:
+    needs: backlog
+    if: needs.backlog.outputs.wait
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    permissions:
+      actions: write
+    env:
+      WAIT: ${{ needs.backlog.outputs.wait }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - run: |
+          sleep "$((WAIT * 60))"
+          gh workflow run sermon_backlog.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f mode=make
