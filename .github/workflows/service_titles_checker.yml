@@ -85,12 +85,10 @@ jobs:
 
       - name: Commit and push changes
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
           touch "Worship Scripts/service_titles_state.json"
           git add "Worship Scripts/service-titles/" || true
           git add "Worship Scripts/service_titles_state.json" || true
           # One folder per service (see service_keys.py); -A so a withdrawn
           # OW's removed folder is committed too.
           git add -A "Worship Scripts/services/" || true
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: Update service titles" && git pull --rebase origin main && git push)
+          bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: Update service titles"

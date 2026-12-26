@@ -99,13 +99,6 @@ jobs:
             echo "Dry run: not saved."
             exit 0
           fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: refresh song, sermon and service video lists" -- \
-            "Youtube Processing/song_videos.json" "Youtube Processing/sermon_videos.json" \
+          git add "Youtube Processing/song_videos.json" "Youtube Processing/sermon_videos.json" \
             "Youtube Processing/service_streams.json"
-          for try in 1 2 3 4 5; do
-            git pull --rebase origin main && git push origin HEAD:main && exit 0
-            sleep 3
-          done
-          exit 1
+          bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: refresh song, sermon and service video lists"

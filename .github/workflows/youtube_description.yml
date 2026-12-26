@@ -50,11 +50,9 @@ jobs:
 
       - name: Commit and push changes
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
           git add -A "Worship Scripts/worship_scripts.json" || true
           git add -A "Youtube Processing/Description.txt" || true
           git add -A "Youtube Processing/chapters.txt" || true
           git add -A "Youtube Processing/description_state.json" || true
           git add -A "Worship Scripts/services/" || true
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: Generate YouTube description text files" && git pull --rebase origin ${{ github.event.workflow_run.head_branch || github.ref_name }} && git push)
+          bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: Generate YouTube description text files"

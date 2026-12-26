@@ -90,12 +90,10 @@ jobs:
 
       - name: Commit last-upload breadcrumb
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
           # Written by migrate_videos.py only on a successful YouTube upload;
           # the tech-info dashboard's pipeline section reads it.
           git add "Utilities/Video Migration/last_upload.json" || true
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: Record last sermon video migration" && git pull --rebase origin main && git push)
+          bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: Record last sermon video migration"
 
       # Covers failures the script can't report itself (a failed pip/curl/brew
       # step, a crash before main() starts). The script texts its own problems.

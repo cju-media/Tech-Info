@@ -73,7 +73,5 @@ jobs:
 
           fi
 
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
           git add "Utilities/Archives/" || true
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: Archive service files for $DATE_STR" && git pull --rebase origin ${{ github.ref_name }} && git push)
+          bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: Archive service files for $DATE_STR"

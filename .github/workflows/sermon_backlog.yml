@@ -54,7 +54,5 @@ jobs:
       - name: Commit the list
         if: always() && github.event.inputs.dry_run != 'true'
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
           git add "Utilities/Video Migration/sermon_backlog.json"
-          git diff --staged --quiet || (git commit -m "chore: Sermon backlog progress" && git pull --rebase origin main && git push origin HEAD:main)
+          bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: Sermon backlog progress"

@@ -72,8 +72,6 @@ jobs:
 
       - name: Commit and push regenerated content + push-state
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
           # The push-state, plus anything regenerate_worship_content() produced
           # this run (so the next run doesn't re-run Gemini for the same OW).
           git add "Youtube Processing/description_push_state.json" || true
@@ -82,4 +80,4 @@ jobs:
           # Per-service folders: regenerated text, and the pushed timings filed
           # under the service whose stream just ended.
           git add -A "Worship Scripts/services/" || true
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: Update YouTube stream content + push state" && git pull --rebase origin ${{ github.ref_name }} && git push)
+          bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: Update YouTube stream content + push state"

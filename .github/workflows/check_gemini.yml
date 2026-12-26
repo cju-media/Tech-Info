@@ -25,10 +25,5 @@ jobs:
         run: python3 -u Utilities/Alerts/check_gemini.py
       - name: Save the state
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
           git add Utilities/Alerts/gemini_state.json 2>/dev/null || true
-          git diff --staged --quiet && exit 0
-          git commit -m "chore: Gemini status changed"
-          for i in 1 2 3; do git pull --rebase origin main && git push && exit 0; sleep 5; done
-          exit 1
+          bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: Gemini status changed"

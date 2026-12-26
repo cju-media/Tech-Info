@@ -41,9 +41,5 @@ jobs:
 
       - name: Commit state changes
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
           git add "Utilities/dashboard/health_watchdog_state.json" || true
-          git diff --quiet && git diff --staged --quiet || \
-            (git commit -m "chore: update health watchdog state" && \
-             git pull --rebase origin main && git push)
+          bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: update health watchdog state"

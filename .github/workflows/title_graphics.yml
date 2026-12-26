@@ -125,16 +125,7 @@ jobs:
       - name: Commit state, previews and Drive uploads
         if: always() && github.event.inputs.probe != 'true'
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
           for p in fccla/title_graphics_state.json fccla/status Utilities/uploads_queue; do
             if [ -e "$p" ] || git ls-files --error-unmatch "$p" >/dev/null 2>&1; then git add -A "$p"; fi
           done
-          if ! git diff --staged --quiet; then
-            git commit -m "chore: update title graphics"
-            for attempt in 1 2 3 4 5; do
-              git pull --rebase origin main && git push origin HEAD:main && exit 0
-              sleep $((attempt * 5))
-            done
-            echo "::error::Couldn't push the title graphics commit"; exit 1
-          fi
+          bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: update title graphics"

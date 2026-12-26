@@ -54,17 +54,4 @@ jobs:
         if: ${{ !cancelled() && env.DRY_RUN == '0' }}
         run: |
           git add "Utilities/Montage Photos/montage_photos_state.json" 2>/dev/null || true
-          if git diff --cached --quiet; then
-            echo "Nothing moved; nothing to commit."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: Refile montage photos"
-          for attempt in 1 2 3 4 5; do
-            git pull --rebase origin ${{ github.ref_name }} || true
-            git push origin HEAD:${{ github.ref_name }} && exit 0
-            sleep $((attempt * 5))
-          done
-          echo "::error::Failed to push the montage photos state after 5 attempts."
-          exit 1
+          bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: Refile montage photos"

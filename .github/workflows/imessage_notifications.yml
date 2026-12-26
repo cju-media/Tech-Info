@@ -87,8 +87,6 @@ jobs:
       - name: Commit and push state changes
         if: ${{ !cancelled() && github.event_name != 'repository_dispatch' && !(github.event_name == 'workflow_dispatch' && github.event.inputs.test_message != '') }}
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
 
           # Add any state files that may have changed
           git add "Utilities/Scheduling/Event Data/state.json" || true
@@ -97,7 +95,7 @@ jobs:
           git add "Utilities/Scheduling/Event Data/disabled_workflows_state.json" || true
 
           # Only commit and push if state files have changed
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: Update schedule states" && git pull --rebase origin ${{ github.ref_name }} && git push)
+          bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: Update schedule states"
 
       - name: Send Newsletter Card Stale Notification
         if: github.event_name == 'repository_dispatch' && github.event.action == 'newsletter_card_stale'

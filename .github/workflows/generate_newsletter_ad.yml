@@ -102,26 +102,4 @@ jobs:
         run: |
           # Only the Gemini cache: the render is build output and gitignored.
           git add "Utilities/Newsletter Ad/newsletter_ad_state.json" 2>/dev/null || true
-          if git diff --cached --quiet; then
-            echo "Same issue as last run; nothing to commit."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: Update newsletter card state"
-          # Other scheduled workflows push to this branch on the same
-          # schedule, so the ref can move between our fetch and our push.
-          pushed=false
-          for attempt in 1 2 3 4 5; do
-            git pull --rebase origin ${{ github.ref_name }} || true
-            if git push origin HEAD:${{ github.ref_name }}; then
-              pushed=true
-              break
-            fi
-            echo "Push attempt $attempt failed (ref moved?); retrying in $((attempt * 5))s..."
-            sleep $((attempt * 5))
-          done
-          if [ "$pushed" != "true" ]; then
-            echo "::error::Failed to push the newsletter card state after 5 attempts."
-            exit 1
-          fi
+          bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: Update newsletter card state"

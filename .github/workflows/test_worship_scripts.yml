@@ -31,7 +31,5 @@ jobs:
 
       - name: Commit and push changes
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
           git add "Worship Scripts/service-scripts/" || true
-          git diff --quiet && git diff --staged --quiet || (git commit -m "chore: Run test worship scripts sync" && git push)
+          bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: Run test worship scripts sync"

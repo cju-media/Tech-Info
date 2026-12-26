@@ -56,7 +56,5 @@ jobs:
       - name: Commit state
         if: always() && github.event.inputs.dry_run != 'true'
         run: |
-          git config --local user.email "action@github.com"
-          git config --local user.name "GitHub Action"
           git add "Utilities/Video Migration/christmas_eve_sermons.json" || true
-          git diff --staged --quiet || (git commit -m "chore: Christmas Eve sermon video state" && git pull --rebase origin main && git push origin HEAD:main)
+          bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: Christmas Eve sermon video state"

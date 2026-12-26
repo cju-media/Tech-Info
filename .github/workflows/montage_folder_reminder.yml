@@ -61,17 +61,4 @@ jobs:
         if: ${{ env.DRY_RUN == '0' }}
         run: |
           git add "Utilities/Montage Photos/montage_reminder_state.json" 2>/dev/null || true
-          if git diff --cached --quiet; then
-            echo "No reminder sent; nothing to commit."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git commit -m "chore: Record montage folder reminder"
-          for attempt in 1 2 3 4 5; do
-            git pull --rebase origin ${{ github.ref_name }} || true
-            git push origin HEAD:${{ github.ref_name }} && exit 0
-            sleep $((attempt * 5))
-          done
-          echo "::error::Failed to push the reminder state after 5 attempts."
-          exit 1
+          bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: Record montage folder reminder"
