@@ -336,7 +336,7 @@ class PreludeStart(ServicesDir):
 class ServiceTitles(ServicesDir):
     def test_sunday_service_goes_in_front(self):
         self.assertEqual(sk.service_title("2027-01-03", "Epiphany 1 || A Series ~ A Name"),
-                         "Sunday Service || Epiphany 1 || A Series ~ A Name")
+                         "Sunday Service || Epiphany 1: A Series ~ A Name")
         self.assertEqual(sk.service_title("2027-01-10", "The Door of Christmastide"),
                          "Sunday Service || The Door of Christmastide")
 
@@ -351,9 +351,9 @@ class ServiceTitles(ServicesDir):
         self.assertEqual(sk.service_title("2027-10-10", title), title)
 
     def test_a_hand_made_stream_with_the_ows_wording_is_still_the_services(self):
-        self.add("2027-01-03", title="Sunday Service || Epiphany 1 || A Name")
+        self.add("2027-01-03", title="Sunday Service || Epiphany 1: A Name")
         self.assertTrue(sk.stream_belongs("2027-01-03", "v", "Epiphany 1 || A Name"))
-        self.assertTrue(sk.stream_belongs("2027-01-03", "v", "Sunday Service || Epiphany 1 || A Name"))
+        self.assertTrue(sk.stream_belongs("2027-01-03", "v", "Sunday Service || Epiphany 1: A Name"))
         self.assertFalse(sk.stream_belongs("2027-01-03", "v", "Sunday Service"))
         self.assertFalse(sk.stream_belongs("2027-01-03", "v", "The Wedding of Sarah and Elijah"))
 
