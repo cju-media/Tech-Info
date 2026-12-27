@@ -16,7 +16,7 @@ on:
         type: boolean
         default: false
       listen:
-        description: 'Without captions, let Gemini listen to the whole recording (costs many times more)'
+        description: 'If YouTube refuses the download, let Gemini listen to the whole recording (up to about a dollar)'
         required: false
         type: boolean
         default: false

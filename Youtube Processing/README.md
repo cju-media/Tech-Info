@@ -97,6 +97,8 @@ Settings → *Sanctuary Monitor ATEM* shows both connections and which source is
 When nobody could press the times (another room, no lower thirds), run the workflow "Timestamps From Audio" with the service's date once YouTube has captioned the stream. It prints every item with a time and marks `CHECK` on any that neither the captions' words nor a quiet gap backs up. Nothing changes on YouTube unless `publish` is ticked, and even then not if the description already has times or more than a third of the items need checking.
 
 - It measures the recording's volume first. No sound for more than a quarter of the service stops it, with a text to the tech team; a shorter loss is listed with its times. It runs after the service, so it can't warn anyone during it.
+- When YouTube refuses Studio Mini's download, the captions come through the YouTube API (250 of the day's 10,000 units, so not during a service). There is no volume to measure then, and most music can't be placed.
+- With `listen` ticked, a refused download makes Gemini listen through the YouTube link instead, twice for each item. That places music much better and costs up to about a dollar. If the two listens mostly disagree, it takes the sound as missing.
 - No captions, or Gemini refusing (its monthly spending cap): it says so and changes nothing. In the second case it prints the timed words and quiet gaps, to match by hand.
 - Back-to-back prelude pieces have no words to go by, only the pauses between them. They are all marked `CHECK` unless those pauses are clearly longer than any inside a piece, and then `publish` usually refuses. Once someone has checked the list, save it as `Youtube Processing/timings.txt` on `main` the same day, as the booth does.
 
