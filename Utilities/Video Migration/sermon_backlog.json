@@ -5,8 +5,8 @@
   "stream": "_wF3SrNXsWE",
   "replaces": "GZ1eWDD-TB8",
   "timings": "1:04:14 Sermon - The Practice of Getting Lost\n1:19:24 Organ",
-  "status": "made",
-  "notes": []
+  "status": "waiting",
+  "video_id": "Xtzj-6ppnS4"
  },
  {
   "key": "2-23-25",
@@ -22,8 +22,8 @@
   "stream": "nzJ1Y_oxP_Y",
   "replaces": "IHkxUauEnQU",
   "timings": "1:16:24 Sermon - Heaven & Hell\n1:32:37 Organ",
-  "status": "made",
-  "notes": []
+  "status": "waiting",
+  "video_id": "GhjlHMhSa3Q"
  },
  {
   "key": "9-28-25",
@@ -182,8 +182,9 @@
   "stream": "o87JyZNAKeM",
   "remake_of": "3i-IW3xQvJI",
   "timings": "1:10:12 Sermon - Imagining a Future\n1:26:28 Organ",
-  "status": "made",
-  "notes": []
+  "status": "done",
+  "video_id": "aEqyNCe--H8",
+  "release": "2026-12-31T10:00:00-08:00"
  },
  {
   "key": "9-27-26",
