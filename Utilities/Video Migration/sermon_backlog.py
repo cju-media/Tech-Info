@@ -23,6 +23,9 @@ sermon out altogether, set its "status" to "skip" in sermon_backlog.json. To hav
 again before it is uploaded, delete its file from VIDEOS_DIR.
 
 "remake_of" names a wrong copy already on YouTube. The remake comes before the others.
+"replaces" names a flawed video that is public. The new one is uploaded private, with no day,
+and gets the status "waiting". Once someone has checked it and set "approved" to true, the
+next upload makes it public, gives it the old one's place and makes the old one private.
 "timings" are the right times, used instead of the livestream's own chapters.
 
 The thumbnail is that week's sermon title graphic, from the "Worship and Sermon Series"
@@ -140,11 +143,14 @@ def make(youtube, entry, work_dir):
 
 
 def upload(youtube, entry, path, release):
+    """release is None for a video that waits to be approved."""
+    status = {'privacyStatus': 'private', 'selfDeclaredMadeForKids': False}
+    if release:
+        status['publishAt'] = release.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')
     media = migrate_videos.MediaFileUpload(path, chunksize=-1, resumable=True, mimetype='video/mp4')
     request = youtube.videos().insert(part='snippet,status,recordingDetails', media_body=media, body={
         'snippet': {'title': entry['title'], 'description': build_description(entry), 'categoryId': '29'},
-        'status': {'privacyStatus': 'private', 'selfDeclaredMadeForKids': False,
-                   'publishAt': release.astimezone(timezone.utc).strftime('%Y-%m-%dT%H:%M:%SZ')},
+        'status': status,
         'recordingDetails': {'recordingDate': f"{service_day(entry['key'])}T18:30:00Z"}})
     response = None
     while response is None:
@@ -164,7 +170,7 @@ def playlist(youtube):
 
 def on_youtube(youtube, entries):
     """{title: video id} of the playlist, without the copies being made again."""
-    wrong = {e.get('remake_of') for e in entries}
+    wrong = {e.get(k) for e in entries for k in ('remake_of', 'replaces')}
     return {title: v for v, title in playlist(youtube) if v not in wrong}
 
 
@@ -271,12 +277,14 @@ def publish(drive, youtube, entries, entry, release):
     save(entries)
     video_id = upload(youtube, entry, video_path(entry), release)
     notes = entry.pop('notes', [])
-    entry.update(status='done', video_id=video_id, release=release.isoformat())
+    entry.update(status='done' if release else 'waiting', video_id=video_id)
+    if release:
+        entry['release'] = release.isoformat()
     save(entries)
     os.remove(video_path(entry))
     work_dir = tempfile.mkdtemp()
     try:
-        for step in (lambda: add_to_playlist(youtube, entry, video_id),
+        for step in (lambda: add_to_playlist(youtube, entry, video_id) if release else [],
                      lambda: youtube.thumbnails().set(videoId=video_id, media_body=migrate_videos.MediaFileUpload(
                          artwork(drive, entry, stream, work_dir))).execute() and []):
             try:
@@ -287,6 +295,25 @@ def publish(drive, youtube, entries, entry, release):
         return notes
     finally:
         shutil.rmtree(work_dir, ignore_errors=True)
+
+
+def set_privacy(youtube, video_id, privacy):
+    found = youtube.videos().list(part='status', id=video_id).execute()['items'][0]['status']
+    # An update clears whatever it leaves out.
+    status = {k: found[k] for k in ('embeddable', 'license', 'publicStatsViewable', 'selfDeclaredMadeForKids') if k in found}
+    youtube.videos().update(part='status', body={'id': video_id, 'status': {**status, 'privacyStatus': privacy}}).execute()
+
+
+def swap(youtube, entries, entry):
+    """Put an approved video in the place of the one it replaces. Safe to run again part way."""
+    set_privacy(youtube, entry['video_id'], 'public')
+    add_to_playlist(youtube, entry, entry['video_id'])
+    for video_id, _, item in sermon_playlist.items(youtube):
+        if video_id == entry['replaces']:
+            youtube.playlistItems().delete(id=item).execute()
+    set_privacy(youtube, entry['replaces'], 'private')
+    entry['status'] = 'done'
+    save(entries)
 
 
 def schedule_existing(youtube, entries, entry, video_id, now):
@@ -313,7 +340,7 @@ def schedule_existing(youtube, entries, entry, video_id, now):
 def to_make(entries):
     """What still needs a video, those that failed before last."""
     todo = [e for e in entries if e.get('status') in (None, 'failed') and e.get('tries', 0) < GIVE_UP_AFTER]
-    return sorted(todo, key=lambda e: (e.get('tries', 0), not e.get('remake_of')))
+    return sorted(todo, key=lambda e: (e.get('tries', 0), not (e.get('remake_of') or e.get('replaces'))))
 
 
 def quiet_minutes(now):
@@ -415,8 +442,23 @@ def run_upload(entries, drive, youtube, now):
             print(f"{entry['key']} is not in {VIDEOS_DIR}; it will be made again.")
             entry.pop('notes', None)
             del entry['status']
+    for entry in [e for e in entries if e.get('replaces')]:
+        name = entry['title'].split(' || ')[0]
+        try:
+            if entry.get('status') == 'waiting' and entry.get('approved'):
+                swap(youtube, entries, entry)
+                lines.append(f"{name}: the new one is public, https://youtu.be/{entry['video_id']}, and the old one private")
+            elif entry.get('status') == 'made':
+                notes = publish(drive, youtube, entries, entry, None)
+                lines.append(f"{name}, https://youtu.be/{entry['video_id']}: stays private until you approve it ({'; '.join(notes) or 'a new cut'})")
+        except Exception as e:  # one sermon's trouble must not stop the others
+            print(f'{type(e).__name__}: {e}')
+            if out_of_quota(e) and entry.get('status') == 'check':
+                entry['status'] = 'made'  # nothing was uploaded
+            lines.append(f"{name}: not finished ({str(e)[:120]})")
+        save(entries)
     slots = [s for s in release_times(entries, now, PER_RUN) if s <= now + UPLOAD_AHEAD]
-    made = [e for e in entries if e.get('status') == 'made']
+    made = [e for e in entries if e.get('status') == 'made' and not e.get('replaces')]
     for entry in sorted(made, key=lambda e: not e.get('remake_of')):
         if not slots:
             break
@@ -454,12 +496,12 @@ def main(now=None):
     with open(LIST_PATH, encoding='utf-8') as f:
         entries = json.load(f)
     if os.environ.get('DRY_RUN') == '1':
-        left = [e for e in entries if e.get('status') in (None, 'failed', 'made')]
+        left = [e for e in entries if e.get('status') in (None, 'failed', 'made') and not e.get('replaces')]
         for entry, slot in zip(left, release_times(entries, now, len(left))):
             print(f"{slot:%a %b %-d, %Y %-I%p}  {entry['key']} ({entry.get('status') or 'to make'})  {entry['title']}\n"
                   f"    {title_graphic(entry['key']) or 'no title graphic in iCloud, so Drive or the livestream'}")
         return 0
-    if not any(e.get('status') in (None, 'failed', 'made') for e in entries):
+    if not any(e.get('status') in (None, 'failed', 'made') or e.get('status') == 'waiting' and e.get('approved') for e in entries):
         print('The backlog is finished.')
         return 0
     local = now.astimezone(TZ)
