@@ -233,8 +233,8 @@ def stream_belongs(key, video_id, title, expected_title=None):
     recorded = (read_stream(key) or {}).get("video_id")
     if recorded:
         return recorded == video_id
-    want = _title_parts(expected_title or title_for(key))
-    return bool(want) and _title_parts(title) == want
+    want = _without_label(expected_title or title_for(key))
+    return bool(want) and _without_label(title) == want
 
 
 def list_services():
@@ -351,10 +351,10 @@ def read_text(path):
 
 
 def service_title(key, title):
-    """The title a service's stream gets, from the OW's "series number || name":
+    """The title a service's stream gets, with "Sunday Service" in front of the OW's:
 
         Advent 4 || Through the Advent Door ~ The Door of Love
-        Sunday Service || Through the Advent Door ~ The Door of Love || Advent 4
+        Sunday Service || Advent 4 || Through the Advent Door ~ The Door of Love
 
     Only the regular Sunday service (an OW with no time in its name) is changed.
     A title that would pass YouTube's 100 characters is left as the OW has it."""
@@ -362,20 +362,17 @@ def service_title(key, title):
     date, time = parse_service_key(key)
     if not title or time or date.weekday() != 6 or date < SUNDAY_LABEL_FROM:
         return title
-    series, sep, name = (part.strip() for part in title.partition("||"))
-    parts = [SUNDAY_LABEL, name, series] if sep else [SUNDAY_LABEL, title]
-    new = " || ".join(part for part in parts if part)
+    new = f"{SUNDAY_LABEL} || {title}"
     if len(new) > YOUTUBE_TITLE_MAX:
         print(f"Leaving the title as it is: with \"{SUNDAY_LABEL}\" it would be {len(new)} characters.")
         return title
     return new
 
 
-def _title_parts(title):
-    """A title's "||" parts in any order, without "Sunday Service", so a stream made by
-    hand with the OW's own wording still counts as having the service's title."""
-    parts = {" ".join(part.split()).casefold() for part in (title or "").split("||")}
-    return parts - {"", SUNDAY_LABEL.casefold()}
+def _without_label(title):
+    """A title to compare, without "Sunday Service ||", so a stream made by hand with the
+    OW's own wording still counts as having the service's title."""
+    return (title or "").strip().casefold().removeprefix(f"{SUNDAY_LABEL} ||".casefold()).strip()
 
 
 def title_for(key):
