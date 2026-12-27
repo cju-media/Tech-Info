@@ -1,0 +1,45 @@
+name: Workflow Failure Digest
+
+# 7:05 AM Pacific: one email about the runs that failed since the last one
+# (Utilities/Alerts/failure_digest.py). Nothing is sent if none did.
+# Started by org.fccla.failure-digest on Studio Mini; the crons are backups, and after the
+# first of the morning the others do nothing.
+on:
+  schedule:
+    - cron: '25 14-18 * * *'
+  workflow_dispatch:
+    inputs:
+      force:
+        description: 'Send one now, even if this morning''s was sent'
+        type: boolean
+        default: false
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  digest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+      - name: Email what failed
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TEAM_CONTACTS_JSON: ${{ secrets.TEAM_CONTACTS_JSON }}
+          SMTP_EMAIL: ${{ secrets.SMTP_EMAIL }}
+          SMTP_PASSWORD: ${{ secrets.SMTP_PASSWORD }}
+          SMTP_SERVER: ${{ secrets.SMTP_SERVER || 'smtp.gmail.com' }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT || '587' }}
+        run: python3 -u Utilities/Alerts/failure_digest.py ${{ inputs.force && '--force' || '' }}
+      - name: Save how far it got
+        run: |
+          git add Utilities/Alerts/failure_digest_state.json 2>/dev/null || true
+          bash "$GITHUB_WORKSPACE/Utilities/ci/save.sh" "chore: Failure digest"
