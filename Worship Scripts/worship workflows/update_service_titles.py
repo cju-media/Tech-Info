@@ -247,6 +247,7 @@ def generate_service(key, item, headers, api_key, prompt_template):
             # Specifically handle case-insensitive "title" formatting if Gemini capitalizes it
             if file_key.lower() == "title":
                 file_key = "title"
+                content = service_keys.service_title(key, content)
 
             filename = f"{file_key}.txt"
             filepath = os.path.join(titles_dir, filename)

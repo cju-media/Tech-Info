@@ -566,6 +566,8 @@ class SeveralServicesInOneDay(unittest.TestCase):
 
     def test_service_name_strips_the_series(self):
         self.assertEqual(service_name('Christmas Eve || Candlelight Service'), 'Candlelight Service')
+        self.assertEqual(service_name('Sunday Service || A Door ~ Love || Advent 4'), 'A Door ~ Love')
+        self.assertEqual(service_name('Sunday Service || The Door of Christmastide'), 'The Door of Christmastide')
         self.assertEqual(service_name('Sunday Worship'), 'Sunday Worship')
         self.assertEqual(service_name(None), '')
 

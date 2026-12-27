@@ -333,6 +333,31 @@ class PreludeStart(ServicesDir):
             self.assertEqual(uys.recorded_video_ids([]), [])
 
 
+class ServiceTitles(ServicesDir):
+    def test_sunday_service_first_and_series_last(self):
+        self.assertEqual(sk.service_title("2027-01-03", "Epiphany 1 || A Series ~ A Name"),
+                         "Sunday Service || A Series ~ A Name || Epiphany 1")
+        self.assertEqual(sk.service_title("2027-01-10", "The Door of Christmastide"),
+                         "Sunday Service || The Door of Christmastide")
+
+    def test_other_services_keep_their_titles(self):
+        title = "Advent 4 || The Door of Love"
+        for key in ("2026-12-27", "2027-12-24", "2028-12-24_1700"):   # before the start; a Friday; a timed Sunday
+            self.assertEqual(sk.service_title(key, title), title)
+        self.assertEqual(sk.service_title("2027-01-03", ""), "")
+
+    def test_a_title_too_long_for_youtube_is_left_alone(self):
+        title = "Fall Series 6 || Sacred Earth, Sacred Soul ~ Reawakening to What Our Souls Already Know"
+        self.assertEqual(sk.service_title("2027-10-10", title), title)
+
+    def test_a_hand_made_stream_with_the_ows_wording_is_still_the_services(self):
+        self.add("2027-01-03", title="Sunday Service || A Name || Epiphany 1")
+        self.assertTrue(sk.stream_belongs("2027-01-03", "v", "Epiphany 1 || A Name"))
+        self.assertTrue(sk.stream_belongs("2027-01-03", "v", "Sunday Service || A Name || Epiphany 1"))
+        self.assertFalse(sk.stream_belongs("2027-01-03", "v", "Sunday Service"))
+        self.assertFalse(sk.stream_belongs("2027-01-03", "v", "The Wedding of Sarah and Elijah"))
+
+
 class StreamOwnership(ServicesDir):
     """A service only ever takes over its own stream, never another event's."""
 

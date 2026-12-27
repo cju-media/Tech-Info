@@ -50,6 +50,11 @@ DESCRIPTION_STATE_FILE = "description.json"  # written by generate_youtube_descr
 TITLES_SUBDIR = "service-titles"
 STREAM_FILE = "stream.json"            # written by create_youtube_stream.py
 
+SUNDAY_LABEL = "Sunday Service"
+# The first service titled that way (Cameron, 12/27/26); earlier ones keep their titles.
+SUNDAY_LABEL_FROM = datetime.date(2027, 1, 3)
+YOUTUBE_TITLE_MAX = 100
+
 _DATE_RE = re.compile(r"^(\d{1,2})[-.](\d{1,2})[-.](\d{2,4})")
 # "5pm", "5:30pm", "530pm", "5:30 PM" -- the same rule as cju-media/OW's index.
 _TIME_RE = re.compile(r"(\d{1,2})(?::?(\d{2}))?\s*(am|pm)", re.I)
@@ -228,8 +233,8 @@ def stream_belongs(key, video_id, title, expected_title=None):
     recorded = (read_stream(key) or {}).get("video_id")
     if recorded:
         return recorded == video_id
-    want = (expected_title or title_for(key) or "").strip().casefold()
-    return bool(want) and (title or "").strip().casefold() == want
+    want = _title_parts(expected_title or title_for(key))
+    return bool(want) and _title_parts(title) == want
 
 
 def list_services():
@@ -343,6 +348,34 @@ def read_text(path):
             return f.read().strip()
     except Exception:
         return ""
+
+
+def service_title(key, title):
+    """The title a service's stream gets, from the OW's "series number || name":
+
+        Advent 4 || Through the Advent Door ~ The Door of Love
+        Sunday Service || Through the Advent Door ~ The Door of Love || Advent 4
+
+    Only the regular Sunday service (an OW with no time in its name) is changed.
+    A title that would pass YouTube's 100 characters is left as the OW has it."""
+    title = (title or "").strip()
+    date, time = parse_service_key(key)
+    if not title or time or date.weekday() != 6 or date < SUNDAY_LABEL_FROM:
+        return title
+    series, sep, name = (part.strip() for part in title.partition("||"))
+    parts = [SUNDAY_LABEL, name, series] if sep else [SUNDAY_LABEL, title]
+    new = " || ".join(part for part in parts if part)
+    if len(new) > YOUTUBE_TITLE_MAX:
+        print(f"Leaving the title as it is: with \"{SUNDAY_LABEL}\" it would be {len(new)} characters.")
+        return title
+    return new
+
+
+def _title_parts(title):
+    """A title's "||" parts in any order, without "Sunday Service", so a stream made by
+    hand with the OW's own wording still counts as having the service's title."""
+    parts = {" ".join(part.split()).casefold() for part in (title or "").split("||")}
+    return parts - {"", SUNDAY_LABEL.casefold()}
 
 
 def title_for(key):
