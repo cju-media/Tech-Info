@@ -39,6 +39,9 @@ YOUTUBE_PLAYLIST_ID = 'PLGtiSp5WvUc9v95hvMCERRUvWBXJJsGrP'
 # sermon-series playlist this script uploads into.
 WORSHIP_STREAM_PLAYLIST_ID = 'PLGtiSp5WvUc_I0M_vvfSdGY9dJ43ZofXs'
 STREAM_LINK_PLACEHOLDER = 'YOUTUBE SERVICE LINK'
+# Services downloaded from YouTube Studio on the Mac this runs on, named "<stream id>.mp4"
+# (sermon_backlog.py uses the same folder).
+SAVED_SERVICES_DIR = os.path.expanduser('~/Movies/Service Videos')
 
 
 def dispatch_event(event_type, client_payload, max_retries=4, backoff_seconds=3):
@@ -324,8 +327,8 @@ def build_sermon_video(service, folder_id, youtube_service, service_date, servic
     there is nothing to upload.
 
     The audio is the recording uploaded to the Sunday's Drive folder if there is
-    one, otherwise downloaded from YouTube. If YouTube refuses, the text asks for
-    that upload."""
+    one, then the service saved from YouTube Studio on this Mac, otherwise downloaded
+    from YouTube. If YouTube refuses, the text asks for that upload."""
     def skip(missing, detail):
         msg = (f"Video migration: the {service_date_str} sermon upload was skipped - "
                f"{detail}. Fix that and re-run 'Video Migration'.")
@@ -353,9 +356,17 @@ def build_sermon_video(service, folder_id, youtube_service, service_date, servic
     cookies_path = None
     try:
         recording = sermon_recording.find_recording(service, folder_id)
-        if recording:
-            print(f"Using {recording['name']!r} from Drive instead of downloading from YouTube.")
-            audio_path = sermon_recording.download_recording(service, recording, work_dir)
+        saved = os.path.join(SAVED_SERVICES_DIR, sermon_recording.video_id_of(stream_url) + '.mp4')
+        if recording or os.path.exists(saved):
+            if recording:
+                print(f"Using {recording['name']!r} from Drive instead of downloading from YouTube.")
+                audio_path = sermon_recording.download_recording(service, recording, work_dir)
+            else:
+                print(f"Using {saved} instead of downloading from YouTube.")
+                # Sound only, or the service's own picture could end up in the sermon video.
+                audio_path = os.path.join(work_dir, 'service-audio.m4a')
+                subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', saved, '-map', '0:a:0',
+                                '-c', 'copy', audio_path], check=True, stderr=subprocess.PIPE, text=True)
             problem = sermon_recording.length_problem(
                 sermon_audio.probe_duration(audio_path),
                 sermon_recording.stream_length(youtube_service, stream_url), service_date_str)
