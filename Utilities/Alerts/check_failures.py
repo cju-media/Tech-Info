@@ -8,7 +8,8 @@ only replaced by a newer one, so those are told apart by how long their job ran.
 
 Nothing is sent from 10 PM to 7 AM Pacific; it goes out in the morning if it is still
 broken. failure_state.json holds what has been reported. Failures of the workflow that
-sends the texts can't be texted, so then this run fails, and GitHub emails about that.
+sends the texts can't be texted, so then this run fails, and the morning email
+(failure_digest.py) lists it.
 """
 import datetime
 import json
