@@ -251,6 +251,30 @@ class BacklogTest(unittest.TestCase):
         youtube.playlistItems().delete.assert_called_once_with(id='item')
         self.assertEqual(text.call_count, 2)
 
+    def test_a_remake_gets_no_day_until_it_is_approved(self):
+        with tempfile.TemporaryDirectory() as folder:
+            open(os.path.join(folder, '1-4-26.mp4'), 'w').close()
+            entries = self.sermons(4, status='made', remake_of='wrong') \
+                + self.sermons(11, status='waiting', remake_of='bad', video_id='dated', release='2027-01-05T10:00:00-08:00')
+            youtube = mock.MagicMock()
+            youtube.videos().list().execute.return_value = {'items': [{'status': {'privacyStatus': 'private'}}]}
+            with mock.patch.object(b, 'save'), mock.patch.object(b.migrate_videos, 'notify_problem'), \
+                    mock.patch.object(b, 'VIDEOS_DIR', folder), mock.patch.object(b, 'upload', return_value='new') as upload, \
+                    mock.patch.object(b, 'artwork', return_value=b.__file__), mock.patch.object(b, 'playlist', lambda y: []), \
+                    mock.patch.object(b, 'add_to_playlist') as add:
+                b.run_upload(entries, None, youtube, FRIDAY)
+                b.run_upload(entries, None, youtube, FRIDAY)
+                self.assertEqual([(e['status'], e.get('release')) for e in entries], [('waiting', None)] * 2)
+                self.assertIsNone(upload.call_args[0][3])
+                add.assert_not_called()
+                youtube.videos().update.assert_called_once_with(
+                    part='status', body={'id': 'dated', 'status': {'privacyStatus': 'private'}})
+                entries[0]['approved'] = True
+                b.run_upload(entries, None, youtube, FRIDAY)
+                add.assert_called_once()
+        self.assertEqual((entries[0]['status'], entries[0]['release'][:10]), ('done', '2027-01-05'))
+        self.assertEqual(entries[1]['status'], 'waiting')
+
     def test_waits_for_midnight_when_the_allowance_is_used_up(self):
         class HttpError(Exception):
             pass

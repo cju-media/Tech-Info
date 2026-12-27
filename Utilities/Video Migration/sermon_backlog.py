@@ -22,7 +22,9 @@ it had no chapters. To hold one back, clear its schedule in YouTube Studio. To l
 sermon out altogether, set its "status" to "skip" in sermon_backlog.json. To have one made
 again before it is uploaded, delete its file from VIDEOS_DIR.
 
-"remake_of" names a wrong copy already on YouTube. The remake comes before the others.
+"remake_of" names a wrong copy already on YouTube. The remake comes before the others. It is
+uploaded private, with no day, and gets the status "waiting". Once someone has checked it and
+set "approved" to true, the next upload gives it the next free day.
 "replaces" names a flawed video that is public. The new one is uploaded private, with no day,
 and gets the status "waiting". Once someone has checked it and set "approved" to true, the
 next upload makes it public, gives it the old one's place and makes the old one private.
@@ -466,10 +468,19 @@ def run_upload(entries, drive, youtube, now):
             print(f"{entry['key']} is not in {VIDEOS_DIR}; it will be made again.")
             entry.pop('notes', None)
             del entry['status']
-    for entry in [e for e in entries if e.get('replaces')]:
+    for entry in [e for e in entries if e.get('replaces') or e.get('remake_of')]:
         name = entry['title'].split(' || ')[0]
         try:
-            if entry.get('status') == 'waiting' and entry.get('approved'):
+            if entry.get('status') == 'waiting' and entry.get('remake_of'):
+                if entry.get('approved'):
+                    add_to_playlist(youtube, entry, entry['video_id'])
+                    line = schedule_existing(youtube, entries, entry, entry['video_id'], now)
+                    lines += [line] if line else []
+                elif entry.get('release'):  # it had a day already: YouTube must not publish it unchecked
+                    set_privacy(youtube, entry['video_id'], 'private')
+                    del entry['release']
+                    lines.append(f"{name}, https://youtu.be/{entry['video_id']}: its day is taken off until you approve it")
+            elif entry.get('status') == 'waiting' and entry.get('approved'):
                 swap(youtube, entries, entry)
                 lines.append(f"{name}: the new one is public, https://youtu.be/{entry['video_id']}, and the old one private")
             elif entry.get('status') == 'made':
@@ -482,8 +493,8 @@ def run_upload(entries, drive, youtube, now):
             lines.append(f"{name}: not finished ({str(e)[:120]})")
         save(entries)
     slots = [s for s in release_times(entries, now, PER_RUN) if s <= now + UPLOAD_AHEAD]
-    made = [e for e in entries if e.get('status') == 'made' and not e.get('replaces')]
-    for entry in sorted(made, key=lambda e: not e.get('remake_of')):
+    made = [e for e in entries if e.get('status') == 'made' and not e.get('replaces') and not e.get('remake_of')]
+    for entry in made:
         if not slots:
             break
         try:
