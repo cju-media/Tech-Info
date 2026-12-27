@@ -378,7 +378,8 @@ Respond with ONLY compact JSON, no markdown fences:
 
 END_PROMPT = """This is a short clip from a church service. Somewhere in it a preacher \
 finishes the sermon. {hint}After that there may be music, a prayer or another speaker, \
-which are NOT the sermon. A closing "Amen" by the preacher is part of the sermon.
+which are NOT the sermon. A closing "Amen" by the preacher is part of the sermon. Sermons \
+here usually, but not always, end with words like "and let it be so, amen".
 
 Give the time of the preacher's last words of the sermon, measured from the beginning of \
 this clip and written as "MM:SS". If the sermon does not end in this clip, use null.
