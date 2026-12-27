@@ -168,15 +168,24 @@ def windows(duration):
             if duration - a > OVERLAP_SECONDS or a == 0]
 
 
+def recording_time(at, start, end):
+    """A time Gemini gave for a clip, in the recording's own time. It is asked to count from
+    the start of the clip, but sometimes counts from the start of the recording."""
+    return at if start and start - 5 <= at and at > end - start else start + at
+
+
 def read_entries(reply, start, end):
     """[(seconds, kind, what, words)] of one piece, in the recording's own time."""
     entries = []
-    for row in reply['entries']:
-        at = start + ct.seconds(row['start'])
+    times = [ct.seconds(row['start']) for row in reply['entries']]
+    # The first entry is at 0:00 unless it counts from the start of the recording.
+    whole = bool(start and times and min(times) >= start - 5)
+    for given, row in zip(times, reply['entries']):
+        at = given if whole else start + given
         if at < end:
             entries.append((at, row.get('kind') or '', row.get('what') or '', row.get('words') or ''))
     if not entries:
-        raise ValueError('an empty log')
+        raise ValueError(f'an empty log for {ct.stamp(start)}-{ct.stamp(end)}: {str(reply)[:200]}')
     return sorted(entries)
 
 
@@ -246,7 +255,8 @@ def match(names, log, program, asker=ask):
 
 def listen_again(video_id, name, around, n, duration, asker=ask):
     """When the item begins, heard in a short clip around the first answer, or None."""
-    start = max(around - BEFORE_SECONDS[n % len(BEFORE_SECONDS)], 0)
+    start = int(max(around - BEFORE_SECONDS[n % len(BEFORE_SECONDS)], 0))
+    end = min(around + AFTER_SECONDS, duration)
     if ct.is_spoken(name):
         hint, rule = 'It is spoken.', 'That is the first word of it.'
     elif name.startswith('Postroll'):
@@ -254,10 +264,10 @@ def listen_again(video_id, name, around, n, duration, asker=ask):
     else:
         hint = 'It is music. Another piece of music, or someone speaking, may come before it.'
         rule = 'That is the first note of its introduction, not when singing starts.'
-    reply = asker([clip(video_id, start, min(around + AFTER_SECONDS, duration)),
+    reply = asker([clip(video_id, start, end),
                    {'text': AGAIN_PROMPT % (name, hint, rule)}])
     try:
-        return start + ct.seconds(reply['time']) if reply.get('time') else None
+        return recording_time(ct.seconds(reply['time']), start, end) if reply.get('time') else None
     except (AttributeError, ValueError):
         return None
 

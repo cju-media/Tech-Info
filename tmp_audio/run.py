@@ -6,10 +6,10 @@ prog=ct.fetch_program('2026-12-20')
 def show(tag,rows):
     for at,n,why in rows: print('RES',tag,ct.stamp(truth[n]),ct.stamp(at) if at is not None else None,None if at is None else round(at-truth[n]),'|',n[:42],'|',why)
     print('TOKENS',tag,ta.Tokens.used,flush=True)
-w=ta.captions_from_api(u.get_youtube_service(),s['id']); print('API WORDS',len(w),w[:5])
-if w: 
-    try: show('captions',ta.times_from_captions([n for _,n in c],w,[],prog))
-    except Exception as e: print('CAPFAIL',type(e).__name__,e)
+o=ta.listen_again
+def lg(v,n,a,i,d,k=ta.ask):
+    r=o(v,n,a,i,d,k); print('AGAIN',n[:30],ct.stamp(a),r and ct.stamp(r)); return r
+ta.listen_again=lg
 ta.Tokens.used={'in':0,'out':0}
 names=[n for t,n in c if t<3000]
 try:
