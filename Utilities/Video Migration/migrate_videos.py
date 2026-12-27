@@ -301,6 +301,11 @@ def find_timings_path(service_date, service_date_str):
     if os.path.exists(filed):
         return filed
 
+    # A service with its own folder would have had its times filed there, so the live
+    # file is still an earlier service's (Christmas Eve's, on 2026-12-27).
+    if service_keys.services_on(service_date):
+        return None
+
     live =os.path.join('Youtube Processing', 'timings.txt')
     try:
         with open(os.path.join('Youtube Processing', 'last_stream.json')) as f:
@@ -376,7 +381,8 @@ def build_sermon_video(service, folder_id, youtube_service, service_date, servic
         print("Cutting the sermon and rendering the video...")
         sermon_audio.cut_sermon(timings_text, audio_path, PODCAST_IMAGE, out_path,
                                 description=fetch_stream_description(youtube_service, stream_url),
-                                sermon_title=sermon_title)
+                                sermon_title=sermon_title,
+                                within=sermon_in_another_item(service_date))
         return out_path
     except (ValueError, RuntimeError, subprocess.CalledProcessError) as e:
         stderr = (getattr(e, 'stderr', '') or '').strip().splitlines()
@@ -387,13 +393,22 @@ def build_sermon_video(service, folder_id, youtube_service, service_date, servic
         shutil.rmtree(work_dir, ignore_errors=True)
 
 
+def sermon_in_another_item(service_date):
+    """The service's sermon.json (see service_keys.read_sermon), or None."""
+    for key, _, _ in service_keys.services_on(service_date):
+        sermon = service_keys.read_sermon(key)
+        if sermon:
+            return sermon
+    return None
+
+
 def has_no_sermon(service_date):
     """True when this Sunday's OW was read and has no sermon or reflection: both its
-    sermon-title.txt and sermon-minister.txt are blank. A Sunday whose OW was never
+    sermon-title.txt and sermon-minister.txt are blank, and no sermon.json names one. A Sunday whose OW was never
     processed, or that has only one of the two, is not "no sermon": something is
     missing, and the checks below say so."""
     services = service_keys.services_on(service_date)
-    if not services:
+    if not services or sermon_in_another_item(service_date):
         return False
     for key, _, _ in services:
         for name in ("sermon-title.txt", "sermon-minister.txt"):

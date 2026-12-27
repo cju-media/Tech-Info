@@ -42,6 +42,13 @@ class NoSermon(unittest.TestCase):
         self.service("2026-12-27", "", "Rev. Lehman")
         self.assertFalse(mv.has_no_sermon(SUNDAY))
 
+    def test_sermon_inside_another_item(self):
+        self.service("2026-12-27", "", "")
+        with open(os.path.join(mv.service_keys.service_dir("2026-12-27"), "sermon.json"), "w") as f:
+            f.write('{"title": "Reflection", "minister": "Rev. Lehman", "starts_at": "Communion"}')
+        self.assertFalse(mv.has_no_sermon(SUNDAY))
+        self.assertEqual(mv.sermon_in_another_item(SUNDAY)["starts_at"], "Communion")
+
     def test_missing_files(self):
         self.service("2026-12-27", None, None)
         self.assertFalse(mv.has_no_sermon(SUNDAY))

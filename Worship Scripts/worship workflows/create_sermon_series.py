@@ -327,6 +327,12 @@ def main():
         print(f"Could not find {minister_path}")
         return
 
+    # A sermon inside another item isn't in the OW's titles; it is described by hand.
+    key = service_keys.resolve_key(target_date, None) if target_date else None
+    sermon = service_keys.read_sermon(key) if key else None
+    if sermon:
+        title, minister = sermon["title"], sermon["minister"]
+
     # 2. Process title
     formatted_text = series_title(title, minister)
     if not formatted_text:
