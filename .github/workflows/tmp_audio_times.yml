@@ -1,0 +1,19 @@
+name: One-off audio timestamp test
+on:
+  push:
+    branches: [claude/project-thread-8kpsmu]
+    paths: ['tmp_audio/**']
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          YOUTUBE_CREDENTIALS_JSON: ${{ secrets.YOUTUBE_CREDENTIALS_JSON }}
+        run: |
+          pip install -q requests google-api-python-client google-auth google-auth-oauthlib pytz python-dateutil
+          python3 -u tmp_audio/run.py
