@@ -22,7 +22,8 @@ class BacklogTest(unittest.TestCase):
             self.assertLessEqual(len(e['title']), 100)
             self.assertIn(' || FCCLA Sermon', e['title'])
             text = b.build_description(e)
-            self.assertIn(f"https://www.fccla.org/ows/{e['key']}", text)
+            # The website has no programs from before 2025.
+            self.assertEqual(f"https://www.fccla.org/ows/{e['key']}" in text, b.service_day(e['key']).year >= 2025)
             self.assertNotIn(' LINK', text)
 
     def test_releases_are_tuesday_thursday_saturday_and_never_twice(self):
