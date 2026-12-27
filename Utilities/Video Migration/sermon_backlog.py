@@ -28,6 +28,9 @@ and gets the status "waiting". Once someone has checked it and set "approved" to
 next upload makes it public, gives it the old one's place and makes the old one private.
 "timings" are the right times, used instead of the livestream's own chapters.
 
+YouTube at times refuses the downloads. A service saved by hand from YouTube Studio in
+SERVICES_DIR, named "<stream id>.mp4", is used instead, and those sermons are made first.
+
 The thumbnail is that week's sermon title graphic, from the "Worship and Sermon Series"
 folder in Studio Mini's iCloud; then the sermon's Drive folder; then the livestream's.
 
@@ -61,6 +64,7 @@ LIST_PATH = os.path.join(HERE, 'sermon_backlog.json')
 TEMPLATE_PATH = os.path.join(REPO, 'Worship Scripts', 'Sermon-Series', 'Sermon-Series-Description.txt')
 TZ = pytz.timezone('America/Los_Angeles')
 VIDEOS_DIR = os.path.expanduser('~/Movies/Sermon Backlog')
+SERVICES_DIR = os.path.expanduser('~/Movies/Service Videos')
 MIN_FREE_BYTES = 10 * 1024 ** 3
 PER_RUN = PER_WEEK = 3
 UPLOAD_AHEAD = timedelta(days=8)  # so a second run in the same week uploads nothing more
@@ -118,6 +122,26 @@ def video_path(entry):
     return os.path.join(VIDEOS_DIR, entry['key'] + '.mp4')
 
 
+def saved_service(entry):
+    """The service saved from YouTube Studio, or None."""
+    path = os.path.join(SERVICES_DIR, entry['stream'] + '.mp4')
+    return path if os.path.exists(path) else None
+
+
+def service_audio(entry, work_dir):
+    """The sound of the service: from the saved one, else downloaded."""
+    if saved_service(entry):
+        audio = os.path.join(work_dir, 'service-audio.m4a')
+        subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', saved_service(entry), '-map', '0:a:0', '-c', 'copy', audio], check=True)
+        return audio
+    cookies_path = None
+    if os.environ.get('YOUTUBE_COOKIES_TXT'):
+        cookies_path = os.path.join(work_dir, 'cookies.txt')
+        with open(cookies_path, 'w') as f:
+            f.write(os.environ['YOUTUBE_COOKIES_TXT'])
+    return sermon_audio.download_stream_audio(f"https://www.youtube.com/watch?v={entry['stream']}", work_dir, cookies_path)
+
+
 def get_stream(youtube, entry):
     items = youtube.videos().list(part='snippet,contentDetails', id=entry['stream']).execute().get('items', [])
     if not items:
@@ -127,15 +151,11 @@ def get_stream(youtube, entry):
 
 def make(youtube, entry, work_dir):
     """Cut and render. Returns the path."""
-    stream, cookies_path = get_stream(youtube, entry), None
-    if os.environ.get('YOUTUBE_COOKIES_TXT'):
-        cookies_path = os.path.join(work_dir, 'cookies.txt')
-        with open(cookies_path, 'w') as f:
-            f.write(os.environ['YOUTUBE_COOKIES_TXT'])
-    audio = sermon_audio.download_stream_audio(f"https://www.youtube.com/watch?v={entry['stream']}", work_dir, cookies_path)
+    stream = get_stream(youtube, entry)
+    audio = service_audio(entry, work_dir)
     length = sermon_recording.parse_iso_duration(stream['contentDetails'].get('duration'))
     if abs(sermon_audio.probe_duration(audio) - length) > sermon_recording.LENGTH_TOLERANCE_SECONDS:
-        raise ValueError('the downloaded audio is not as long as the livestream')
+        raise ValueError('the audio is not as long as the livestream')
     out = os.path.join(work_dir, 'sermon.mp4')
     sermon_audio.cut_sermon('', audio, migrate_videos.PODCAST_IMAGE, out,
                             description=entry.get('timings') or as_sermon(stream['snippet'].get('description', '')),
@@ -340,9 +360,10 @@ def schedule_existing(youtube, entries, entry, video_id, now):
 
 
 def to_make(entries):
-    """What still needs a video, those that failed before last."""
+    """What still needs a video. Those that failed before come last. First come those whose
+    service is saved, then the remakes, and of those the ones that have a day to go public."""
     todo = [e for e in entries if e.get('status') in (None, 'failed') and e.get('tries', 0) < GIVE_UP_AFTER]
-    return sorted(todo, key=lambda e: (e.get('tries', 0), not (e.get('remake_of') or e.get('replaces'))))
+    return sorted(todo, key=lambda e: (e.get('tries', 0), not saved_service(e), not e.get('remake_of'), not e.get('replaces')))
 
 
 def quiet_minutes(now):
@@ -365,7 +386,7 @@ def gemini_answers():
     url = f'{sermon_audio.GEMINI_BASE}/v1beta/models/{sermon_audio.GEMINI_MODEL}:generateContent'
     body = {'contents': [{'parts': [{'text': 'Say OK'}]}], 'generationConfig': {'maxOutputTokens': 5}}
     try:
-        return requests.post(url, headers={'x-goog-api-key': key}, json=body, timeout=60).status_code != 429
+        return requests.post(url, headers={'x-goog-api-key': key}, json=body, timeout=60).status_code not in (402, 429)
     except requests.RequestException:
         return True
 
@@ -413,8 +434,9 @@ def run_make(entries, youtube, now):
                 if entry['tries'] >= GIVE_UP_AFTER:
                     migrate_videos.notify_problem('the sermon backlog', f"{entry['title']}: could not be made ({reason}); giving up on it.")
     save(entries)
-    if to_make(entries):
-        return wait
+    left = to_make(entries)
+    if left:
+        return 1 if wait and saved_service(left[0]) else wait  # nothing to download, so no need to pace it
     made = [e for e in entries if e.get('status') == 'made']
     if made:
         migrate_videos.notify_problem('the sermon backlog', f'All the older sermons that could be made are made: {len(made)} are waiting. '

@@ -132,6 +132,22 @@ class BacklogTest(unittest.TestCase):
             b.run_make(entries, None, FRIDAY)
         self.assertEqual(made, ['1-18-26', '1-4-26'])
 
+    def test_a_saved_service_is_used_instead_of_a_download(self):
+        with tempfile.TemporaryDirectory() as folder, mock.patch.object(b, 'SERVICES_DIR', folder):
+            entries = self.sermons(4) + self.sermons(11, replaces='flawed') + self.sermons(18, remake_of='wrong')
+            entries[0]['stream'], entries[1]['stream'], entries[2]['stream'] = 'one', 'two', 'three'
+            self.assertEqual([e['stream'] for e in b.to_make(entries)], ['three', 'two', 'one'])
+            path = os.path.join(folder, 'one.mp4')
+            subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=s=64x64:d=2', '-f', 'lavfi', '-i', 'sine=d=2',
+                            '-shortest', '-c:a', 'aac', path], check=True)
+            self.assertEqual(b.to_make(entries)[0]['stream'], 'one')
+            with mock.patch.object(b.sermon_audio, 'download_stream_audio', return_value='downloaded') as download:
+                audio = b.service_audio(entries[0], folder)
+                download.assert_not_called()
+                self.assertAlmostEqual(b.sermon_audio.probe_duration(audio), 2, delta=0.2)
+                self.assertEqual(b.service_audio(entries[1], folder), 'downloaded')
+            self.assertTrue(os.path.exists(path))
+
     def test_waits_out_the_service_and_the_monday_upload(self):
         at = lambda *when: b.quiet_minutes(b.TZ.localize(datetime(2027, 1, *when)))
         self.assertEqual([at(3, 4, 59), at(3, 5), at(3, 12, 30), at(3, 13)], [0, 480, 30, 0])
