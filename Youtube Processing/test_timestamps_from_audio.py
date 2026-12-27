@@ -82,7 +82,19 @@ class Captions(unittest.TestCase):
             self.work_out(WORDS, [-100.0] * 9000, never)
 
     def test_no_volume_is_said(self):
-        self.assertEqual(self.work_out(WORDS, []), (['rows'], ['the volume could not be measured']))
+        rows, notes = self.work_out(WORDS, [])
+        self.assertEqual(rows, ['rows'])
+        self.assertIn('volume was not measured', notes[0])
+
+    def test_captions_from_the_api_when_the_download_is_refused(self):
+        with mock.patch.object(ta, 'captions_from_api', return_value=WORDS) as api:
+            self.assertEqual(self.work_out(None, [], youtube='yt')[0], ['rows'])
+            api.assert_called_once_with('yt', 'v')
+
+    def test_srt(self):
+        text = ('1\r\n00:00:01,000 --> 00:00:05,000\r\nhello there\r\n\r\n'
+                '2\r\n01:00:03,500 --> 01:00:05,500\r\nmy friend\r\n')
+        self.assertEqual(ta.srt_words(text), [(1, 'hello'), (3, 'there'), (3603.5, 'my'), (3604.5, 'friend')])
 
     def test_no_captions(self):
         with self.assertRaises(ta.AudioProblem):
@@ -99,6 +111,19 @@ class Listening(unittest.TestCase):
     def test_windows_cover_everything(self):
         self.assertEqual(ta.windows(1500), [(0, 630), (600, 1230), (1200, 1500)])
 
+    def test_times_from_the_clip_or_from_the_recording(self):
+        def starts(*given):
+            return [e[0] for e in ta.read_entries({'entries': [{'start': g} for g in given]}, 600, 1230)]
+        self.assertEqual(starts('00:00', '05:00'), [600, 900])
+        self.assertEqual(starts('10:00', '15:00'), [600, 900])
+        self.assertEqual(ta.recording_time(42, 2300, 2400), 2342)
+        self.assertEqual(ta.recording_time(2342, 2300, 2400), 2342)
+
+    def test_a_bare_list(self):
+        self.assertEqual(ta.read_entries([{'start': '00:00'}], 0, 60), [(0, '', '', '')])
+        self.assertEqual(ta.match(['A'], [], '', lambda parts: [{'n': 1, 'start': '0:05'}]), {1: (5, False)})
+        self.assertEqual(ta.listen_again('v', 'A', 100, 0, 900, lambda parts: [{'time': '00:42'}]), 102)
+
     def test_join_drops_the_repeat_at_a_seam(self):
         first = [(0, 'instrumental', 'organ', ''), (590, 'speech', 'welcome', 'Good morning'), (610, 'singing', 'hymn', '')]
         second = [(600, 'speech', 'someone talking', 'to church'), (610, 'singing', 'hymn', 'Joy')]
@@ -109,6 +134,12 @@ class Listening(unittest.TestCase):
                          {2: (100, True), 3: (200, True), 4: (300, True)}, {2: 103, 3: 230, 4: None})
         self.assertEqual([(at, bool(why)) for at, _, why in rows],
                          [(0, False), (103, False), (200, True), (300, True), (None, True)])
+
+    def test_two_listens_that_disagree_mean_no_sound(self):
+        with mock.patch.multiple(ta, listen=lambda *a: [(0, 'speech', 'x', 'y')], match=lambda *a: {
+                n: (n * 100, True) for n in range(1, 6)}, listen_again=lambda *a: None):
+            with self.assertRaises(ta.AudioProblem):
+                ta.find_times('v', list('ABCDE'), 900, '')
 
     def test_out_of_order_is_marked(self):
         rows = ta.settle(['A', 'B'], {1: (300, True), 2: (200, True)}, {1: 300, 2: 200})

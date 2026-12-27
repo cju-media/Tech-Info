@@ -7,10 +7,11 @@ this order:
 1. YouTube's captions and the recording's volume (free), matched to the planned items (the
    service's chapters.txt) by one text-only Gemini request. Each time has to be backed up
    by the captions' words at that moment, or by a quiet gap that ends there.
-2. If YouTube refuses those: Gemini listens to the recording through its YouTube link,
+   If YouTube refuses the captions, they come through its API instead.
+2. With --listen, if YouTube refuses the captions or the audio: Gemini listens to the recording through its YouTube link,
    CHUNK_SECONDS at a time, then listens for each item again in a short clip that says
    nothing about the first answer. Only a time both listens agree on counts as found.
-   This costs many times more, so it needs --listen.
+   This costs several times more.
 3. If Gemini refuses (its monthly spending cap, say): the timed words and quiet gaps are
    printed, so that a person can match them.
 
@@ -167,15 +168,31 @@ def windows(duration):
             if duration - a > OVERLAP_SECONDS or a == 0]
 
 
+def rows_of(reply, key):
+    """The list under key. Gemini sometimes sends the list alone."""
+    rows = reply if isinstance(reply, list) else reply[key]
+    return [row for row in rows if isinstance(row, dict)]
+
+
+def recording_time(at, start, end):
+    """A time Gemini gave for a clip, in the recording's own time. It is asked to count from
+    the start of the clip, but sometimes counts from the start of the recording."""
+    return at if start and start - 5 <= at and at > end - start else start + at
+
+
 def read_entries(reply, start, end):
     """[(seconds, kind, what, words)] of one piece, in the recording's own time."""
     entries = []
-    for row in reply['entries']:
-        at = start + ct.seconds(row['start'])
+    rows = rows_of(reply, 'entries')
+    times = [ct.seconds(row['start']) for row in rows]
+    # The first entry is at 0:00 unless it counts from the start of the recording.
+    whole = bool(start and times and min(times) >= start - 5)
+    for given, row in zip(times, rows):
+        at = given if whole else start + given
         if at < end:
             entries.append((at, row.get('kind') or '', row.get('what') or '', row.get('words') or ''))
     if not entries:
-        raise ValueError('an empty log')
+        raise ValueError(f'an empty log for {ct.stamp(start)}-{ct.stamp(end)}: {str(reply)[:200]}')
     return sorted(entries)
 
 
@@ -240,12 +257,13 @@ def match(names, log, program, asker=ask):
                       for at, kind, what, words in log)
     reply = asker([{'text': MATCH_PROMPT % (items, program or '(not available)', lines)}])
     return {int(row['n']): (ct.seconds(row['start']), bool(row.get('sure')))
-            for row in reply['items'] if row.get('start') is not None}
+            for row in rows_of(reply, 'items') if row.get('start') is not None}
 
 
 def listen_again(video_id, name, around, n, duration, asker=ask):
     """When the item begins, heard in a short clip around the first answer, or None."""
-    start = max(around - BEFORE_SECONDS[n % len(BEFORE_SECONDS)], 0)
+    start = int(max(around - BEFORE_SECONDS[n % len(BEFORE_SECONDS)], 0))
+    end = min(around + AFTER_SECONDS, duration)
     if ct.is_spoken(name):
         hint, rule = 'It is spoken.', 'That is the first word of it.'
     elif name.startswith('Postroll'):
@@ -253,10 +271,12 @@ def listen_again(video_id, name, around, n, duration, asker=ask):
     else:
         hint = 'It is music. Another piece of music, or someone speaking, may come before it.'
         rule = 'That is the first note of its introduction, not when singing starts.'
-    reply = asker([clip(video_id, start, min(around + AFTER_SECONDS, duration)),
+    reply = asker([clip(video_id, start, end),
                    {'text': AGAIN_PROMPT % (name, hint, rule)}])
+    if isinstance(reply, list):
+        reply = reply[0] if reply else {}
     try:
-        return start + ct.seconds(reply['time']) if reply.get('time') else None
+        return recording_time(ct.seconds(reply['time']), start, end) if reply.get('time') else None
     except (AttributeError, ValueError):
         return None
 
@@ -302,6 +322,11 @@ def find_times(video_id, names, duration, program, asker=ask):
     with ThreadPoolExecutor(WORKERS) as pool:
         again = pool.map(lambda n: listen_again(video_id, names[n - 1], first[n][0], n, duration, asker), todo)
         second = dict(zip(todo, again))
+    # Gemini makes up words for a silent recording, but not the same ones twice.
+    agree = [n for n in todo if second[n] is not None and abs(second[n] - first[n][0]) <= AGREE_SECONDS]
+    if len(agree) < len(todo) / 2:
+        raise AudioProblem(f'listening twice agreed on only {len(agree)} of {len(todo)} items, '
+                           'so the sound may be missing or very poor')
     return settle(names, first, second), notes, log
 
 
@@ -404,34 +429,70 @@ def fill_in(rows, words):
     return out
 
 
+def srt_words(text):
+    """[(seconds, word)] from SRT captions, each line's words spread up to the next line."""
+    lines = []
+    for block in re.split(r'\n\s*\n', text.replace('\r', '')):
+        m = re.search(r'(\d+):(\d+):(\d+)[,.](\d+) --> (\d+):(\d+):(\d+)[,.](\d+)\s*\n(.*)', block, re.S)
+        if m:
+            t = [int(g) for g in m.groups()[:8]]
+            lines.append((t[0] * 3600 + t[1] * 60 + t[2] + t[3] / 1000,
+                          t[4] * 3600 + t[5] * 60 + t[6] + t[7] / 1000, m.group(9).split()))
+    words = []
+    for i, (start, end, said) in enumerate(lines):
+        if i + 1 < len(lines):
+            end = min(end, lines[i + 1][0])
+        words += [(start + max(end - start, 0) * k / len(said), w) for k, w in enumerate(said)]
+    return words
+
+
+def captions_from_api(youtube, video_id):
+    """The channel's own captions through the YouTube API, for when YouTube refuses the
+    download (it asks Studio Mini to sign in now and then). Uses 250 of the day's 10,000
+    units, so never during a service. [] if there are none."""
+    try:
+        tracks = youtube.captions().list(part='snippet', videoId=video_id).execute().get('items', [])
+        tracks = [t for t in tracks if t['snippet'].get('language', '').startswith('en')]
+        if not tracks:
+            return []
+        track = min(tracks, key=lambda t: t['snippet'].get('trackKind', '').lower() != 'asr')
+        text = youtube.captions().download(id=track['id'], tfmt='srt').execute()
+        return srt_words(text.decode('utf-8') if isinstance(text, bytes) else text)
+    except Exception as e:  # the API client raises many kinds
+        print(f'  Captions from the API: {type(e).__name__}: {str(e)[:200]}')
+        return []
+
+
 def times_from_captions(names, words, quiet, program, asker=ask):
     items = '\n'.join(f'{n}. {name}' for n, name in enumerate(names, 1))
     reply = asker([{'text': ct.PROMPT % (items, program or '(not available)', ct.transcript(words, quiet))}])
     # "Heat." is what YouTube's captions make of music without words.
     talk = [(t, w) for t, w in words if ct.plain(w) != 'heat']
-    return fill_in(backed_times(names, ct.parse_answers(json.dumps(reply)), talk, quiet), talk)
+    return fill_in(backed_times(names, ct.parse_answers(json.dumps({'items': rows_of(reply, 'items')})), talk, quiet), talk)
 
 
-def work_out(video_id, names, duration, program, may_listen=False):
+def work_out(video_id, names, duration, program, may_listen=False, youtube=None):
     """(rows, notes). Raises AudioProblem, GeminiRefused or ValueError if it can't."""
     with tempfile.TemporaryDirectory() as folder:
         words = ct.fetch_captions(video_id, folder) or []
         levels = ct.fetch_levels(video_id, folder)
     notes = check_sound(dead_stretches(levels), len(levels) * ct.LEVEL_STEP_SECONDS) if levels else []
     if not levels:
-        notes.append('the volume could not be measured')
-    if words:
-        quiet = ct.quiet_gaps(levels)
-        try:
-            return times_from_captions(names, words, quiet, program), notes
-        except (GeminiRefused, ValueError):
-            print('What was heard, to match by hand:\n' + ct.transcript(words, quiet))
-            raise
-    if not may_listen:
-        raise AudioProblem('there are no captions yet (YouTube takes 2 to 14 hours, and makes none '
-                           'for a recording without speech)')
-    rows, more, _ = find_times(video_id, names, duration, program)
-    return rows, notes + more
+        notes.append('YouTube refused the audio download, so the volume was not measured')
+    if may_listen and not (words and levels):
+        rows, more, _ = find_times(video_id, names, duration, program)
+        return rows, notes + more
+    if not words and youtube:
+        words = captions_from_api(youtube, video_id)
+    if not words:
+        raise AudioProblem('YouTube has no captions for it yet (they take 2 to 14 hours, and some '
+                           'recordings never get any)')
+    quiet = ct.quiet_gaps(levels)
+    try:
+        return times_from_captions(names, words, quiet, program), notes
+    except (GeminiRefused, ValueError):
+        print('What was heard, to match by hand:\n' + ct.transcript(words, quiet))
+        raise
 
 
 # ---------------------------------------------------------------- one service
@@ -471,7 +532,7 @@ def main():
     parser.add_argument('--service', required=True)
     parser.add_argument('--publish', action='store_true')
     parser.add_argument('--listen', action='store_true',
-                        help='without captions, let Gemini listen to the recording')
+                        help='if YouTube refuses the captions or the audio, let Gemini listen to it')
     args = parser.parse_args()
     key = args.service
     video_id = (service_keys.read_stream(key) or {}).get('video_id')
@@ -491,7 +552,7 @@ def main():
     snippet = items[0]['snippet']
 
     try:
-        rows, notes = work_out(video_id, names, duration, ct.fetch_program(key), args.listen)
+        rows, notes = work_out(video_id, names, duration, ct.fetch_program(key), args.listen, youtube)
     except (AudioProblem, GeminiRefused, ValueError) as e:
         ct.text_problem(f'Could not work out the {key} timestamps from the audio: {e}. Nothing was changed.')
         sys.exit(1)
