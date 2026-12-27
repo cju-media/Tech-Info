@@ -168,6 +168,12 @@ def windows(duration):
             if duration - a > OVERLAP_SECONDS or a == 0]
 
 
+def rows_of(reply, key):
+    """The list under key. Gemini sometimes sends the list alone."""
+    rows = reply if isinstance(reply, list) else reply[key]
+    return [row for row in rows if isinstance(row, dict)]
+
+
 def recording_time(at, start, end):
     """A time Gemini gave for a clip, in the recording's own time. It is asked to count from
     the start of the clip, but sometimes counts from the start of the recording."""
@@ -177,10 +183,11 @@ def recording_time(at, start, end):
 def read_entries(reply, start, end):
     """[(seconds, kind, what, words)] of one piece, in the recording's own time."""
     entries = []
-    times = [ct.seconds(row['start']) for row in reply['entries']]
+    rows = rows_of(reply, 'entries')
+    times = [ct.seconds(row['start']) for row in rows]
     # The first entry is at 0:00 unless it counts from the start of the recording.
     whole = bool(start and times and min(times) >= start - 5)
-    for given, row in zip(times, reply['entries']):
+    for given, row in zip(times, rows):
         at = given if whole else start + given
         if at < end:
             entries.append((at, row.get('kind') or '', row.get('what') or '', row.get('words') or ''))
@@ -250,7 +257,7 @@ def match(names, log, program, asker=ask):
                       for at, kind, what, words in log)
     reply = asker([{'text': MATCH_PROMPT % (items, program or '(not available)', lines)}])
     return {int(row['n']): (ct.seconds(row['start']), bool(row.get('sure')))
-            for row in reply['items'] if row.get('start') is not None}
+            for row in rows_of(reply, 'items') if row.get('start') is not None}
 
 
 def listen_again(video_id, name, around, n, duration, asker=ask):
@@ -266,6 +273,8 @@ def listen_again(video_id, name, around, n, duration, asker=ask):
         rule = 'That is the first note of its introduction, not when singing starts.'
     reply = asker([clip(video_id, start, end),
                    {'text': AGAIN_PROMPT % (name, hint, rule)}])
+    if isinstance(reply, list):
+        reply = reply[0] if reply else {}
     try:
         return recording_time(ct.seconds(reply['time']), start, end) if reply.get('time') else None
     except (AttributeError, ValueError):
@@ -459,7 +468,7 @@ def times_from_captions(names, words, quiet, program, asker=ask):
     reply = asker([{'text': ct.PROMPT % (items, program or '(not available)', ct.transcript(words, quiet))}])
     # "Heat." is what YouTube's captions make of music without words.
     talk = [(t, w) for t, w in words if ct.plain(w) != 'heat']
-    return fill_in(backed_times(names, ct.parse_answers(json.dumps(reply)), talk, quiet), talk)
+    return fill_in(backed_times(names, ct.parse_answers(json.dumps({'items': rows_of(reply, 'items')})), talk, quiet), talk)
 
 
 def work_out(video_id, names, duration, program, may_listen=False, youtube=None):

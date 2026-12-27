@@ -119,6 +119,11 @@ class Listening(unittest.TestCase):
         self.assertEqual(ta.recording_time(42, 2300, 2400), 2342)
         self.assertEqual(ta.recording_time(2342, 2300, 2400), 2342)
 
+    def test_a_bare_list(self):
+        self.assertEqual(ta.read_entries([{'start': '00:00'}], 0, 60), [(0, '', '', '')])
+        self.assertEqual(ta.match(['A'], [], '', lambda parts: [{'n': 1, 'start': '0:05'}]), {1: (5, False)})
+        self.assertEqual(ta.listen_again('v', 'A', 100, 0, 900, lambda parts: [{'time': '00:42'}]), 102)
+
     def test_join_drops_the_repeat_at_a_seam(self):
         first = [(0, 'instrumental', 'organ', ''), (590, 'speech', 'welcome', 'Good morning'), (610, 'singing', 'hymn', '')]
         second = [(600, 'speech', 'someone talking', 'to church'), (610, 'singing', 'hymn', 'Joy')]
