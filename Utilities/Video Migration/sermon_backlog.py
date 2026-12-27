@@ -101,6 +101,8 @@ def release_times(entries, now, count):
 def build_description(entry):
     with open(TEMPLATE_PATH, encoding='utf-8') as f:
         text = f.read().strip()
+    if service_day(entry['key']).year < 2025:  # the website's programs start in 2025
+        text = '\n'.join(line for line in text.split('\n') if 'OW LINK' not in line)
     return (text.replace('YOUTUBE SERVICE LINK', f"https://www.youtube.com/watch?v={entry['stream']}")
             .replace('OW LINK', f"https://www.fccla.org/ows/{entry['key']}"))
 
