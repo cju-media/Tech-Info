@@ -65,6 +65,8 @@ class BacklogTest(unittest.TestCase):
         order = sorted(ranks, key=ranks.get, reverse=True)
         with open(b.LIST_PATH, encoding='utf-8') as f:
             for e in json.load(f):
+                if e.get('replaces'):  # it goes above the video it replaces, too
+                    continue
                 there = [v for v in order if v not in (e.get('video_id'),)]
                 day = b.service_day(e['key'])
                 below = there[p.position_for((day, 1), [ranks[v] for v in there])]
@@ -205,6 +207,32 @@ class BacklogTest(unittest.TestCase):
             b.run_make(entries, None, FRIDAY)
             self.assertEqual(b.run_make(entries, None, FRIDAY), b.REFUSED_PAUSE_MINUTES)
         self.assertEqual([e.get('status') for e in entries], [None, 'made'])
+
+    def test_a_replacement_waits_for_approval_and_then_takes_the_place(self):
+        with tempfile.TemporaryDirectory() as folder:
+            open(os.path.join(folder, '1-4-26.mp4'), 'w').close()
+            entries = self.sermons(4, status='made', replaces='old')
+            youtube = mock.MagicMock()
+            youtube.videos().list().execute.return_value = {'items': [{'snippet': {}, 'status': {'privacyStatus': 'public'}}]}
+            with mock.patch.object(b, 'save'), mock.patch.object(b.migrate_videos, 'notify_problem') as text, \
+                    mock.patch.object(b, 'VIDEOS_DIR', folder), mock.patch.object(b, 'upload', return_value='new') as upload, \
+                    mock.patch.object(b, 'artwork', return_value=b.__file__), \
+                    mock.patch.object(b.sermon_playlist, 'items', lambda y: [('old', entries[0]['title'], 'item')]), \
+                    mock.patch.object(b.sermon_playlist, 'place', return_value=True) as place:
+                b.run_upload(entries, None, youtube, FRIDAY)
+                b.run_upload(entries, None, youtube, FRIDAY)
+                self.assertEqual((entries[0]['status'], entries[0].get('release')), ('waiting', None))
+                self.assertIsNone(upload.call_args[0][3])
+                place.assert_not_called()
+                youtube.videos().update.assert_not_called()
+                entries[0]['approved'] = True
+                b.run_upload(entries, None, youtube, FRIDAY)
+        self.assertEqual(entries[0]['status'], 'done')
+        self.assertEqual(place.call_args[0][1], 'new')
+        self.assertEqual([(c[1]['body']['id'], c[1]['body']['status']['privacyStatus']) for c in youtube.videos().update.call_args_list],
+                         [('new', 'public'), ('old', 'private')])
+        youtube.playlistItems().delete.assert_called_once_with(id='item')
+        self.assertEqual(text.call_count, 2)
 
     def test_waits_for_midnight_when_the_allowance_is_used_up(self):
         class HttpError(Exception):
