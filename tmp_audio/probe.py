@@ -16,7 +16,7 @@ def one(job):
         return job, json.dumps(d.get('usageMetadata', {}).get('totalTokenCount')) + '\n' + ''.join(p.get('text', '') for p in d['candidates'][0]['content']['parts'] if not p.get('thought')), time.time() - s
     except Exception as e:
         return job, type(e).__name__, time.time() - s
-jobs = [(a, b, t.LISTEN_PROMPT) for a, b in [(3060, 3420), (3180, 3400), (4500, 4908), (4620, 4908)]]
+jobs = [(a, b, t.LISTEN_PROMPT) for a, b in [(4380, 4560), (4430, 4590), (1470, 1890), (1590, 1900), (2690, 2830), (2660, 2930)]]
 with ThreadPoolExecutor(4) as pool:
     for (a, b, _), out, secs in pool.map(one, jobs):
         print(f'=== {ct.stamp(a)} to {ct.stamp(b)} ({secs:.0f}s)\n{out}', flush=True)
