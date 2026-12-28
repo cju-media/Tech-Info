@@ -144,6 +144,18 @@ class BuildTests(unittest.TestCase):
         self.assertIn('You need to upload the 12-20-2026 stream', payload['message'])
         self.assertNotIn('yt-dlp', payload['message'])
 
+    def test_service_saved_from_studio_is_used(self):
+        with tempfile.TemporaryDirectory() as folder, \
+                mock.patch.object(migrate_videos, 'SAVED_SERVICES_DIR', folder), \
+                mock.patch.object(migrate_videos.subprocess, 'run') as ffmpeg:
+            saved = os.path.join(folder, rec.video_id_of(STREAM) + '.mp4')
+            open(saved, 'w').close()
+            self.assertTrue(self.build())
+            self.download.assert_not_called()
+            self.assertIn(saved, ffmpeg.call_args.args[0])
+            self.assertEqual(os.path.basename(self.cut.call_args.args[1]), 'service-audio.m4a')
+            self.assertIsNone(self.build(recorded=1200))
+
     def test_trimmed_recording_is_not_cut(self):
         self.assertIsNone(self.build({'id': '1', 'name': 'Sermon Recording 12-20-2026.m4a'}, recorded=1200))
         self.cut.assert_not_called()

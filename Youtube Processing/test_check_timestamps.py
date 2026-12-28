@@ -117,6 +117,13 @@ class Correcting(unittest.TestCase):
         self.assertEqual(dict((n, t) for t, n in new)['Sermon - Hope - C'], 1300)
         self.assertEqual(unsure, [])
 
+    def test_trusted_item_keeps_its_time(self):
+        # A reflection opens Communion: the liturgy the program prints comes minutes later.
+        current = [(t, n.replace('Sermon - Hope', 'Communion')) for t, n in moved(sermon=1200)]
+        self.assertTrue(ct.correct(current, ANSWERS, WORDS, QUIET)[1])
+        new, changed, unsure = ct.correct(current, ANSWERS, WORDS, QUIET, 'Communion')
+        self.assertEqual((new, changed, unsure), (current, [], []))
+
     def test_unplaceable_sermon_is_reported(self):
         _, changed, unsure = fix(TRUE, {n: a for n, a in ANSWERS.items() if n != 8})
         self.assertEqual((changed, unsure), ([], [(1300, 'Sermon - Hope - C')]))
@@ -174,7 +181,7 @@ class Running(unittest.TestCase):
         with mock.patch.multiple(
                 ct, fetch_video=lambda *a: next(videos), fetch_captions=lambda *a: words, fetch_levels=lambda *a: [],
                 quiet_gaps=lambda levels: QUIET, fetch_program=lambda key: '', save_timings=mock.DEFAULT,
-                check=lambda d, w, q, p, real=ct.check: real(d, w, q, p, ask=lambda prompt: answers),
+                check=lambda d, w, q, p, real=ct.check, **kw: real(d, w, q, p, ask=lambda prompt: answers, **kw),
                 publish=lambda y, v, s, d: sent.append(d), text_problem=lambda m: texts.append(m)), \
                 mock.patch.object(ct.service_keys, 'description_for', return_value='x'):
             return ct.check_video(None, 'v', '2027-01-03', overdue, dry_run, self.updater), sent, texts

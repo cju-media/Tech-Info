@@ -46,13 +46,5 @@
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: CTP\nLAV3: Lisa",
     "speakerRulesVersion": 3
-  },
-  "2026-12-27": {
-    "path": "service-scripts/2026-12-27.pdf",
-    "modifiedTime": "2026-12-27T03:28:33.294Z",
-    "isCommunion": true,
-    "coffeeHourRoom": "foyer and music colonnade",
-    "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV2: Rev. Michael Lehman\nLAV3: Doug Hart\nLAV4: Sylvia Cardona",
-    "speakerRulesVersion": 3
   }
 }

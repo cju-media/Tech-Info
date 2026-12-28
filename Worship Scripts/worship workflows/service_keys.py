@@ -49,6 +49,7 @@ STATE_FILE = "state.json"              # written by update_service_titles.py
 DESCRIPTION_STATE_FILE = "description.json"  # written by generate_youtube_description.py
 TITLES_SUBDIR = "service-titles"
 STREAM_FILE = "stream.json"            # written by create_youtube_stream.py
+SERMON_FILE = "sermon.json"            # written by hand, see read_sermon
 
 _DATE_RE = re.compile(r"^(\d{1,2})[-.](\d{1,2})[-.](\d{2,4})")
 # "5pm", "5:30pm", "530pm", "5:30 PM" -- the same rule as cju-media/OW's index.
@@ -203,6 +204,14 @@ def write_description_state(key, data):
 
 def read_stream(key):
     return _read_json(os.path.join(service_dir(key), STREAM_FILE))
+
+
+def read_sermon(key):
+    """A sermon the OW doesn't list as one, or None. Written by hand for a service whose
+    sermon is part of another item, e.g. a reflection that opens Communion:
+    {"title", "minister", "starts_at": the first word(s) of that item's chapter,
+     "hint": what the sermon sounds like and what follows it, for finding its end}"""
+    return _read_json(os.path.join(service_dir(key), SERMON_FILE))
 
 
 def write_stream(key, video_id):

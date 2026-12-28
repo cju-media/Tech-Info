@@ -334,11 +334,12 @@ def where_talk_stops(count, start, end, words):
     return sorted(a + 1 for _, a in stretches) if len(stretches) == count else []
 
 
-def correct(current, answers, words, quiet):
+def correct(current, answers, words, quiet, trusted=None):
     """(new chapters, [(old, new, name)] corrected, [(old, name)] that need a person).
 
     Spoken items follow the captions. Music has no words to go by and its soft starts and
-    inner pauses mislead, so a piece is moved only when its time is provably wrong."""
+    inner pauses mislead, so a piece is moved only when its time is provably wrong.
+    The item whose name begins with trusted keeps its time."""
     old = {name: time for time, name in current}
     if len(old) != len(current):
         raise ValueError('two items have the same name')
@@ -347,6 +348,9 @@ def correct(current, answers, words, quiet):
     spoken = {name: backed[name] for name in old
               if is_spoken(name) and old[name] and backed.get(name) is not None
               and answers[[n for _, n in current].index(name) + 1][1] == 'words'}
+    if trusted:
+        spoken.update({name: old[name] for name in old
+                       if old[name] and name.lower().startswith(trusted.lower())})
     found = {name: t for name, t in spoken.items() if abs(t - old[name]) >= MIN_CHANGE_SECONDS}
     unsure = {name for name in old if is_spoken(name) and old[name] and name not in spoken}
 
@@ -433,13 +437,13 @@ def problem_with(current, new, changed, unsure):
     return None
 
 
-def check(description, words, quiet, program, ask=ask_gemini):
+def check(description, words, quiet, program, ask=ask_gemini, trusted=None):
     """(new description, changed, unsure, problem). The description is the same one if
     nothing needs changing or there is a problem."""
     current = chapters(description)
     items = '\n'.join(f'{n}. {name}' for n, (_, name) in enumerate(current, 1))
     answers = parse_answers(ask(PROMPT % (items, program or '(not available)', transcript(words, quiet))))
-    new, changed, unsure = correct(current, answers, words, quiet)
+    new, changed, unsure = correct(current, answers, words, quiet, trusted)
     problem = problem_with(current, new, changed, unsure)
     if problem or not changed:
         return description, changed, unsure, problem
@@ -541,8 +545,11 @@ def check_video(youtube, video_id, key, overdue, dry_run, updater):
             return {'service': key, 'result': 'no captions'}
         quiet = quiet_gaps(fetch_levels(video_id, folder))
 
+    # A sermon that opens another item (sermon.json) starts at that item's time, and the
+    # program's words for the item (the Communion liturgy) come only after it.
+    trusted = (service_keys.read_sermon(key) or {}).get('starts_at')
     try:
-        new, changed, unsure, problem = check(description, words, quiet, fetch_program(key))
+        new, changed, unsure, problem = check(description, words, quiet, fetch_program(key), trusted=trusted)
     except (requests.RequestException, ValueError, KeyError, IndexError) as e:
         print(f'  The check failed: {type(e).__name__}: {str(e)[:300]}')
         if not overdue:
