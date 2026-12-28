@@ -4,8 +4,7 @@ sys.path.insert(0, 'Youtube Processing')
 import check_timestamps as ct
 import update_youtube_stream as updater
 V = 'DK7LKM5XjcM'
-FIX = [('This Little Babe', '45:29', '44:58'), ('And the Glory of the Lord', '55:58', '53:17'),
-       ('Good Christian Friends, Rejoice', '1:19:46', '1:14:57'), ('Linus and Lucy', '1:19:46', '1:17:40')]
+FIX = [('This Little Babe', '45:29', '44:58'), ('And the Glory of the Lord', '55:58', '53:17')]
 yt = updater.get_youtube_service() or sys.exit(1)
 snippet = ct.fetch_video(yt, V)
 old = ct.chapters(snippet['description'])
