@@ -44,6 +44,7 @@ Env:
 """
 
 import os
+import re
 import sys
 import base64
 import datetime
@@ -202,9 +203,13 @@ def day_services(service):
 
 def service_name(title):
     """The service's own name off a stream title: "Christmas Eve || A Children's
-    Christmas Eve" -> "A Children's Christmas Eve". A title without the
+    Christmas Eve" -> "A Children's Christmas Eve", and "Sunday Service ||
+    Advent 4: The Door of Love" -> "The Door of Love". A title without the
     "series || name" form is used whole."""
     title = (title or '').strip()
+    if title.startswith('Sunday Service ||'):
+        # Only a numbered series is cut at the colon: a name can have one of its own.
+        return re.sub(r'^[^:|]*\d: *', '', title.split('||', 1)[1].strip())
     return title.split('||', 1)[1].strip() if '||' in title else title
 
 
