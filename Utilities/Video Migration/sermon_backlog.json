@@ -5,7 +5,7 @@
   "stream": "_wF3SrNXsWE",
   "replaces": "GZ1eWDD-TB8",
   "timings": "1:04:14 Sermon - The Practice of Getting Lost\n1:19:24 Organ",
-  "status": "waiting",
+  "status": "done",
   "video_id": "Xtzj-6ppnS4",
   "approved": true
  },
@@ -23,7 +23,7 @@
   "stream": "nzJ1Y_oxP_Y",
   "replaces": "IHkxUauEnQU",
   "timings": "1:16:24 Sermon - Heaven & Hell\n1:32:37 Organ",
-  "status": "waiting",
+  "status": "done",
   "video_id": "GhjlHMhSa3Q",
   "approved": true
  },
@@ -177,7 +177,7 @@
   "stream": "Q3r6MRXC5Qk",
   "replaces": "Hn0N_jtrpEU",
   "timings": "1:25:29 Sermon - Radical Love\n1:38:35 Organ",
-  "status": "waiting",
+  "status": "done",
   "video_id": "8FIdWwV8WGQ",
   "approved": true
  },
@@ -187,9 +187,10 @@
   "stream": "o87JyZNAKeM",
   "remake_of": "3i-IW3xQvJI",
   "timings": "1:10:12 Sermon - Imagining a Future\n1:26:28 Organ",
-  "status": "waiting",
+  "status": "done",
   "video_id": "aEqyNCe--H8",
-  "approved": true
+  "approved": true,
+  "release": "2026-12-31T10:00:00-08:00"
  },
  {
   "key": "9-27-26",
@@ -202,9 +203,10 @@
   "stream": "DcEX2waf1fE",
   "remake_of": "ldX457eqVXo",
   "timings": "1:01:12 Sermon - Reawakening to What Our Souls Already Know\n1:19:21 Organ",
-  "status": "waiting",
+  "status": "done",
   "video_id": "pdhb6VfhJ4Y",
-  "approved": true
+  "approved": true,
+  "release": "2027-01-05T10:00:00-08:00"
  },
  {
   "key": "11-8-26",
