@@ -39,6 +39,9 @@ YOUTUBE_PLAYLIST_ID = 'PLGtiSp5WvUc9v95hvMCERRUvWBXJJsGrP'
 # sermon-series playlist this script uploads into.
 WORSHIP_STREAM_PLAYLIST_ID = 'PLGtiSp5WvUc_I0M_vvfSdGY9dJ43ZofXs'
 STREAM_LINK_PLACEHOLDER = 'YOUTUBE SERVICE LINK'
+# Services downloaded from YouTube Studio on the Mac this runs on, named "<stream id>.mp4"
+# (sermon_backlog.py uses the same folder).
+SAVED_SERVICES_DIR = os.path.expanduser('~/Movies/Service Videos')
 
 
 def dispatch_event(event_type, client_payload, max_retries=4, backoff_seconds=3):
@@ -301,6 +304,11 @@ def find_timings_path(service_date, service_date_str):
     if os.path.exists(filed):
         return filed
 
+    # A service with its own folder would have had its times filed there, so the live
+    # file is still an earlier service's (Christmas Eve's, on 2026-12-27).
+    if service_keys.services_on(service_date):
+        return None
+
     live =os.path.join('Youtube Processing', 'timings.txt')
     try:
         with open(os.path.join('Youtube Processing', 'last_stream.json')) as f:
@@ -319,8 +327,8 @@ def build_sermon_video(service, folder_id, youtube_service, service_date, servic
     there is nothing to upload.
 
     The audio is the recording uploaded to the Sunday's Drive folder if there is
-    one, otherwise downloaded from YouTube. If YouTube refuses, the text asks for
-    that upload."""
+    one, then the service saved from YouTube Studio on this Mac, otherwise downloaded
+    from YouTube. If YouTube refuses, the text asks for that upload."""
     def skip(missing, detail):
         msg = (f"Video migration: the {service_date_str} sermon upload was skipped - "
                f"{detail}. Fix that and re-run 'Video Migration'.")
@@ -348,9 +356,17 @@ def build_sermon_video(service, folder_id, youtube_service, service_date, servic
     cookies_path = None
     try:
         recording = sermon_recording.find_recording(service, folder_id)
-        if recording:
-            print(f"Using {recording['name']!r} from Drive instead of downloading from YouTube.")
-            audio_path = sermon_recording.download_recording(service, recording, work_dir)
+        saved = os.path.join(SAVED_SERVICES_DIR, sermon_recording.video_id_of(stream_url) + '.mp4')
+        if recording or os.path.exists(saved):
+            if recording:
+                print(f"Using {recording['name']!r} from Drive instead of downloading from YouTube.")
+                audio_path = sermon_recording.download_recording(service, recording, work_dir)
+            else:
+                print(f"Using {saved} instead of downloading from YouTube.")
+                # Sound only, or the service's own picture could end up in the sermon video.
+                audio_path = os.path.join(work_dir, 'service-audio.m4a')
+                subprocess.run(['ffmpeg', '-y', '-loglevel', 'error', '-i', saved, '-map', '0:a:0',
+                                '-c', 'copy', audio_path], check=True, stderr=subprocess.PIPE, text=True)
             problem = sermon_recording.length_problem(
                 sermon_audio.probe_duration(audio_path),
                 sermon_recording.stream_length(youtube_service, stream_url), service_date_str)
@@ -376,7 +392,8 @@ def build_sermon_video(service, folder_id, youtube_service, service_date, servic
         print("Cutting the sermon and rendering the video...")
         sermon_audio.cut_sermon(timings_text, audio_path, PODCAST_IMAGE, out_path,
                                 description=fetch_stream_description(youtube_service, stream_url),
-                                sermon_title=sermon_title)
+                                sermon_title=sermon_title,
+                                within=sermon_in_another_item(service_date))
         return out_path
     except (ValueError, RuntimeError, subprocess.CalledProcessError) as e:
         stderr = (getattr(e, 'stderr', '') or '').strip().splitlines()
@@ -387,13 +404,22 @@ def build_sermon_video(service, folder_id, youtube_service, service_date, servic
         shutil.rmtree(work_dir, ignore_errors=True)
 
 
+def sermon_in_another_item(service_date):
+    """The service's sermon.json (see service_keys.read_sermon), or None."""
+    for key, _, _ in service_keys.services_on(service_date):
+        sermon = service_keys.read_sermon(key)
+        if sermon:
+            return sermon
+    return None
+
+
 def has_no_sermon(service_date):
     """True when this Sunday's OW was read and has no sermon or reflection: both its
-    sermon-title.txt and sermon-minister.txt are blank. A Sunday whose OW was never
+    sermon-title.txt and sermon-minister.txt are blank, and no sermon.json names one. A Sunday whose OW was never
     processed, or that has only one of the two, is not "no sermon": something is
     missing, and the checks below say so."""
     services = service_keys.services_on(service_date)
-    if not services:
+    if not services or sermon_in_another_item(service_date):
         return False
     for key, _, _ in services:
         for name in ("sermon-title.txt", "sermon-minister.txt"):

@@ -11,6 +11,8 @@ on:
       # sunday_titles_source), which can land before it's the live set.
       - 'Worship Scripts/services/*/service-titles/sermon-title.txt'
       - 'Worship Scripts/services/*/service-titles/sermon-minister.txt'
+      # A sermon that is part of another item (service_keys.read_sermon).
+      - 'Worship Scripts/services/*/sermon.json'
   workflow_dispatch:
 
 concurrency:

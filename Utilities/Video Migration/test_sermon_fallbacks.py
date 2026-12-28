@@ -64,6 +64,36 @@ class ChooseSpanTests(unittest.TestCase):
             self.assertIn(part, str(caught.exception))
 
 
+class SermonInsideCommunionTests(unittest.TestCase):
+    """2026-12-27: the reflection opens Communion, whose chapter runs on through the sharing."""
+    TIMINGS = ("40:00 Prayers with the People - Rev. Michael Lehman\n"
+               "50:00 Communion - Rev. Michael Lehman\n1:20:00 Christmas Hymn of Response")
+    WITHIN = {"starts_at": "Communion", "hint": "It opens Communion."}
+
+    def cut(self, stretches, exact_end=None, timings=TIMINGS):
+        with mock.patch.dict(os.environ, {'GEMINI_API_KEY': 'k'}), \
+                mock.patch.object(sermon_audio, 'label_sermon', return_value=stretches) as self.label, \
+                mock.patch.object(sermon_audio, 'ask_gemini_for_boundary', return_value=exact_end) as self.boundary, \
+                mock.patch.object(sermon_audio, 'trim_trailing_silence', side_effect=lambda path, start, end: end):
+            return sermon_audio.find_cut(timings, 'audio', '', 'Reflection - Rev. Lehman', self.WITHIN)
+
+    def test_starts_at_the_timestamp_and_ends_where_heard(self):
+        self.assertEqual(self.cut([(3010, 3600), (3600, 3900)], 3890), (3000, 3892))
+        self.assertEqual(self.boundary.call_args[0][1:3], (3900, 4800))
+        self.assertIn('It opens Communion', self.label.call_args[0][1])
+        self.assertTrue(sermon_audio.RESULT['private'])
+        self.assertEqual(sermon_audio.RESULT['source'], 'timings')
+
+    def test_later_talking_in_communion_is_not_the_sermon(self):
+        self.cut([(3005, 3600), (4000, 4790)], 3600)
+        self.assertEqual(self.boundary.call_args[0][1], 3600)
+
+    def test_no_end_means_no_video(self):
+        for stretches, exact in (([], None), ([(4000, 4500)], None), ([(3005, 3090)], 3090)):
+            with self.assertRaises(ValueError):
+                self.cut(stretches, exact)
+
+
 class ParseTimesTests(unittest.TestCase):
     def test_hours_and_fences(self):
         reply = '```json\n{"start": "1:09:06", "end": "1:22:35"}\n```'

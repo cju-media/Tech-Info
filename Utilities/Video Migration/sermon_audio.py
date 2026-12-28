@@ -118,6 +118,12 @@ def find_sermon_span(timings_text):
     return None
 
 
+def as_sermon(text, starts_at):
+    """The chapters, with the first one that begins with starts_at named as the sermon."""
+    return re.sub(rf'^(\s*[\d:]+\s+)(?={re.escape(starts_at)}\b)', r'\1Sermon - ',
+                  text or '', count=1, flags=re.I | re.M)
+
+
 def apply_pads(start, end):
     start = start + START_PAD_SECONDS
     return start, (end + END_PAD_SECONDS if end is not None else None)
@@ -628,12 +634,43 @@ def render_sermon_video(audio_path, image_path, start, end, out_path):
     return out_path
 
 
-def find_cut(timings_text, audio_path, description='', sermon_title=''):
+def find_end_within(audio_path, start, item_end, sermon_title):
+    """The end of a sermon that opens a longer item (start to item_end), by listening.
+    Raises ValueError if it can't be found: the item's own end would be far too late."""
+    api_key = os.environ.get('GEMINI_API_KEY')
+    if not api_key:
+        raise ValueError("GEMINI_API_KEY is not set, so the sermon's end can't be found")
+    hint = _hint(sermon_title)
+    try:
+        # From the start, not the longest run: the liturgy may be taken for preaching too.
+        rough_end = start
+        for a, b in sorted(label_sermon(audio_path, hint, start, item_end, api_key)):
+            if a - rough_end > SERMON_GAP_SECONDS:
+                break
+            rough_end = max(rough_end, b)
+        if rough_end == start:
+            raise ValueError("Gemini heard no sermon where it should start")
+        end = ask_gemini_for_boundary(audio_path, rough_end, item_end, END_PROMPT.format(hint=hint), api_key)
+    except (requests.RequestException, subprocess.CalledProcessError, KeyError, IndexError) as e:
+        raise ValueError(f"asking Gemini failed ({e})") from e
+    end = min(end + SPEECH_TAIL_PAD_SECONDS, item_end)
+    check_span(start, end)
+    return end
+
+
+def find_cut(timings_text, audio_path, description='', sermon_title='', within=None):
     """(start, end) of the sermon: from the timestamps if listening agrees with them,
     otherwise found by listening. Sets RESULT and NOTES. Raises ValueError if no source
-    gives a plausible sermon."""
+    gives a plausible sermon.
+
+    within (service_keys.read_sermon) says the sermon opens another item: it starts at
+    that item's timestamp, and its end is found by listening."""
     NOTES.clear()
     RESULT.update(source=None, private=False)
+    if within:
+        timings_text = as_sermon(timings_text, within['starts_at'])
+        description = as_sermon(description, within['starts_at'])
+        sermon_title = f"{sermon_title}. {within.get('hint', '')}".rstrip('. ')
     start, end, RESULT['source'] = choose_sermon_span(
         timings_text, audio_path, description, sermon_title)
     if RESULT['source'] == 'audio':
@@ -641,6 +678,13 @@ def find_cut(timings_text, audio_path, description='', sermon_title=''):
         NOTES.append("the timestamps were unusable, so the sermon was found by listening to the "
                      "stream. It is PRIVATE: check that it starts and ends in the right place, "
                      "then make it public in YouTube Studio.")
+    elif within:
+        RESULT['private'] = True
+        end = find_end_within(audio_path, start, end, sermon_title)
+        NOTES.append(f"it is the first part of {within['starts_at']}, and its end was found by listening. "
+                     "It is PRIVATE: check that it ends in the right place, "
+                     "then make it public in YouTube Studio.")
+        return start, trim_trailing_silence(audio_path, start, end)
     end = trim_after_speech(audio_path, start, end)
     end = trim_trailing_silence(audio_path, start, end)
     if RESULT['source'] != 'audio':
@@ -651,10 +695,10 @@ def find_cut(timings_text, audio_path, description='', sermon_title=''):
     return start, end
 
 
-def cut_sermon(timings_text, audio_path, image_path, out_path, description='', sermon_title=''):
+def cut_sermon(timings_text, audio_path, image_path, out_path, description='', sermon_title='', within=None):
     """Find the sermon (see find_cut), cut it from audio_path, render to out_path.
 
     Raises ValueError if no source gives a plausible sermon.
     """
-    start, end = find_cut(timings_text, audio_path, description, sermon_title)
+    start, end = find_cut(timings_text, audio_path, description, sermon_title, within)
     return render_sermon_video(audio_path, image_path, start, end, out_path)
