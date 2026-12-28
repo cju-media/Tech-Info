@@ -359,6 +359,15 @@
       "source": "https://files.constantcontact.com/fc7c4b5b001/93684ac0-5c4c-4e8e-a3d0-3ea453dd3823.jpg?rdr=true",
       "subcategory": "Good Trouble Day"
     },
+    "212561fad9f118304d095e55770d0a77d7815553301b678b2338424a2e7c5fc3": {
+      "category": "Events",
+      "drive_id": "1RnE3_GC3p80CN5yJpbrIVcUZgJ1-YfKg",
+      "issue": "https://conta.cc/4mc4FQ1",
+      "keep": true,
+      "name": "2026-12-23 Volunteers preparing programs for Christmas Eve.jpg",
+      "source": "https://files.constantcontact.com/fc7c4b5b001/3ae64894-594a-4f41-8b81-32b1496760ca.jpg?rdr=true",
+      "subcategory": "Christmas Eve"
+    },
     "21b0228c68c1cb268ffeb1068e8ca6c54a9565f1eaf4aabd9de3b4ff740bda35": {
       "category": "Events",
       "drive_id": "10tDOAmsIkSy78rRdDR8s8p01UNkdI1tY",
@@ -533,6 +542,11 @@
       "issue": "https://conta.cc/4yQiMyH",
       "keep": false,
       "source": "https://files.constantcontact.com/fc7c4b5b001/0d3f5772-9c35-4780-a24c-868fbae33430.jpg?rdr=true"
+    },
+    "3015e11884e4f6da38a400647de179e1dc906f04d1e3112d7f0c54ca52868461": {
+      "issue": "https://conta.cc/4mc4FQ1",
+      "keep": false,
+      "source": "https://files.constantcontact.com/fc7c4b5b001/ce1ddf62-ab3d-4a92-b5a0-7dfccc88f78d.jpg?rdr=true"
     },
     "3217b75b84e8c52e98539f3bce8e9a5237cd4bad0c10e2ee521119b13d81f0d5": {
       "issue": "https://conta.cc/4qVF4v5",
@@ -1573,6 +1587,11 @@
       "source": "https://files.constantcontact.com/fc7c4b5b001/8a47c682-806e-42d0-8b2c-ee6453e668a6.jpg?rdr=true",
       "subcategory": "Pride"
     },
+    "9a91b5767422f0b9b8c12abde77c9e2c6a6d5e3a19b61df980d8038538d7b113": {
+      "issue": "https://conta.cc/4mc4FQ1",
+      "keep": false,
+      "source": "https://files.constantcontact.com/fc7c4b5b001/98b93342-04a6-43a1-83a5-b5b6854172ed.png?rdr=true"
+    },
     "9b4d03d447968b72f1c26ebd62f642e78e6d3717edb5a09be6cc3e270ccd142a": {
       "issue": "https://conta.cc/4fzJnYL",
       "keep": false,
@@ -1722,6 +1741,11 @@
       "source": "https://files.constantcontact.com/fc7c4b5b001/4e3c0245-5313-4ce2-8483-1f79b99e3844.jpg?rdr=true",
       "subcategory": "5 Year Anniversary"
     },
+    "b4a5e0488a6ca083860ac649299a22448eb2e15f037692e5e797051f062421df": {
+      "issue": "https://conta.cc/4mc4FQ1",
+      "keep": false,
+      "source": "https://files.constantcontact.com/fc7c4b5b001/9a87b855-4ffc-49f6-8e99-c1fc178aaf65.png?rdr=true"
+    },
     "b54cfa33e91b609c1f363dcfbfa16d296f7ccdfbd04db6555b794c4c69eb69d9": {
       "category": "Food at First",
       "drive_id": "1j8sbm9SnA8qp_4vcmf5m2iupQe480M0L",
@@ -1748,6 +1772,15 @@
       "name": "2026-08-27 Young boy joyfully running indoors.jpg",
       "source": "https://files.constantcontact.com/fc7c4b5b001/437a4468-2242-4c65-bfa1-e72308e6b711.jpg?rdr=true",
       "subcategory": "Reggae Sunday"
+    },
+    "b6b0f468563a91f8de8f673966ddcf512b78f88c647d0b0d7eb29af2255a41ea": {
+      "category": "Food at First",
+      "drive_id": "143LfUdEMaTHKzaAIvLwB6IhUflC6-xcb",
+      "issue": "https://conta.cc/4mc4FQ1",
+      "keep": true,
+      "name": "2026-12-23 Volunteers posing behind food distribution tables.jpg",
+      "source": "https://files.constantcontact.com/fc7c4b5b001/5f960f66-1bc7-49a0-8bec-f0632560be78.jpg?rdr=true",
+      "subcategory": ""
     },
     "b7a3478945ae6977751ba5ba77867a4ff81b78b7854c68449ac9062bb556ef3b": {
       "category": "First Kids Firsts",
@@ -2690,6 +2723,11 @@
       "date": "2026-10-29",
       "kept": 8,
       "title": "The Meetinghouse This Week - October 29th, 2026"
+    },
+    "https://conta.cc/4mc4FQ1": {
+      "date": "2026-12-23",
+      "kept": 2,
+      "title": "The Meetinghouse This Week - December 23rd, 2026"
     },
     "https://conta.cc/4nVKDbo": {
       "date": "2026-05-21",
