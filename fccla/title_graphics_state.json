@@ -1,76 +1,78 @@
 {
   "last_run": {
-    "at": "2026-12-26T00:54:40-08:00",
-    "trigger": "manual",
-    "status": "unchanged",
-    "message": "The new OW for Sunday, December 27 reads the same as the graphics in use (#D37F1C), with the same photo, so the thumbnails weren't rebuilt. To rebuild them anyway, upload the OW again with \"Rebuild title graphics\" ticked."
+    "at": "2026-12-29T08:03:03-08:00",
+    "trigger": "upload",
+    "status": "built",
+    "message": "Title graphics for Sunday, January 3 are ready to pick (link below).\n1 orange #CF6518 \u00b7 2 pink #8D2352 \u00b7 3 deeper orange #914711\nCheck (option 1): photo shift limited to 0,0 so the photo still fills its frame\nCheck (option 1): photo shift limited to 0,0 so the photo still fills its frame\nCheck (option 2): photo shift limited to 0,0 so the photo still fills its frame\nCheck (option 2): photo shift limited to 0,0 so the photo still fills its frame\nCheck (option 3): photo shift limited to 0,0 so the photo still fills its frame\nCheck (option 3): photo shift limited to 0,0 so the photo still fills its frame"
   },
   "builds": {
-    "12-27-26": {
-      "id": "12-27-26_1225-0803",
-      "week": "12-27-26",
-      "dateText": "December 27, 2026",
+    "1-3-27": {
+      "id": "1-3-27_1229-0803",
+      "week": "1-3-27",
+      "dateText": "January 3, 2027",
       "time": null,
       "both": true,
       "fields": {
         "heading": [
-          "The Door of Christmastide"
+          "Christmastide 2",
+          "The Light of New Beginnings"
         ],
-        "dateText": "December 27, 2026",
+        "dateText": "January 3, 2027",
         "preacher": "Rev. Lehman",
-        "title": "The Door of Christmastide"
+        "title": "The Light of New Beginnings"
       },
       "ow": {
-        "name": "12.27.26_OW_FINAL.pdf",
-        "sha": "c18572f7028d40b30f075a4b39494e20c896708b"
+        "name": "1.3.27_OW_FINAL.pdf",
+        "sha": "2320c6ce8aff26d3cca4e182a1713c01d35e34f0"
       },
-      "built_at": "2026-12-25T08:03:57-08:00",
-      "notes": [
-        "preacher came from Gemini only: Rev. Lehman",
-        "no 'Sermon  <title>  Rev. <name>' row found; set preacher by hand"
-      ],
+      "built_at": "2026-12-29T08:03:03-08:00",
+      "notes": [],
       "options": [
         {
           "n": 1,
-          "hex": "#D37F1C",
-          "label": "orange, 50% of the photo's color",
-          "problems": [],
-          "service": "fccla/status/12-27-26_1225-0803/1-service.jpg",
-          "sermon": "fccla/status/12-27-26_1225-0803/1-sermon.jpg"
+          "hex": "#CF6518",
+          "label": "orange, 77% of the photo's color",
+          "problems": [
+            "photo shift limited to 0,0 so the photo still fills its frame",
+            "photo shift limited to 0,0 so the photo still fills its frame"
+          ],
+          "service": "fccla/status/1-3-27_1229-0803/1-service.jpg",
+          "sermon": "fccla/status/1-3-27_1229-0803/1-sermon.jpg"
         },
         {
           "n": 2,
-          "hex": "#051D4F",
-          "label": "blue, 26% of the photo's color",
-          "problems": [],
-          "service": "fccla/status/12-27-26_1225-0803/2-service.jpg",
-          "sermon": "fccla/status/12-27-26_1225-0803/2-sermon.jpg"
+          "hex": "#8D2352",
+          "label": "pink, 3% of the photo's color",
+          "problems": [
+            "photo shift limited to 0,0 so the photo still fills its frame",
+            "photo shift limited to 0,0 so the photo still fills its frame"
+          ],
+          "service": "fccla/status/1-3-27_1229-0803/2-service.jpg",
+          "sermon": "fccla/status/1-3-27_1229-0803/2-sermon.jpg"
         },
         {
           "n": 3,
-          "hex": "#935914",
+          "hex": "#914711",
           "label": "deeper orange",
-          "problems": [],
-          "service": "fccla/status/12-27-26_1225-0803/3-service.jpg",
-          "sermon": "fccla/status/12-27-26_1225-0803/3-sermon.jpg"
+          "problems": [
+            "photo shift limited to 0,0 so the photo still fills its frame",
+            "photo shift limited to 0,0 so the photo still fills its frame"
+          ],
+          "service": "fccla/status/1-3-27_1229-0803/3-service.jpg",
+          "sermon": "fccla/status/1-3-27_1229-0803/3-sermon.jpg"
         }
       ],
-      "pick": {
-        "n": 1,
-        "hex": "#D37F1C",
-        "label": "orange, 50% of the photo's color",
-        "at": "2026-12-25T13:47:04-08:00",
-        "drive": "sent"
-      },
+      "pick": null,
       "heading": [
-        "The Door of Christmastide"
+        "Christmastide 2",
+        "The Light of New Beginnings"
       ],
-      "title": "The Door of Christmastide",
+      "title": "The Light of New Beginnings",
       "preacher": "Rev. Lehman",
-      "cover": "fccla/status/12-27-26_1225-0803/cover.jpg"
+      "cover": "fccla/status/1-3-27_1229-0803/cover.jpg"
     }
   },
   "seen": {
-    "12.27.26_OW_FINAL.pdf": "c18572f7028d40b30f075a4b39494e20c896708b"
+    "1.3.27_OW_FINAL.pdf": "2320c6ce8aff26d3cca4e182a1713c01d35e34f0"
   }
 }
