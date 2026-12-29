@@ -1,11 +1,17 @@
 {
-  // Only for `npm run dev` on your own computer: a pretend sign-in and a pretend GitHub
-  // (dev/fake-github.js). Never deployed; the real site has no "access.dev" block.
+  // Only for trying it on your own computer, with dev/pretend.js playing GitHub, Google and GitHub Pages. Never deployed.
   "name": "tech-info-control-dev",
   "main": "src/index.js",
   "compatibility_date": "2026-12-01",
   "durable_objects": { "bindings": [{ "name": "ACTIVITY", "class_name": "ActivityLog" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ActivityLog"] }],
-  "access": { "dev": { "aud": "local", "identity": { "email": "admin@example.com" } } },
-  "vars": { "ADMIN_EMAILS": "admin@example.com", "GITHUB_TOKEN": "pretend", "GITHUB_API": "http://127.0.0.1:8799" }
+  "vars": {
+    "ADMIN_EMAILS": "admin@example.com",
+    "CREW_EMAILS": "crew@example.com",
+    "GOOGLE_CLIENT_ID": "pretend-client",
+    "GITHUB_TOKEN": "pretend",
+    "GITHUB_API": "http://127.0.0.1:8799",
+    "GOOGLE_CERTS": "http://127.0.0.1:8799/certs",
+    "SITE_ORIGIN": "http://127.0.0.1:8799"
+  }
 }

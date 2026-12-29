@@ -3,6 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style; connect-src 'self' https://tech-info-control.bnygs5qkws.workers.dev https://accounts.google.com/gsi/; frame-src https://accounts.google.com/gsi/; img-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Tech Info controls</title>
     <style>
         * { box-sizing: border-box; }
@@ -12,7 +14,9 @@
         h1 { color: #2c3e50; margin: 0 0 4px; font-size: 26px; }
         h2 { color: #2c3e50; font-size: 19px; margin: 28px 0 8px; }
         .who { margin: 0 0 20px; color: #666; overflow-wrap: anywhere; }
-        a { color: #2471a3; }
+        [hidden] { display: none !important; }
+        .who button { font: inherit; color: #2471a3; background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+        #sign-in-note { color: #a93226; }
         .tool { display: block; padding: 16px; border: 2px solid #e5e7eb; border-radius: 10px; text-decoration: none; color: #2c3e50; }
         .tool:hover { border-color: #3498db; }
         .tool span { display: block; color: #666; font-size: 14px; margin-top: 4px; }
@@ -24,13 +28,20 @@
 <body>
 <main>
     <h1>Tech Info controls</h1>
+    <section id="sign-in" hidden>
+        <p>Sign in with the Google account an admin put on the list.</p>
+        <div id="google-button"></div>
+        <p id="sign-in-note" role="status"></p>
+    </section>
+    <div id="content" hidden>
     <p class="who" id="who">Loading&hellip;</p>
-    <a class="tool" href="/title-graphics/"><strong>Title graphics</strong><span>The week's Service Title and Sermon Title graphics</span></a>
+    <a class="tool" href="title-graphics/"><strong>Title graphics</strong><span>The week's Service Title and Sermon Title graphics</span></a>
     <section id="activity" hidden>
         <h2>Who did what</h2>
         <ul id="entries"></ul>
     </section>
+    </div>
 </main>
-<script src="/home.js"></script>
+<script type="module" src="home.js"></script>
 </body>
 </html>
