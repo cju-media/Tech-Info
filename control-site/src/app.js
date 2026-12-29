@@ -26,10 +26,25 @@ export function roleOf(email, env) {
 
 // ctx.access exists only on requests that Cloudflare Access let through. If Access is ever
 // switched off, it is missing and everyone is refused.
-export async function whoIs(ctx, env) {
+// The email inside the token Access puts on each request it lets through, or null without one.
+function tokenEmail(request) {
+    const token = request.headers.get('Cf-Access-Jwt-Assertion');
+    if (!token) return null;
+    try {
+        const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
+        return String(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(part), c => c.charCodeAt(0)))).email || '').trim().toLowerCase();
+    } catch (e) {
+        return '';
+    }
+}
+
+export async function whoIs(request, ctx, env) {
     const identity = ctx.access ? await ctx.access.getIdentity() : null;
     const email = identity && typeof identity.email === 'string' ? identity.email.trim().toLowerCase() : '';
     if (!email) throw new Refused(403, 'Sign in first.');
+    // Both come from Access. If they ever name different people, trust neither.
+    const named = tokenEmail(request);
+    if (named !== null && named !== email) throw new Refused(403, 'Your sign-in didn’t match. Reload the page.');
     const role = roleOf(email, env);
     return { email, role, can: PERMISSIONS[role] };
 }
@@ -136,11 +151,11 @@ async function pickGraphics(request, env, user, log, fetcher) {
     return json({ ok: true });
 }
 
-export async function handle(request, env, ctx, { log, fetcher = fetch } = {}) {
+export async function handle(request, env, ctx, { log, pages = {}, fetcher = fetch } = {}) {
     const { pathname } = new URL(request.url);
     const isApi = pathname.startsWith('/api/');
     try {
-        const user = await whoIs(ctx, env);
+        const user = await whoIs(request, ctx, env);
         const route = `${request.method} ${pathname}`;
         if (route === 'GET /api/me') return secured(json(user));
         if (route === 'GET /api/title-graphics') {
@@ -156,8 +171,12 @@ export async function handle(request, env, ctx, { log, fetcher = fetch } = {}) {
             need(user, 'activity:view');
             return secured(json({ entries: await log.latest() }));
         }
-        if (isApi) throw new Refused(404, 'Not found.');
-        return secured(await env.ASSETS.fetch(request));
+        if (request.method === 'GET' && pathname === '/title-graphics') {
+            return secured(new Response(null, { status: 302, headers: { 'Location': '/title-graphics/' } }));
+        }
+        const page = request.method === 'GET' && Object.hasOwn(pages, pathname) ? pages[pathname] : null;
+        if (!page) throw new Refused(404, 'Not found.');
+        return secured(new Response(page[1], { headers: { 'Content-Type': page[0], 'Cache-Control': 'no-store' } }));
     } catch (e) {
         const status = e instanceof Refused ? e.status : 500;
         const message = e instanceof Refused ? e.message : 'Something went wrong on this site.';

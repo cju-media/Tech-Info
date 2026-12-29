@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { readFileSync } from 'node:fs';
 import { handle } from '../src/app.js';
 
 const SITE = 'https://control.example';
@@ -16,10 +17,10 @@ function setup({ email = 'admin@example.com', access = true, env = {}, runs = [{
                 headers: headers || (body ? { 'Origin': SITE, 'Content-Type': 'application/json' } : {}),
                 body: body ? (typeof body === 'string' ? body : JSON.stringify(body)) : undefined,
             }),
-            { ADMIN_EMAILS: 'Admin@Example.com, other@example.com', GITHUB_TOKEN: 'secret-code',
-              ASSETS: { fetch: async () => new Response('page') }, ...env },
+            { ADMIN_EMAILS: 'Admin@Example.com, other@example.com', GITHUB_TOKEN: 'secret-code', ...env },
             access ? { access: { getIdentity: async () => (email ? { email } : {}) } } : {},
             {
+                pages: { '/': ['text/html', 'page'] },
                 log: {
                     add: async (who, what) => log.push([who, what, 'asked']) - 1,
                     finish: async (id, result) => { log[id][2] = result; },
@@ -70,6 +71,15 @@ test('with no admin list, nobody is an admin', async () => {
     assert.equal((await pick(s)).status, 403);
 });
 
+test('a request whose token names someone else is refused', async () => {
+    const token = email => 'x.' + Buffer.from(JSON.stringify({ email })).toString('base64url') + '.x';
+    const s = setup();
+    const me = value => s.send('/api/me', { headers: { 'Cf-Access-Jwt-Assertion': value } });
+    assert.equal((await me(token('Admin@example.com'))).status, 200);
+    assert.equal((await me(token('crew@example.com'))).status, 403);
+    assert.equal((await me('broken')).status, 403);
+});
+
 test('part of an admin address is not an admin', async () => {
     assert.equal((await (await setup({ email: 'min@example.com' }).send('/api/me')).json()).role, 'crew');
 });
@@ -116,9 +126,16 @@ test('without a GitHub code the site says so', async () => {
     assert.equal((await setup({ env: { GITHUB_TOKEN: '' } }).send('/api/title-graphics')).status, 503);
 });
 
+test('the deployed site never uses Cloudflare assets, which hide the sign-in from the Worker', () => {
+    const config = readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8');
+    assert.doesNotMatch(config, /"assets"\s*:/);
+});
+
 test('unknown addresses and methods', async () => {
     const s = setup();
     assert.equal((await s.send('/api/nope')).status, 404);
+    assert.equal((await s.send('/nope')).status, 404);
+    assert.equal((await s.send('/constructor')).status, 404);
     assert.equal((await s.send('/api/title-graphics/pick')).status, 404);
     const page = await s.send('/');
     assert.equal(await page.text(), 'page');

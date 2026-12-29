@@ -7,12 +7,8 @@
   "preview_urls": false,
   // Values set in the Cloudflare dashboard survive a deploy.
   "keep_vars": true,
-  "assets": {
-    "directory": "public",
-    "binding": "ASSETS",
-    // Every request, pages included, goes through the sign-in check first.
-    "run_worker_first": true
-  },
+  // The pages are built into the Worker as text (src/pages.js). Don't use Cloudflare's assets setting: its
+  // router doesn't pass the sign-in (ctx.access) on to the Worker, so everyone would be refused.
   "durable_objects": { "bindings": [{ "name": "ACTIVITY", "class_name": "ActivityLog" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ActivityLog"] }],
   "observability": { "enabled": true }
