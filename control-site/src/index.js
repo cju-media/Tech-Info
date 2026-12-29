@@ -1,5 +1,6 @@
 import { DurableObject } from 'cloudflare:workers';
 import { handle } from './app.js';
+import { pages } from './pages.js';
 
 // Who did what, kept for a year. It lives in Cloudflare, not in the public repository.
 export class ActivityLog extends DurableObject {
@@ -23,6 +24,6 @@ export class ActivityLog extends DurableObject {
 
 export default {
     fetch(request, env, ctx) {
-        return handle(request, env, ctx, { log: env.ACTIVITY.get(env.ACTIVITY.idFromName('all')) });
+        return handle(request, env, ctx, { pages, log: env.ACTIVITY.get(env.ACTIVITY.idFromName('all')) });
     },
 };
