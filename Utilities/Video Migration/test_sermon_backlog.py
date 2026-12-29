@@ -140,6 +140,7 @@ class BacklogTest(unittest.TestCase):
             path = os.path.join(folder, 'one.mp4')
             subprocess.run(['ffmpeg', '-loglevel', 'error', '-f', 'lavfi', '-i', 'color=s=64x64:d=2', '-f', 'lavfi', '-i', 'sine=d=2',
                             '-shortest', '-c:a', 'aac', path], check=True)
+            entries[0].update(status='failed', tries=1)
             self.assertEqual(b.to_make(entries)[0]['stream'], 'one')
             with mock.patch.object(b.sermon_audio, 'download_stream_audio', return_value='downloaded') as download:
                 audio = b.service_audio(entries[0], folder)

@@ -362,10 +362,10 @@ def schedule_existing(youtube, entries, entry, video_id, now):
 
 
 def to_make(entries):
-    """What still needs a video. Those that failed before come last. First come those whose
-    service is saved, then the remakes, and of those the ones that have a day to go public."""
+    """What still needs a video. First come those whose service is saved (YouTube may refuse the
+    rest for days). Within each kind the remakes come first and those that failed before last."""
     todo = [e for e in entries if e.get('status') in (None, 'failed') and e.get('tries', 0) < GIVE_UP_AFTER]
-    return sorted(todo, key=lambda e: (e.get('tries', 0), not saved_service(e), not e.get('remake_of'), not e.get('replaces')))
+    return sorted(todo, key=lambda e: (not saved_service(e), e.get('tries', 0), not e.get('remake_of'), not e.get('replaces')))
 
 
 def quiet_minutes(now):
