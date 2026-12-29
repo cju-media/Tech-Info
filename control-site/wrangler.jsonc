@@ -1,0 +1,19 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "tech-info-control",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  // Values set in the Cloudflare dashboard survive a deploy.
+  "keep_vars": true,
+  "assets": {
+    "directory": "public",
+    "binding": "ASSETS",
+    // Every request, pages included, goes through the sign-in check first.
+    "run_worker_first": true
+  },
+  "durable_objects": { "bindings": [{ "name": "ACTIVITY", "class_name": "ActivityLog" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ActivityLog"] }],
+  "observability": { "enabled": true }
+}

@@ -1,0 +1,22 @@
+name: Test Control Site
+
+# The sign-in and permission rules of control-site/ (see its README). Cloudflare deploys it.
+on:
+  pull_request:
+    paths: ['control-site/**', '.github/workflows/test_control_site.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm test
+        working-directory: control-site
