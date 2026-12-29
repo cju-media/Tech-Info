@@ -1,0 +1,12 @@
+{
+  // Only for `npm run dev` on your own computer: a pretend sign-in and a pretend GitHub
+  // (dev/fake-github.js). Never deployed; the real site has no "access.dev" block.
+  "name": "tech-info-control-dev",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "public", "binding": "ASSETS", "run_worker_first": true },
+  "durable_objects": { "bindings": [{ "name": "ACTIVITY", "class_name": "ActivityLog" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ActivityLog"] }],
+  "access": { "dev": { "aud": "local", "identity": { "email": "admin@example.com" } } },
+  "vars": { "ADMIN_EMAILS": "admin@example.com", "GITHUB_TOKEN": "pretend", "GITHUB_API": "http://127.0.0.1:8799" }
+}
