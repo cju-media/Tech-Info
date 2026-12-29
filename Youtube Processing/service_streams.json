@@ -65,7 +65,7 @@
           "A Christmastide Carol - The First Noël"
         ],
         [
-          2729,
+          2698,
           "Musical Gift - This Little Babe - Benjamin Britten - Tiffany Ho, Anna Caplan, Brandon Harris, Trio, Dave Kang, Piano, Brandon Harris, Director"
         ],
         [
@@ -81,7 +81,7 @@
           "Prayers with the People - Rev. Michael Lehman"
         ],
         [
-          3358,
+          3197,
           "Musical Gift - And the Glory of the Lord, from Messiah - G.F. Handel - Choral Ensemble, Dave Kang, Piano, Brandon Harris, Conductor"
         ],
         [
@@ -1457,96 +1457,6 @@
           "Postroll Chat"
         ]
       ]
-    },
-    {
-      "id": "UtKafMOgXyA",
-      "title": "Fall Series 5 || Painting the Stars ~ We are Stories & Stardust",
-      "chapters": [
-        [
-          0,
-          "Announcements"
-        ],
-        [
-          1010,
-          "Organ Prelude-Concert - Improvisation On Austrian Hymn And Tallis' Canon - Christoph Bull - Dr. Christoph Bull"
-        ],
-        [
-          1245,
-          "Adoro Te Devote (Original Chant) - Traditional - Dr. Christoph Bull"
-        ],
-        [
-          1333,
-          "Adoro Te Devote (Setting) - Janis Dunson Wilson - Dr. Christoph Bull"
-        ],
-        [
-          1621,
-          "Adoro Te Devote (Improvisation) - Christoph Bull - Dr. Christoph Bull"
-        ],
-        [
-          1791,
-          "Chorale Prelude On Orlando Gibbons' Song 46 \"Peace, Perfect Peace\" - Anthony Giamanco - Dr. Christoph Bull"
-        ],
-        [
-          1987,
-          "Bicinium On Christe Sanctorum And Improvisation - John Barr - Dr. Christoph Bull"
-        ],
-        [
-          2316,
-          "Welcome - Rev. Michael Lehman"
-        ],
-        [
-          2459,
-          "Hymn of Gathering - Creator Of All Time And Space"
-        ],
-        [
-          2593,
-          "Prayers of Awareness - Rev. Michael Lehman"
-        ],
-        [
-          2652,
-          "Introit - We Are - Dr. Ysaye Barnwell - Dr. Fahad Siadat, Conductor"
-        ],
-        [
-          2714,
-          "Prayers, Readings, Meditations"
-        ],
-        [
-          3669,
-          "Meditation Anthem - Fly Free By Day, Swim Deep At Night - David Montoya - Frank Hobbs, Fahad Siadat, Duet, Cathedral Choir, Dr. Fahad Siadat, Conductor"
-        ],
-        [
-          4165,
-          "Sermon - We Are Stories & Stardust - Rev. Laura Vail Fregin"
-        ],
-        [
-          5120,
-          "Offering Prayers - Lance Skiles"
-        ],
-        [
-          5228,
-          "Offertory - Star Readers - Tanner Pfeiffer, Tanner Pfeiffer, Conductor"
-        ],
-        [
-          5474,
-          "Life of The Church"
-        ],
-        [
-          5880,
-          "Choral Response - How Brightly Shines The Morning Star - Philipp Nicolai"
-        ],
-        [
-          5974,
-          "Hymn for the Journey - For The Music Of Creation"
-        ],
-        [
-          6110,
-          "Postlude - Short Fugue In D Minor (Ascribed To J.S. Bach) - Dr. Christoph Bull"
-        ],
-        [
-          6220,
-          "Postroll Chat"
-        ]
-      ]
     }
   ],
   "9-27-26": [
@@ -2512,6 +2422,13 @@
       "chapters": []
     }
   ],
+  "4-19-26": [
+    {
+      "id": "8CfbX4ZYWFg",
+      "title": "Eastertide 2 || Resisting with Joy ~ Humility",
+      "chapters": []
+    }
+  ],
   "4-12-26": [
     {
       "id": "PGXvZYhsb9o",
@@ -2841,11 +2758,36 @@
       "chapters": []
     }
   ],
-  "7-27-25": [
+  "7-20-25": [
     {
-      "id": "XJE5hyEXSsw",
-      "title": "Sunday Prelude-Concert & Service: July 27, 2025",
-      "chapters": []
+      "id": "SdWa-LFSfCI",
+      "title": "Sunday Prelude-Concert & Service: July 20, 2025",
+      "chapters": [
+        [
+          0,
+          "Announcements"
+        ],
+        [
+          245,
+          "Organ Prelude-Concert"
+        ],
+        [
+          2070,
+          "Sunday Service"
+        ],
+        [
+          3750,
+          "Sermon, “How to...Be Good”  - Rev. Chad Tanaka Pack"
+        ],
+        [
+          4855,
+          "Sunday Service"
+        ],
+        [
+          5909,
+          "Organ Postlude, “Toccata\" - John Weaver"
+        ]
+      ]
     }
   ],
   "7-13-25": [
@@ -3481,6 +3423,38 @@
         [
           6975,
           "Organ Postlude"
+        ]
+      ]
+    }
+  ],
+  "2-16-25": [
+    {
+      "id": "gJ-_UOpsUws",
+      "title": "Sunday Prelude-Concert & Service: February 16, 2025",
+      "chapters": [
+        [
+          0,
+          "Announcements"
+        ],
+        [
+          540,
+          "Prelude-Concert featuring Indian Springs Choir"
+        ],
+        [
+          2342,
+          "Sunday Service"
+        ],
+        [
+          4718,
+          "Sermon, “The Language of Silence”  - Rev. Michael Lehman"
+        ],
+        [
+          5737,
+          "Sunday Service"
+        ],
+        [
+          6820,
+          "Organ Postlude, “Fugue in C Major - Johann Pachelbel"
         ]
       ]
     }
