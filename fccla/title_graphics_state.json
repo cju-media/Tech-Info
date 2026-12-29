@@ -1,9 +1,9 @@
 {
   "last_run": {
-    "at": "2026-12-29T11:14:21-08:00",
-    "trigger": "pick",
-    "status": "picked",
-    "message": "Using #CF6518 (orange) for Sunday, January 3. Saved to iCloud (1-3-27). Sent to Drive (Worship Service + Sermon Series). The livestream gets it as soon as this week's title and description are ready (the description needs the worship script)."
+    "at": "2026-12-29T11:20:23-08:00",
+    "trigger": "schedule",
+    "status": "unchanged",
+    "message": "The new OW for Sunday, January 3 reads the same as the graphics in use (#CF6518), with the same photo, so the thumbnails weren't rebuilt. To rebuild them anyway, upload the OW again with \"Rebuild title graphics\" ticked."
   },
   "builds": {
     "1-3-27": {
@@ -23,7 +23,7 @@
       },
       "ow": {
         "name": "1.3.27_OW_FINAL.pdf",
-        "sha": "2320c6ce8aff26d3cca4e182a1713c01d35e34f0"
+        "sha": "f9176f1253d920e7f1ab48ec5b1546bdb99871f4"
       },
       "built_at": "2026-12-29T08:03:03-08:00",
       "notes": [],
@@ -79,6 +79,6 @@
     }
   },
   "seen": {
-    "1.3.27_OW_FINAL.pdf": "2320c6ce8aff26d3cca4e182a1713c01d35e34f0"
+    "1.3.27_OW_FINAL.pdf": "f9176f1253d920e7f1ab48ec5b1546bdb99871f4"
   }
 }
