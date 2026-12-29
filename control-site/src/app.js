@@ -1,53 +1,29 @@
-// The control site's rules: who is asking, what they may do, and what is sent to GitHub.
-// Nothing here depends on Cloudflare, so test/ can run it with plain Node.
+// The control service's rules: who may do what, and what is sent to GitHub. The pages are in control/
+// on GitHub Pages; this only answers them. Nothing here depends on Cloudflare, so test/ can run it with plain Node.
+import { Refused } from './refused.js';
+import { endSession, googleEmail, roleOf, sessionEmail, startSession } from './session.js';
 
 export const REPO = 'cju-media/Tech-Info';
 const STATE_PATH = 'fccla/title_graphics_state.json';
 const WORKFLOW = 'title_graphics.yml';
 const MAX_BODY = 4096;
 
-// What each group may do. Everyone Cloudflare Access lets in is crew; ADMIN_EMAILS names the admins.
+// What each group may do.
 export const PERMISSIONS = {
     crew: ['title-graphics:view'],
     admin: ['title-graphics:view', 'title-graphics:pick', 'activity:view'],
 };
 
-class Refused extends Error {
-    constructor(status, message) {
-        super(message);
-        this.status = status;
-    }
-}
-
-export function roleOf(email, env) {
-    const admins = (env.ADMIN_EMAILS || '').toLowerCase().split(/[\s,;]+/).filter(Boolean);
-    return admins.includes(email) ? 'admin' : 'crew';
-}
-
-// ctx.access exists only on requests that Cloudflare Access let through. If Access is ever
-// switched off, it is missing and everyone is refused.
-// The email inside the token Access puts on each request it lets through, or null without one.
-function tokenEmail(request) {
-    const token = request.headers.get('Cf-Access-Jwt-Assertion');
-    if (!token) return null;
-    try {
-        const part = token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/');
-        return String(JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(part), c => c.charCodeAt(0)))).email || '').trim().toLowerCase();
-    } catch (e) {
-        return '';
-    }
-}
-
-export async function whoIs(request, ctx, env) {
-    const identity = ctx.access ? await ctx.access.getIdentity() : null;
-    const email = identity && typeof identity.email === 'string' ? identity.email.trim().toLowerCase() : '';
-    if (!email) throw new Refused(403, 'Sign in first.');
-    // Both come from Access. If they ever name different people, trust neither.
-    const named = tokenEmail(request);
-    if (named !== null && named !== email) throw new Refused(403, 'Your sign-in didn’t match. Reload the page.');
+// The lists are read on every request, so taking someone off one works at once.
+async function whoIs(request, env, store) {
+    const email = await sessionEmail(request, store);
+    if (!email) throw new Refused(401, 'Sign in first.');
     const role = roleOf(email, env);
+    if (!role) throw new Refused(401, `${email} isn’t on the list any more. Ask an admin.`);
     return { email, role, can: PERMISSIONS[role] };
 }
+
+const siteOf = env => env.SITE_ORIGIN || 'https://cju-media.github.io';
 
 function need(user, permission) {
     if (!user.can.includes(permission)) throw new Refused(403, 'Your sign-in can’t do that. Ask an admin.');
@@ -57,13 +33,12 @@ function json(data, status = 200) {
     return Response.json(data, { status, headers: { 'Cache-Control': 'no-store' } });
 }
 
-export function secured(response) {
+// Only the church's GitHub Pages site may read the answers.
+function answer(response, env) {
     const out = new Response(response.body, response);
-    out.headers.set('Content-Security-Policy',
-        "default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; connect-src 'self'; " +
-        "img-src 'self' https://raw.githubusercontent.com; base-uri 'none'; form-action 'none'; frame-ancestors 'none'");
+    out.headers.set('Access-Control-Allow-Origin', siteOf(env));
+    out.headers.set('Vary', 'Origin');
     out.headers.set('X-Content-Type-Options', 'nosniff');
-    out.headers.set('Referrer-Policy', 'no-referrer');
     return out;
 }
 
@@ -104,9 +79,9 @@ async function isBusy(env, fetcher) {
     return !!run && run.status !== 'completed';
 }
 
-// Another website can't make a signed-in person's browser press a button here.
-async function readOrder(request) {
-    if (request.headers.get('Origin') !== new URL(request.url).origin) throw new Refused(403, 'That didn’t come from this site.');
+// Orders come only from the pages on GitHub Pages.
+async function readOrder(request, env) {
+    if (request.headers.get('Origin') !== siteOf(env)) throw new Refused(403, 'That didn’t come from this site.');
     if (!/^application\/json\b/i.test(request.headers.get('Content-Type') || '')) throw new Refused(415, 'Expected JSON.');
     const text = await request.text();
     if (text.length > MAX_BODY) throw new Refused(413, 'That’s too long.');
@@ -130,58 +105,74 @@ export function checkPick(body, state) {
     return { pick: body.pick, service: body.service, replace_hand_edits: body.replace_hand_edits, drive: body.drive };
 }
 
-async function pickGraphics(request, env, user, log, fetcher) {
-    const body = await readOrder(request);
+async function pickGraphics(request, env, user, store, fetcher) {
+    const body = await readOrder(request, env);
     const [state, busy] = await Promise.all([readState(env, fetcher), isBusy(env, fetcher)]);
     const order = checkPick(body, state);
     if (busy) throw new Refused(409, 'Studio Mini is already working on the graphics. Try again when it’s done.');
     const what = `Title graphics ${order.service}: ${order.pick.startsWith('#') ? order.pick : 'option ' + order.pick}, ` +
         (order.drive ? 'sent to Drive' : 'iCloud only') + (order.replace_hand_edits ? ', replacing hand edits' : '');
     // Written down before it is sent: nothing happens here without a record of who asked.
-    const id = await log.add(user.email, what);
+    const id = await store.add(user.email, what);
     try {
         const res = await github(env, fetcher, '/dispatches',
             { method: 'POST', body: { event_type: 'title_graphics_pick', client_payload: order } });
         if (!res.ok) throw new Refused(502, `GitHub said ${res.status}`);
     } catch (e) {
-        await log.finish(id, `failed: ${e.message}`);
+        await store.finish(id, `failed: ${e.message}`);
         throw e;
     }
-    await log.finish(id, 'sent');
+    await store.finish(id, 'sent');
     return json({ ok: true });
 }
 
-export async function handle(request, env, ctx, { log, pages = {}, fetcher = fetch } = {}) {
-    const { pathname } = new URL(request.url);
-    const isApi = pathname.startsWith('/api/');
+async function login(request, env, store, fetcher) {
+    const { credential } = await readOrder(request, env);
+    if (typeof credential !== 'string') throw new Refused(400, 'Expected JSON.');
+    const email = await googleEmail(credential, env, fetcher);
+    if (!roleOf(email, env)) throw new Refused(403, `${email} isn’t on the list. Ask an admin to add it, or use another Google account.`);
+    return json({ session: await startSession(email, store) });
+}
+
+export async function handle(request, env, { store, fetcher = fetch }) {
+    const route = `${request.method} ${new URL(request.url).pathname}`;
     try {
-        const user = await whoIs(request, ctx, env);
-        const route = `${request.method} ${pathname}`;
-        if (route === 'GET /api/me') return secured(json(user));
+        if (request.method === 'OPTIONS') {
+            return answer(new Response(null, { status: 204, headers: {
+                'Access-Control-Allow-Methods': 'GET, POST',
+                'Access-Control-Allow-Headers': 'Authorization, Content-Type',
+                'Access-Control-Max-Age': '3600',
+            } }), env);
+        }
+        if (route === 'GET /') return Response.redirect(`${siteOf(env)}/Tech-Info/control/`, 302);
+
+        // Without a sign-in: only what the sign-in itself needs.
+        if (route === 'GET /api/sign-in') return answer(json({ clientId: env.GOOGLE_CLIENT_ID || null }), env);
+        if (route === 'POST /api/login') return answer(await login(request, env, store, fetcher), env);
+
+        const user = await whoIs(request, env, store);
+        if (route === 'GET /api/me') return answer(json(user), env);
+        if (route === 'POST /api/logout') {
+            await endSession(request, store);
+            return answer(json({ ok: true }), env);
+        }
         if (route === 'GET /api/title-graphics') {
             need(user, 'title-graphics:view');
             const [state, busy] = await Promise.all([readState(env, fetcher), isBusy(env, fetcher)]);
-            return secured(json({ state, busy }));
+            return answer(json({ state, busy }), env);
         }
         if (route === 'POST /api/title-graphics/pick') {
             need(user, 'title-graphics:pick');
-            return secured(await pickGraphics(request, env, user, log, fetcher));
+            return answer(await pickGraphics(request, env, user, store, fetcher), env);
         }
         if (route === 'GET /api/activity') {
             need(user, 'activity:view');
-            return secured(json({ entries: await log.latest() }));
+            return answer(json({ entries: await store.latest() }), env);
         }
-        if (request.method === 'GET' && pathname === '/title-graphics') {
-            return secured(new Response(null, { status: 302, headers: { 'Location': '/title-graphics/' } }));
-        }
-        const page = request.method === 'GET' && Object.hasOwn(pages, pathname) ? pages[pathname] : null;
-        if (!page) throw new Refused(404, 'Not found.');
-        return secured(new Response(page[1], { headers: { 'Content-Type': page[0], 'Cache-Control': 'no-store' } }));
+        throw new Refused(404, 'Not found.');
     } catch (e) {
-        const status = e instanceof Refused ? e.status : 500;
-        const message = e instanceof Refused ? e.message : 'Something went wrong on this site.';
-        if (status === 500) console.error(e);
-        return secured(isApi ? json({ error: message }, status)
-            : new Response(message, { status, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } }));
+        if (!(e instanceof Refused)) console.error(e);
+        return answer(json({ error: e instanceof Refused ? e.message : 'Something went wrong on the control service.' },
+            e instanceof Refused ? e.status : 500), env);
     }
 }

@@ -7,9 +7,9 @@
   "preview_urls": false,
   // Values set in the Cloudflare dashboard survive a deploy.
   "keep_vars": true,
-  // The pages are built into the Worker as text (src/pages.js). Don't use Cloudflare's assets setting: its
-  // router doesn't pass the sign-in (ctx.access) on to the Worker, so everyone would be refused.
   "durable_objects": { "bindings": [{ "name": "ACTIVITY", "class_name": "ActivityLog" }] },
   "migrations": [{ "tag": "v1", "new_sqlite_classes": ["ActivityLog"] }],
+  // Builds of other branches: they get no secrets, so they refuse everyone.
+  "previews": {},
   "observability": { "enabled": true }
 }

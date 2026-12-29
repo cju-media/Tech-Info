@@ -1,3 +1,5 @@
+import { api, whenSignedIn } from '../session.js';
+
 const REPO = 'cju-media/Tech-Info';
 const sub = document.getElementById('sub');
 const banner = document.getElementById('banner');
@@ -12,24 +14,6 @@ let selected = decodeURIComponent(location.hash.slice(1)) || null;   // its week
 let poll = null;
 let waitingSince = null;           // last_run.at when a pick was sent; the page polls until it changes
 
-// Everything goes through this site. An expired sign-in is redirected away, which fetch reports as an error.
-async function api(path, body) {
-    let res;
-    try {
-        res = await fetch(path, {
-            method: body ? 'POST' : 'GET',
-            cache: 'no-store',
-            redirect: 'error',
-            headers: body ? { 'Content-Type': 'application/json' } : {},
-            body: body ? JSON.stringify(body) : undefined,
-        });
-    } catch (e) {
-        throw new Error('no answer. Check your connection, or reload this page to sign in again.');
-    }
-    const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || `the site said ${res.status}`);
-    return data;
-}
 function rawUrl(path) {
     return `https://raw.githubusercontent.com/${REPO}/main/${path.split('/').map(encodeURIComponent).join('/')}`;
 }
@@ -71,6 +55,7 @@ async function refresh() {
         state = now.state;
         busy = now.busy;
     } catch (e) {
+        if (e.status === 401) return;                      // the sign-in button is back
         show(`Couldn't load the title graphics: ${e.message}`, 'error');
         if (waitingSince !== null) poll = setTimeout(refresh, 10000);
         return;
@@ -236,4 +221,4 @@ function pickCustom(send) {
 document.getElementById('custom').addEventListener('click', () => pickCustom(true));
 document.getElementById('custom-hold').addEventListener('click', () => pickCustom(false));
 
-refresh();
+whenSignedIn(refresh);
