@@ -1,9 +1,9 @@
 {
   "last_run": {
-    "at": "2026-12-29T08:03:03-08:00",
-    "trigger": "upload",
-    "status": "built",
-    "message": "Title graphics for Sunday, January 3 are ready to pick (link below).\n1 orange #CF6518 \u00b7 2 pink #8D2352 \u00b7 3 deeper orange #914711\nCheck (option 1): photo shift limited to 0,0 so the photo still fills its frame\nCheck (option 1): photo shift limited to 0,0 so the photo still fills its frame\nCheck (option 2): photo shift limited to 0,0 so the photo still fills its frame\nCheck (option 2): photo shift limited to 0,0 so the photo still fills its frame\nCheck (option 3): photo shift limited to 0,0 so the photo still fills its frame\nCheck (option 3): photo shift limited to 0,0 so the photo still fills its frame"
+    "at": "2026-12-29T11:14:21-08:00",
+    "trigger": "pick",
+    "status": "picked",
+    "message": "Using #CF6518 (orange) for Sunday, January 3. Saved to iCloud (1-3-27). Sent to Drive (Worship Service + Sermon Series). The livestream gets it as soon as this week's title and description are ready (the description needs the worship script)."
   },
   "builds": {
     "1-3-27": {
@@ -62,7 +62,13 @@
           "sermon": "fccla/status/1-3-27_1229-0803/3-sermon.jpg"
         }
       ],
-      "pick": null,
+      "pick": {
+        "n": 1,
+        "hex": "#CF6518",
+        "label": "orange, 77% of the photo's color",
+        "at": "2026-12-29T11:14:21-08:00",
+        "drive": "sent"
+      },
       "heading": [
         "Christmastide 2",
         "The Light of New Beginnings"
