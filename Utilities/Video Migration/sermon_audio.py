@@ -74,6 +74,7 @@ CHUNK_SECONDS = 10 * 60
 CHUNK_WORKERS = 4
 SERMON_GAP_SECONDS = 90
 BOUNDARY_WINDOW_SECONDS = 3 * 60
+CLIP_EDGE_SECONDS = 2
 
 # Checking a cut made from the timestamps (see cut_problem). It may start up to
 # START_EARLY_SECONDS before the preacher's first words and run on up to
@@ -417,8 +418,9 @@ def parse_sermon_stretches(text, length):
     """[(start, end), ...] of the "sermon" stretches in one piece; ValueError if unusable."""
     cleaned = re.sub(r'^```(?:json)?|```$', '', text.strip(), flags=re.M).strip()
     try:
-        stretches = [(_seconds(row['start']), _seconds(row['end']))
-                     for row in json.loads(cleaned)['stretches'] if row['kind'] == 'sermon']
+        rows = json.loads(cleaned)
+        rows = rows if isinstance(rows, list) else rows['stretches']  # it sometimes leaves off the outer object
+        stretches = [(_seconds(row['start']), _seconds(row['end'])) for row in rows if row['kind'] == 'sermon']
     except (ValueError, KeyError, TypeError) as e:
         raise ValueError(f"could not read Gemini's labels {text[:200]!r}") from e
     return [(a, min(b, length)) for a, b in stretches if a < min(b, length)]
@@ -462,8 +464,9 @@ def ask_gemini_for_sermon(audio_path, hint, duration, api_key):
     return longest_sermon(stretches)
 
 
-def ask_gemini_for_boundary(audio_path, around, duration, prompt, api_key):
-    """The exact start or end of the sermon, near `around` seconds."""
+def ask_gemini_for_boundary(audio_path, around, duration, prompt, api_key, moves=3):
+    """The exact start or end of the sermon, near `around` seconds. An answer at the very edge
+    of the clip means the sermon goes on past it, so then the next clip is centred there."""
     window_start = max(around - BOUNDARY_WINDOW_SECONDS, 0)
     length = min(around + BOUNDARY_WINDOW_SECONDS, duration) - window_start
     with tempfile.TemporaryDirectory() as work_dir:
@@ -472,7 +475,15 @@ def ask_gemini_for_boundary(audio_path, around, duration, prompt, api_key):
         offset, = parse_times(_ask_gemini(prompt, _inline_audio(path), api_key), 'time')
     if offset > length:
         raise ValueError(f"Gemini gave {offset:.0f}s in a {length:.0f}s clip")
-    return window_start + offset
+    found = window_start + offset
+    if moves and (offset <= CLIP_EDGE_SECONDS and window_start > 0
+                  or offset >= length - CLIP_EDGE_SECONDS and window_start + length < duration):
+        print(f"{found:.0f}s is the edge of the clip; listening further on.")
+        try:
+            return ask_gemini_for_boundary(audio_path, found, duration, prompt, api_key, moves - 1)
+        except ValueError:
+            return found
+    return found
 
 
 def _hint(sermon_title):

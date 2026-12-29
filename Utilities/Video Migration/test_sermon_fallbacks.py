@@ -110,6 +110,18 @@ class StretchTests(unittest.TestCase):
         reply = ('{"stretches": [{"start": "00:00", "end": "03:00", "kind": "reading"},'
                  '{"start": "03:10", "end": "10:30", "kind": "sermon"}]}')
         self.assertEqual(parse_sermon_stretches(reply, 600), [(190, 600)])
+        bare = reply[len('{"stretches": '):-1]
+        self.assertEqual(parse_sermon_stretches(bare, 600), [(190, 600)])
+
+    def test_an_end_at_the_edge_of_the_clip_is_followed_further(self):
+        def ask(*replies):
+            with mock.patch.object(sermon_audio, '_extract_mp3'), mock.patch.object(sermon_audio, '_inline_audio'), \
+                    mock.patch.object(sermon_audio, '_ask_gemini', side_effect=[f'{{"time": {r}}}' for r in replies]):
+                return sermon_audio.ask_gemini_for_boundary('audio', 1000, 5000, '', 'key')
+        self.assertEqual(ask('"02:00"'), 940)
+        self.assertEqual(ask('"00:00"', '"01:00"'), 700)   # 820, then a clip from 640
+        self.assertEqual(ask('"06:00"', '"03:30"'), 1210)  # 1180, then a clip from 1000
+        self.assertEqual(ask('"00:00"', 'null'), 820)
 
     def test_garbage_is_an_error(self):
         for reply in ('no idea', '{}', '{"stretches": [{"kind": "sermon"}]}'):
