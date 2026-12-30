@@ -9,30 +9,39 @@
     "source": "https://data.lacity.org/resource/8spw-3fhx"
   },
   {
-    "name": "HOLIDAY ON ICE",
-    "date": "2026-12-18",
-    "location": "Peacok plaza 777 W CHICK HEARN CT 90015",
-    "type": "Street Closure / Festival (LA City Permit)",
-    "distance_mi": 1.77,
-    "permit": "264109000001985",
-    "source": "https://data.lacity.org/resource/8spw-3fhx"
-  },
-  {
-    "name": "Toluca Lake Farmers Market",
-    "date": "2026-12-27",
-    "location": "10067 W. Riverside Dr, 91602",
-    "type": "Street Closure / Festival (LA City Permit)",
-    "distance_mi": null,
-    "permit": "264101000001990",
-    "source": "https://data.lacity.org/resource/8spw-3fhx"
-  },
-  {
     "name": "WESTWOOD VILLAGE FARMERS' MARKET",
     "date": "2026-07-02",
     "location": "Broxton Plaza 1036 S BROXTON AVE 90024",
     "type": "Street Closure / Festival (LA City Permit)",
     "distance_mi": 9.21,
     "permit": "264109000000967",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "CONVITE MAYA NEW YEAR CELEBRATION 2027",
+    "date": "2027-01-01",
+    "location": "610 S. Park View St.",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 0.47,
+    "permit": "264109000001752",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "RIVER",
+    "date": "2027-01-06",
+    "location": "Parking lot 2035 N HIGHLAND AVE 90068",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 4.21,
+    "permit": "264109000002004",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "HOLIDAY ON ICE",
+    "date": "2026-12-25",
+    "location": "Plaza 777 W CHICK HEARN CT 90015",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 1.77,
+    "permit": "264109000001991",
     "source": "https://data.lacity.org/resource/8spw-3fhx"
   },
   {
@@ -45,12 +54,39 @@
     "source": "https://data.lacity.org/resource/8spw-3fhx"
   },
   {
+    "name": "THE FIT EXPO 2027",
+    "date": "2027-01-23",
+    "location": "Lobby Entrance Unit 1301 S FIGUEROA ST 90015",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 1.92,
+    "permit": "264109000001813",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "SUPER BOWL EXPERIENCE",
+    "date": "2027-02-10",
+    "location": "South Hall Flag Fieldhouse 1301 S FIGUEROA ST 90015",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 1.92,
+    "permit": "264109000002001",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
     "name": "REFRAME 4",
-    "date": "2027-01-02",
-    "location": "Inside of Reframe studios 4561 W COLORADO BLVD 90039",
+    "date": "2026-12-26",
+    "location": "Inside of Reframe Studios 4561 W COLORADO BLVD 90039",
     "type": "Street Closure / Festival (LA City Permit)",
     "distance_mi": 5.48,
-    "permit": "264109000001981",
+    "permit": "264109000001971",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  },
+  {
+    "name": "CHECK IN TENTS",
+    "date": "2026-12-28",
+    "location": "USC Check in tents",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": null,
+    "permit": "264109000002003",
     "source": "https://data.lacity.org/resource/8spw-3fhx"
   }
 ]

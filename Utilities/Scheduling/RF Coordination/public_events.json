@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "name": "CONVITE MAYA NEW YEAR CELEBRATION 2027",
+    "date": "2027-01-01",
+    "location": "610 S. Park View St.",
+    "type": "Street Closure / Festival (LA City Permit)",
+    "distance_mi": 0.47,
+    "permit": "264109000001752",
+    "source": "https://data.lacity.org/resource/8spw-3fhx"
+  }
+]
