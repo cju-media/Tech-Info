@@ -66,6 +66,8 @@ class BacklogTest(unittest.TestCase):
         order = sorted(ranks, key=ranks.get, reverse=True)
         with open(b.LIST_PATH, encoding='utf-8') as f:
             for e in json.load(f):
+                if e['stream'] not in ranks:  # not on the website's list, so nothing to go above
+                    continue
                 if e.get('replaces'):  # it goes above the video it replaces, too
                     continue
                 there = [v for v in order if v not in (e.get('video_id'),)]

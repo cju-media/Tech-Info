@@ -1,5 +1,6 @@
 import unittest
 from datetime import date
+from unittest import mock
 
 import backfill_choir_links as b
 
@@ -150,6 +151,16 @@ class ServiceList(unittest.TestCase):
         stream = {"snippet": {"description": ""},
                   "liveStreamingDetails": {"actualStartTime": "2025-12-25T03:50:00Z"}}
         self.assertEqual(b.stream_ow(stream, date(2025, 12, 24), index), "12-24-25-8pm")
+
+
+class ListVideos(unittest.TestCase):
+    def test_a_video_that_one_reading_skips_is_still_found(self):
+        yt = mock.MagicMock()
+        yt.videos().list.side_effect = lambda part, id: mock.Mock(execute=lambda: {"items": [
+            {"id": v, "snippet": {"publishedAt": f"2026-01-0{v[-1]}T00:00:00Z"}} for v in id.split(",") if v != "gone5"]})
+        with mock.patch.object(b, "playlist_video_ids", side_effect=[{"a1", "b2"}, {"b2", "c3"}, {"a1"}]):
+            found = b.list_videos(yt, {"d4", "gone5"})
+        self.assertEqual([v["id"] for v in found], ["d4", "c3", "b2", "a1"])
 
 
 if __name__ == "__main__":
