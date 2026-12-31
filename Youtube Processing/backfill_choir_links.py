@@ -51,6 +51,7 @@ SEARCH_DAYS = 150     # how far back a title is looked for
 CONFIDENT_DAYS = 21   # a title-only match older than this needs a person
 MAX_DESCRIPTION_BYTES = 5000
 SERMON_PLAYLIST_ID = "PLGtiSp5WvUc9v95hvMCERRUvWBXJJsGrP"  # migrate_videos.py uploads into it
+UPLOADS_PASSES = 3
 MIN_SERVICE_MINUTES = 35  # a shorter "livestream" is a Premiere of a cut piece
 
 NOT_MUSIC = re.compile(r"\bsermon\b|\bpodcast\b|\bRev\.", re.I)
@@ -179,21 +180,32 @@ def is_service_stream(video):
     return days * 1440 + hours * 60 + minutes >= MIN_SERVICE_MINUTES
 
 
-def list_videos(yt):
+def list_videos(yt, known=()):
+    """Every upload, newest first. YouTube's paging skips a few videos and repeats others,
+    different ones each time, so the uploads are read more than once, and the videos in
+    `known` (those on the lists already) are looked up too."""
     playlist = yt.channels().list(part="contentDetails", mine=True).execute()[
         "items"][0]["contentDetails"]["relatedPlaylists"]["uploads"]
-    token = None
-    while True:
-        page = yt.playlistItems().list(part="contentDetails", playlistId=playlist,
-                                       maxResults=50, pageToken=token).execute()
-        ids = [i["contentDetails"]["videoId"] for i in page.get("items", [])]
-        if ids:
-            yield from yt.videos().list(
-                part="snippet,liveStreamingDetails,status,contentDetails", id=",".join(ids)
-            ).execute().get("items", [])
-        token = page.get("nextPageToken")
-        if not token:
-            return
+    ids = set(known)
+    for _ in range(UPLOADS_PASSES):
+        ids |= playlist_video_ids(yt, playlist)
+    ids, videos = sorted(ids), []
+    for i in range(0, len(ids), 50):
+        videos += yt.videos().list(
+            part="snippet,liveStreamingDetails,status,contentDetails", id=",".join(ids[i:i + 50])
+        ).execute().get("items", [])
+    return sorted(videos, key=lambda v: v["snippet"]["publishedAt"], reverse=True)
+
+
+def listed_ids():
+    """The videos on the lists as they are now."""
+    ids = set()
+    for name in ("SONG_LIST_PATH", "SERMON_LIST_PATH", "SERVICE_LIST_PATH"):
+        path = os.environ.get(name)
+        if path and os.path.exists(path):
+            with open(path, encoding="utf-8") as f:
+                ids.update(v["id"] for videos in json.load(f).values() for v in videos)
+    return ids
 
 
 def playlist_video_ids(yt, playlist):
@@ -225,7 +237,7 @@ def main():
 
     sermon_ids = playlist_video_ids(yt, SERMON_PLAYLIST_ID)
     services, uploads, sermons = defaultdict(list), [], []
-    for v in list_videos(yt):
+    for v in list_videos(yt, sermon_ids | listed_ids()):
         is_sermon = v["id"] in sermon_ids or SERMON_TITLE.search(v["snippet"]["title"])
         if v["status"]["privacyStatus"] != "public":
             if is_sermon:
