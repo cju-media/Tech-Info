@@ -1,43 +1,43 @@
 {
-  "issue_fingerprint": "5730520db6f396c74b4292d789da2016096dbf3f6837b7d1c0d56c0761680ee9",
-  "issue_title": "The Meetinghouse This Week - December 23rd, 2026",
-  "issue_url": "https://conta.cc/4mc4FQ1",
+  "issue_fingerprint": "79e540df3551d09ca33c5af53078aab9fb6900ab6c49a30bcf47ebc36db2c251",
+  "issue_title": "The Meetinghouse This Week - December 31st, 2026",
+  "issue_url": "https://conta.cc/3YctsJY",
   "items": [
     {
-      "blurb": "Support community members facing financial hardship with a gift to the Deacons Fund.",
-      "date": "",
-      "title": "Emergency Assistance Fund",
-      "when": ""
-    },
-    {
-      "blurb": "Volunteer to water once a week or host the Garden Table during Coffee Hour.",
-      "date": "",
-      "title": "Garden Volunteers Needed",
-      "when": ""
-    },
-    {
-      "blurb": "Register your children and youth for the 2026-2027 program.",
-      "date": "",
-      "title": "First Kids & Youth Registration",
-      "when": ""
-    },
-    {
-      "blurb": "Help harvest fresh produce from our urban farm to share with local neighbors.",
+      "blurb": "Help harvest fresh produce from our urban farm for local neighbors.",
       "date": "2027-01-17",
       "title": "Harvesting Sundays",
       "when": "1st & 3rd Sundays | 8:30am"
     },
     {
-      "blurb": "Explore our Community Gardens and Urban Farm on a guided tour.",
+      "blurb": "Explore our campus community gardens and urban farm after worship.",
       "date": "2027-01-17",
       "title": "Tour the Gardens & Farm",
       "when": "3rd Sunday of Month | 12:30pm"
     },
     {
-      "blurb": "Join a six-week writing and storytelling workshop led by Russell Alexander-Orozco.",
+      "blurb": "Help support local families with fresh groceries and essential items.",
+      "date": "2027-01-17",
+      "title": "Food@First Pantry",
+      "when": "1st & 3rd Sundays"
+    },
+    {
+      "blurb": "Join a six-week writing workshop open to storytellers of all levels.",
       "date": "2027-01-18",
       "title": "Storytelling Workshop",
       "when": "Mondays | 7pm - 9pm"
+    },
+    {
+      "blurb": "Help water plants weekly or host the Garden Table during Coffee Hour.",
+      "date": "",
+      "title": "Garden Volunteers Needed",
+      "when": ""
+    },
+    {
+      "blurb": "Provide financial assistance to community members facing urgent needs.",
+      "date": "",
+      "title": "Emergency Assistance Fund",
+      "when": ""
     }
   ],
   "published": {
@@ -54,16 +54,16 @@
         "when": "3rd Sunday of Month | 12:30pm"
       },
       {
+        "date": "2027-01-17",
+        "title": "Food@First Pantry",
+        "when": "1st & 3rd Sundays"
+      },
+      {
         "date": "2027-01-18",
         "title": "Storytelling Workshop",
         "when": "Mondays | 7pm - 9pm"
-      },
-      {
-        "date": "",
-        "title": "Emergency Assistance Fund",
-        "when": ""
       }
     ],
-    "md5": "019393675870c59a3b6f59c4fbadf33c"
+    "md5": "9e0c6fb8e19f6a7506b46a22d5f8be7c"
   }
 }
