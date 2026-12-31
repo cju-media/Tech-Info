@@ -1,10 +1,10 @@
 {
   "2027-01-03": {
     "path": "service-scripts/2027-01-03.pdf",
-    "modifiedTime": "2026-12-28T17:40:33.155Z",
+    "modifiedTime": "2026-12-31T20:04:46.618Z",
     "isCommunion": false,
-    "coffeeHourRoom": null,
-    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV2: Rev. Michael Lehman\nLAV3: Lisa Domke",
+    "coffeeHourRoom": "Barnum downstairs",
+    "speakerInfo": "<strong>Speakers - 2 Lavs total</strong>\nLAV1: Lisa Domke\nLAV2: Rev. Michael Lehman",
     "speakerRulesVersion": 3
   },
   "2027-02-07": {
