@@ -45,12 +45,12 @@
       "title": "This Little Light of Mine"
     },
     {
-      "id": "CuYVrK6k5Y8",
-      "title": "Iona Hallelujah"
-    },
-    {
       "id": "fH6R1pYh69k",
       "title": "Art Thou Troubled"
+    },
+    {
+      "id": "CuYVrK6k5Y8",
+      "title": "Iona Hallelujah"
     }
   ],
   "9-27-26": [
@@ -159,6 +159,12 @@
       "title": "The Innocence"
     }
   ],
+  "8-17-25": [
+    {
+      "id": "8ztk-cYxx2A",
+      "title": "Don't Let The Sun Go Down On Me"
+    }
+  ],
   "8-3-25": [
     {
       "id": "07Hw2th7Xxk",
@@ -169,12 +175,6 @@
     {
       "id": "UbaCjjj2jv0",
       "title": "More Waters Rising"
-    }
-  ],
-  "8-17-25": [
-    {
-      "id": "8ztk-cYxx2A",
-      "title": "Don't Let The Sun Go Down On Me"
     }
   ]
 }
