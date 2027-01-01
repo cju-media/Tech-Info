@@ -46,5 +46,13 @@
     "coffeeHourRoom": null,
     "speakerInfo": "<strong>Speakers - 3 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: CTP\nLAV3: Lisa",
     "speakerRulesVersion": 3
+  },
+  "2027-09-06": {
+    "path": "service-scripts/2027-09-06.pdf",
+    "modifiedTime": "2026-11-16T17:33:17.026Z",
+    "isCommunion": false,
+    "coffeeHourRoom": null,
+    "speakerInfo": "<strong>Speakers - 18 Lavs total</strong>\nLAV1: Rev. Laura Vail Fregin\nLAV2: Rev. Michael Lehman\nLAV3: Betsy Sullenger\nLAV4: Dr. Jay Prewitt Cruz\nLAV5: Ayur Barduev\nLAV6: Scott\nLAV7: Molly\nLAV8: Kion\nLAV9: Ianthe\nLAV10: Sarah Fuhrmeister\nLAV11: Brittany Skiles\nLAV12: Lance Skiles\nLAV13: Emily Kang\nLAV14: Gavin Gregorio\nLAV15: Sharon Duncan\nLAV16: Cynthia Siadat\nLAV17: Claire Kelly\nLAV18: Gabriella Walls",
+    "speakerRulesVersion": 3
   }
 }
