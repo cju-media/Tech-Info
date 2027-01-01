@@ -28,22 +28,39 @@ LIVE = datetime(2027, 1, 3, 18, 26, 0, tzinfo=timezone.utc)
 TIMINGS = '00:00 Announcements\n2:00 Organ Prelude\n10:00 Sermon - The Door - Rev. X\n20:00 Offering'
 
 
-def service(started=(), parts=((3600, None),)):
+def service(started=(), parts=((3600, None),), timecodes=()):
+    timecodes = list(timecodes) + [None] * len(parts)
     return {'date': '2027-01-03', 'name': NAME, 'started': list(started), 'folder': '/x',
-            'parts': [{'file': f'part-{i:02d}.m4a', 'duration': d, 'created': c} for i, (d, c) in enumerate(parts, 1)]}
+            'parts': [{'file': f'part-{i:02d}.m4a', 'duration': d, 'created': c,
+                       'timecode': timecodes[i - 1]} for i, (d, c) in enumerate(parts, 1)]}
 
 
 class OffsetTests(unittest.TestCase):
     def test_from_the_recorders_clock(self):
         early = service(['2027-01-03T18:25:00+00:00'], ((60, '2011-01-01T00:00:00.000000Z'),))
-        self.assertEqual(nas.offset_seconds(early, LIVE), 53)
-        self.assertEqual(nas.offset_seconds(service(['2027-01-03T18:30:00+00:00']), LIVE), -247)
+        self.assertEqual(nas.offset_seconds(early, LIVE), 56.3)
+        self.assertEqual(nas.offset_seconds(service(['2027-01-03T18:30:00+00:00']), LIVE), -243.7)
 
     def test_started_by_hand_uses_the_atems_clock_if_it_is_set_right(self):
-        self.assertEqual(nas.offset_seconds(service(parts=((60, '2027-01-03T18:20:00.000000Z'),)), LIVE), 353)
+        self.assertEqual(nas.offset_seconds(service(parts=((60, '2027-01-03T18:20:00.000000Z'),)), LIVE), 356.3)
         for bad in ('2027-01-03T10:20:00.000000Z', '2011-01-01T00:00:00Z', None):
             with self.subTest(bad), self.assertRaises(nas.Unusable):
                 nas.offset_seconds(service(parts=((60, bad),)), LIVE)
+
+    def test_the_timecode_comes_first_unless_the_recorder_disagrees(self):
+        # Christmas Eve 2026, 8 PM: as measured on the real files.
+        live = datetime(2026, 12, 25, 3, 25, 21, tzinfo=timezone.utc)
+        parts = ((6282.0, '2026-12-25T03:21:22Z'), (1293.52, '2026-12-25T05:06:06Z'))
+        codes = ['2026-12-25T03:21:24.433333+00:00', '2026-12-25T05:06:06.433333+00:00']
+        self.assertAlmostEqual(nas.offset_seconds(service(parts=parts, timecodes=codes), live), 234.47, places=1)
+        nas.check_unbroken(service(parts=parts, timecodes=codes))
+        self.assertAlmostEqual(nas.offset_seconds(service(['2026-12-25T03:31:21+00:00'], parts, codes), live), -363.7)
+        self.assertAlmostEqual(
+            nas.offset_seconds(service(parts=parts, timecodes=['2026-12-25T11:21:24+00:00']), live), 235.3)
+
+    def test_parts_across_midnight(self):
+        codes = ['2026-12-25T06:25:19+00:00', '2026-12-24T08:10:01+00:00']
+        nas.check_unbroken(service(parts=((6282, None), (1179, None)), timecodes=codes))
 
     def test_stream_start_unknown(self):
         with self.assertRaises(nas.Unusable):
@@ -121,6 +138,17 @@ class FetchTests(unittest.TestCase):
         self.assertEqual(fetch.parts_of(NAME, []), [])
         with self.assertRaises(RuntimeError):
             fetch.parts_of(NAME, [NAME + ' 02.mp4'])
+
+    def test_timecode(self):
+        with mock.patch.dict(os.environ, {'TZ': 'America/Los_Angeles'}):
+            time.tzset()
+            try:
+                self.assertEqual(fetch.timecode_time('2026-12-24', '19:21:24:30', '60/1'), '2026-12-25T03:21:24.500000+00:00')
+                for bad in (None, '', '99:00:00:00', 'x'):
+                    self.assertIsNone(fetch.timecode_time('2026-12-24', bad, '60/1'))
+            finally:
+                os.environ.pop('TZ')
+                time.tzset()
 
     def test_last_sunday(self):
         for today in ('2027-01-03', '2027-01-04', '2027-01-09'):
@@ -231,7 +259,7 @@ class WholePathTests(unittest.TestCase):
                             os.path.join(cls.nas, f'{NAME} 0{number}.mp4')], check=True)
 
         cls.sounds = os.path.join(cls.tmp.name, 'sounds')
-        started = (LIVE - timedelta(seconds=67)).isoformat()      # so the offset by the clocks is 60
+        started = (LIVE - timedelta(seconds=63.7)).isoformat()      # so the offset by the clocks is 60
         with mock.patch.object(fetch, 'archive_folder', return_value=(cls.nas, os.listdir(cls.nas))), \
                 mock.patch.object(fetch, 'started_times', return_value=[started]):
             fetch.fetch('2027-01-03', cls.sounds, '/none', '/none')
