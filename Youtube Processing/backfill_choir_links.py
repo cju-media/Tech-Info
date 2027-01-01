@@ -12,7 +12,8 @@ How the service is found:
   2. the piece's title in the OW PDF or service description of exactly one
      service in the weeks before the upload.
 Anything less certain is listed as REVIEW and never written. Settle those in
-choir_link_overrides.json: {"<video id>": "2026-11-01"} or "skip". The sermons
+choir_link_overrides.json: {"<video id>": "2026-11-01"} or "skip", or the
+OW's own key ("12-24-26-8pm") on a day with several services. The sermons
 from before 8-2-26, whose descriptions don't link their OW, are listed there too.
 
 Env:
@@ -149,6 +150,21 @@ def program_url(stream, d, ow_index):
     return owl.ow_url(d) if owl.ow_slug(d) in ow_index else None
 
 
+def pick_streams(streams, d, ow_index, title, slug=None):
+    """Narrow a day's streams to one service: the one whose OW is `slug`, or
+    else the only one whose description (with its chapters) names the piece."""
+    if len(streams) < 2:
+        return streams
+    if slug:
+        found = [s for s in streams
+                 if (program_url(s, d, ow_index) or "").endswith("/" + slug)]
+    else:
+        piece = piece_title(title)
+        found = [s for s in streams if len(piece) >= 5 and contains(
+            norm(s["snippet"]["title"] + "\n" + s["snippet"]["description"]), piece)]
+    return found if len(found) == 1 else streams
+
+
 def slug_date(slug):
     m = re.match(r"(\d{1,2})-(\d{1,2})-(\d{2})(?:-|$)", slug)
     return date(2000 + int(m[3]), int(m[1]), int(m[2])) if m else None
@@ -276,16 +292,20 @@ def main():
         if override == "skip":
             row.update(status="skipped", reason="override", candidates=[])
             continue
+        slug = override if override and slug_date(override) else None
+        if slug:
+            override = str(slug_date(slug))
         d, reason, candidates = find_service_date(
             snip["title"], snip["description"], published, services, texts, override)
         row.update(reason=reason, candidates=[str(c) for c in candidates])
         if d is None:
             row["status"] = "REVIEW" if candidates else "no match"
             continue
-        if len(services[d]) > 1:
+        streams = pick_streams(services[d], d, ow_index, snip["title"], slug)
+        if len(streams) > 1:
             row.update(status="REVIEW", reason="several streams that day")
             continue
-        stream = services[d][0]
+        stream = streams[0]
         url = program_url(stream, d, ow_index)
         row.update(service=stream["id"], service_title=stream["snippet"]["title"], program=url)
         if not url:
