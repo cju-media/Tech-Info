@@ -357,6 +357,19 @@ listening, or one that is still in doubt, is uploaded as **private** with a text
 If Gemini can't be reached, the timestamps are used and the text says it wasn't checked.
 The sermon backlog uses the same check.
 
+**Where the sound comes from.** First a recording someone uploaded for that Sunday (below), then the
+sanctuary ATEM's own recording from the NAS, and only then YouTube.
+- Mondays at 7:30am `fetch_nas_service.py` copies the sound from
+  `NAS Nightly Upload/Sunday Service Archive` to `~/Movies/Sunday Service Sound` on Studio Mini (the last
+  4 services are kept). It has its own timer there, `org.fccla.nas-service-sound`, because macOS asks for
+  permission again whenever the GitHub runner updates, and a job can't answer.
+- The timestamps count from the start of the YouTube video, and the recording starts at another moment each
+  week. `nas_recording.py` moves them by the difference between the two start times. That can be some seconds
+  off, so Gemini then listens for the preacher's first and last words and the cut is moved there, if they are
+  within a minute of the timestamps. Further off, or if it can't listen, the video is private with a text.
+  The times on YouTube and the website are never changed.
+- If the recording is missing, silent, interrupted or doesn't cover the sermon, YouTube is used and the text says why.
+
 **When YouTube refuses the audio download** (a sign-in check or a 403), the text
 says the stream needs uploading and links to it in YouTube Studio and to the
 upload dashboard's **Sermon Recording** zone, already set to that service.
