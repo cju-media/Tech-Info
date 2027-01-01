@@ -27,6 +27,11 @@
       "source": "https://files.constantcontact.com/fc7c4b5b001/f7bda46b-dc5a-4554-ac09-2db99ed70c46.jpg?rdr=true",
       "subcategory": "Music Sunday"
     },
+    "01ec92aaa5f2eb2b1a96341a2ea62fd3591897c59fe36c5df70bb36e589439dd": {
+      "issue": "https://conta.cc/3YctsJY",
+      "keep": false,
+      "source": "https://files.constantcontact.com/fc7c4b5b001/58476cc4-8adc-47d2-9ba7-b3f301a89e0b.png?rdr=true"
+    },
     "0215fdb8b453f3fcf1902a16e6b6041d6b6cb637ea8563ff83e0123ecf479bfd": {
       "issue": "https://conta.cc/4utjBtC",
       "keep": false,
@@ -1597,6 +1602,11 @@
       "keep": false,
       "source": "https://files.constantcontact.com/fc7c4b5b001/62bdf25d-27d8-49b2-ae50-a2a020136a0a.png?rdr=true"
     },
+    "9c4e29149210fc689250cf1c445f09d6a117ccd4bf9f221f09b252b2197a15d9": {
+      "issue": "https://conta.cc/3YctsJY",
+      "keep": false,
+      "source": "https://files.constantcontact.com/fc7c4b5b001/6c141acd-d38b-44b1-9e5d-62248110a512.png?rdr=true"
+    },
     "9f7805b9f236ab3f70f8538aaa9fc53afde4e4e36b9effdf492df1dbb8f60847": {
       "category": "First Kids Firsts",
       "drive_id": "1RexETEEuy85Ppamnym8tg4GTf23gBfH6",
@@ -2562,6 +2572,11 @@
       "source": "https://files.constantcontact.com/fc7c4b5b001/3fc0932d-4b74-44d0-8915-742f46130fa3.jpg?rdr=true",
       "subcategory": "Reggae Sunday"
     },
+    "f74814ea5a7b972f34791df36106d92a9ea46f3639d553834742c4eb1b9b3595": {
+      "issue": "https://conta.cc/3YctsJY",
+      "keep": false,
+      "source": "https://files.constantcontact.com/fc7c4b5b001/d0fc78dd-eaf6-4812-81d9-dabad47608ae.png?rdr=true"
+    },
     "f74a3ef12bb21c0ca67f09bb0ee6482715ad50e9bda03f6fd6ef60fdaba8594b": {
       "issue": "https://conta.cc/4yozfsS",
       "keep": false,
@@ -2653,6 +2668,11 @@
       "date": "2026-12-03",
       "kept": 6,
       "title": "The Meetinghouse This Week - December 3rd, 2026"
+    },
+    "https://conta.cc/3YctsJY": {
+      "date": "2026-12-31",
+      "kept": 0,
+      "title": "The Meetinghouse This Week - December 31st, 2026"
     },
     "https://conta.cc/4611txD": {
       "date": "2026-08-06",
