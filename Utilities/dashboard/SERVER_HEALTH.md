@@ -17,10 +17,14 @@ their status on the dashboard, with an email when one goes down.
    result to a secret **Gist** (`server-status.json`), and emails on an
    up&rarr;down or down&rarr;up transition (after 2 consecutive failed polls, to
    avoid flapping). State is kept in `server_status_state.json`.
-2. **`server_health_watchdog.yml`** (GitHub-hosted, every 30 min) runs
+2. **`server_health_watchdog.yml`** (GitHub-hosted) runs
    `check_health_freshness.py`, which reads the Gist and emails once if the
-   poller hasn't reported for &gt;40 min &mdash; this is how a fully-down Studio
-   Mini gets caught, since workflow #1 can't run then. State: `health_watchdog_state.json`.
+   poller hasn't reported for &gt;40 min, and once when it is back. This is the
+   alert for the whole church being offline. Balcony Mini and Shatto Mini text
+   Cameron when a single Mac or Pi goes down, but not when the power or internet
+   is out: this email without a text means the church is offline. It is scheduled
+   every 30 min, but GitHub really runs it only 2 to 5 times a day, so the email
+   can be hours late. State: `health_watchdog_state.json`.
 3. **`index.html`** (the dashboard hub) fetches the Gist (URL from
    `server-health-config.json`) on each status refresh and uses it as the real
    status for the QR / OSC / Content Display / Vertical Stream cards &mdash;
