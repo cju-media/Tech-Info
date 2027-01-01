@@ -12,6 +12,8 @@ and ffmpeg.
 
     python3 fetch_nas_service.py               the last Sunday (today, if it is Sunday)
     python3 fetch_nas_service.py 2027-01-03    that service
+
+NAS_SERVICE_FOLDER and NAS_RECORDING_NAME in the environment try it on another recording.
 """
 import datetime
 import json
@@ -23,12 +25,12 @@ import sys
 import time
 
 NAS_MOUNTS = ('/Volumes/Public', '/Volumes/Public-1')  # macOS can add -1 after a dropout
-NAS_FOLDER = 'NAS Nightly Upload/Sunday Service Archive'
+NAS_FOLDER = os.environ.get('NAS_SERVICE_FOLDER', 'NAS Nightly Upload/Sunday Service Archive')
 OUT_DIR = os.path.expanduser('~/Movies/Sunday Service Sound')
 # Written by the recorder on this Mac: the recordings' names, and when each one started.
 RECORDER_STATE = os.path.expanduser('~/sunday-recorder/state.json')
 RECORDER_LOG = os.path.expanduser('~/Library/Logs/fccla-sunday-recorder.log')
-RECORDING_NAME = 'SUNDAY SERVICE - {date}'
+RECORDING_NAME = os.environ.get('NAS_RECORDING_NAME', 'SUNDAY SERVICE - {date}')
 
 KEEP_SERVICES = 4
 LIST_TIMEOUT_SECONDS = 120
@@ -103,11 +105,35 @@ def started_times(name, date, log_path):
     return found
 
 
-def describe(path):
-    """{'duration', 'created'} of one part. created is the ATEM's own clock, or None."""
-    form = json.loads(run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration:format_tags=creation_time',
-                           '-of', 'json', path], LIST_TIMEOUT_SECONDS))['format']
-    return {'duration': float(form['duration']), 'created': (form.get('tags') or {}).get('creation_time')}
+def timecode_time(date, timecode, rate):
+    """A recording's first timecode (the local time of day, hours:minutes:seconds:frames) as
+    a UTC time on that date, or None."""
+    match = re.fullmatch(r'(\d\d):(\d\d):(\d\d)[:;.](\d\d+)', timecode or '')
+    if not match:
+        return None
+    hours, minutes, seconds, frames = map(int, match.groups())
+    top, _, bottom = (rate or '').partition('/')
+    fps = float(top or 0) / float(bottom or 1) if float(bottom or 1) else 0
+    try:
+        local = datetime.datetime.fromisoformat(date).replace(hour=hours, minute=minutes, second=seconds)
+    except ValueError:
+        return None
+    local += datetime.timedelta(seconds=min(frames / fps, 1) if fps else 0)
+    return local.astimezone(datetime.timezone.utc).isoformat()
+
+
+def describe(path, date=None):
+    """{'duration', 'created', 'timecode'} of one part. Both times are the ATEM's own clock, or
+    None; the timecode is the exact one."""
+    facts = json.loads(run(['ffprobe', '-v', 'error', '-show_entries',
+                            'format=duration:format_tags=creation_time:stream=codec_type,r_frame_rate:stream_tags=timecode',
+                            '-of', 'json', path], LIST_TIMEOUT_SECONDS))
+    streams = facts.get('streams', [])
+    timecode = next((s['tags']['timecode'] for s in streams if 'timecode' in (s.get('tags') or {})), None)
+    rate = next((s.get('r_frame_rate') for s in streams if s.get('codec_type') == 'video'), None)
+    return {'duration': float(facts['format']['duration']),
+            'created': (facts['format'].get('tags') or {}).get('creation_time'),
+            'timecode': timecode_time(date, timecode, rate) if date else None}
 
 
 def fetch(date, out_dir=OUT_DIR, state_path=RECORDER_STATE, log_path=RECORDER_LOG):
@@ -128,7 +154,7 @@ def fetch(date, out_dir=OUT_DIR, state_path=RECORDER_STATE, log_path=RECORDER_LO
     for number, part in enumerate(found[name], 1):
         source, sound = os.path.join(folder, part), f'part-{number:02d}.m4a'
         began = time.time()
-        facts = describe(source)
+        facts = describe(source, date)
         run(['ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-i', source, '-map', '0:a:0', '-c', 'copy',
              os.path.join(work, sound)], COPY_TIMEOUT_SECONDS)
         copied = describe(os.path.join(work, sound))['duration']

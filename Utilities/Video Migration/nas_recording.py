@@ -15,10 +15,15 @@ import sermon_audio
 
 SOUND_DIR = os.path.expanduser('~/Movies/Sunday Service Sound')
 
-# A moment shows up in the YouTube video this long after the clock says it should; the
-# timestamp server adds the same 7 seconds (timingOffsetSeconds in osc_server.js).
-STREAM_LAG_SECONDS = 7
-# How far off the moved timestamps may be before the result counts as doubtful.
+# A moment shows up in the YouTube video this long after the clocks say it should, measured
+# on seven services from Nov 2025 to Jun 2026 by matching the sound of both. By the timecode
+# it was 2.1 each time; by the file's creation time 2.8 to 4.5.
+TIMECODE_LAG_SECONDS = 2.1
+OTHER_LAG_SECONDS = 3.7
+# The timecode isn't believed if the recorder's log puts the start this much elsewhere.
+CLOCKS_AGREE_SECONDS = 30
+# The stream can drop out for some seconds (4.8 on Jan 18, 2026), which moves everything after
+# it. How far off the moved timestamps may be before the result counts as doubtful.
 SLACK_SECONDS = 60
 # The ATEM's own clock is only believed if it puts the two starts this close together.
 MAX_START_DIFFERENCE_SECONDS = 45 * 60
@@ -49,8 +54,11 @@ def check_unbroken(service):
     if len(service['started']) > 1:
         raise Unusable('the recording was stopped and started again')
     for before, after in zip(service['parts'], service['parts'][1:]):
-        if before['created'] and after['created']:
-            gap = (_when(after['created']) - _when(before['created'])).total_seconds() - before['duration']
+        clock = 'timecode' if before.get('timecode') and after.get('timecode') else 'created'
+        if before[clock] and after[clock]:
+            gap = (_when(after[clock]) - _when(before[clock])).total_seconds() - before['duration']
+            if clock == 'timecode' and gap < -12 * 3600:  # past midnight
+                gap += 24 * 3600
             if gap > MAX_PART_GAP_SECONDS:
                 raise Unusable(f'the recording has a gap of {gap:.0f} seconds')
 
@@ -91,17 +99,23 @@ def offset_seconds(service, stream_start):
     Raises Unusable if neither clock says."""
     if stream_start is None:
         raise Unusable("YouTube didn't say when the stream started")
-    if service['started']:
-        started, clock = _when(service['started'][0]), 'the recorder'
-    elif service['parts'][0]['created']:
-        started, clock = _when(service['parts'][0]['created']), 'the ATEM'
+    first = service['parts'][0]
+    logged = _when(service['started'][0]) if service['started'] else None
+    timecode = _when(first['timecode']) if first.get('timecode') else None
+    if timecode and abs(((logged or stream_start) - timecode).total_seconds()) <= (
+            CLOCKS_AGREE_SECONDS if logged else MAX_START_DIFFERENCE_SECONDS):
+        started, clock, lag = timecode, "the recording's timecode", TIMECODE_LAG_SECONDS
+    elif logged:
+        started, clock, lag = logged, 'the recorder', OTHER_LAG_SECONDS
+    elif first['created']:
+        started, clock, lag = _when(first['created']), 'the ATEM', OTHER_LAG_SECONDS
     else:
         raise Unusable('nothing says when the recording started')
-    offset = (stream_start - started).total_seconds() - STREAM_LAG_SECONDS
+    offset = (stream_start - started).total_seconds() - lag
     if abs(offset) > MAX_START_DIFFERENCE_SECONDS:
-        raise Unusable(f'by the clock of {clock} it started {abs(offset) / 60:.0f} minutes from the stream')
-    print(f"The recording started {abs(offset):.0f}s {'before' if offset >= 0 else 'after'} the YouTube video, "
-          f"by the clock of {clock}.")
+        raise Unusable(f'by {clock} it started {abs(offset) / 60:.0f} minutes from the stream')
+    print(f"The recording started {abs(offset):.1f}s {'before' if offset >= 0 else 'after'} the YouTube video, "
+          f"by {clock}.")
     return offset
 
 
