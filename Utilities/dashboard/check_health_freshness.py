@@ -5,7 +5,12 @@ Cloud-side watchdog for the server health monitor.
 check_server_health.py runs on the Studio Mini runner, so if that whole machine
 is down it cannot tell anyone. This script runs on a GitHub-hosted runner
 (.github/workflows/server_health_watchdog.yml), reads the published Gist, and
-emails once if the poller has stopped reporting.
+emails once if the poller has stopped reporting, and once when it is back.
+
+It is also the alert for the whole church being offline. Balcony Mini and Shatto
+Mini text Cameron themselves when a single machine goes down, but they can't if
+the power or internet is out. So: a text and this email = only Studio Mini is
+down. This email and no text = the church is offline.
 
 Standard library only.
 
@@ -24,6 +29,7 @@ import sys
 import urllib.error
 import urllib.request
 from datetime import datetime, timezone
+from zoneinfo import ZoneInfo
 from email.message import EmailMessage
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
@@ -45,6 +51,17 @@ DRY_RUN = os.environ.get("DRY_RUN") == "1"
 
 def now_utc():
     return datetime.now(timezone.utc)
+
+
+def local(dt):
+    """'Tue Dec 29, 8:34 AM', in church time."""
+    dt = dt.astimezone(ZoneInfo("America/Los_Angeles"))
+    return f"{dt:%a %b} {dt.day}, {dt:%I:%M %p}".replace(", 0", ", ")
+
+
+def length(start, end):
+    minutes = max(1, round((end - start).total_seconds() / 60))
+    return f"{minutes} min" if minutes < 60 else f"{minutes // 60} h {minutes % 60} min"
 
 
 def load_json(path, default):
@@ -95,15 +112,17 @@ def send_email(subject, body):
     if DRY_RUN or not creds["email"] or not creds["password"]:
         print(f"[DRY RUN / no SMTP creds] Would email Cameron\n"
               f"Subject: {subject}\n{body}\n")
-        return
+        return DRY_RUN
     try:
         with smtplib.SMTP(creds["server"], creds["port"]) as s:
             s.starttls()
             s.login(creds["email"], creds["password"])
             s.send_message(msg)
         print(f"Sent watchdog email to Cameron: {subject}")
+        return True
     except Exception as e:
         print(f"ERROR: failed to send watchdog email: {type(e).__name__}")
+        return False
 
 
 def gist_raw_url():
@@ -138,6 +157,8 @@ def main():
     ever_initialized = bool(state.get("last_ok"))
 
     problem = None
+    ran_at = None
+    sent = True
     try:
         gist = fetch_gist()
         ran_at = parse_iso(gist.get("poller_ran_at"))
@@ -173,30 +194,45 @@ def main():
         problem = f"Could not read the status Gist: {e}"
 
     if problem:
-        if not was_offline:
-            send_email(
-                "⚠️ Server monitoring is OFFLINE",
-                f"{problem}\n\n"
-                f"The Studio Mini runner that polls the media servers is not "
-                f"reporting, so QR / OSC / Vertical Stream / Content Display "
-                f"status is currently unknown. This usually means the Studio "
-                f"Mini itself is off, asleep, or offline.\n\n"
-                f"Checked at {now_utc().replace(microsecond=0).isoformat()} UTC.\n",
-            )
+        # An earlier "can't check" email doesn't cover finding out that the church is quiet.
+        if not was_offline or (state.get("unreadable") and ran_at):
+            if ran_at:
+                sent = send_email(
+                    f"🔴 Church may be offline since {local(ran_at)}",
+                    f"Studio Mini last reported {local(ran_at)}, {length(ran_at, now_utc())} ago.\n\n"
+                    f"- If you got a text that Studio Mini is down, it is only that machine.\n"
+                    f"- If you got no text, the whole church has probably lost power or "
+                    f"internet, because Balcony Mini and Shatto Mini can't text you either.\n\n"
+                    f"You'll get another email once Studio Mini reports again. GitHub runs this "
+                    f"check only a few times a day, so both emails can be hours late.\n",
+                )
+            else:
+                sent = send_email(
+                    "⚠️ Can't check whether the church is online",
+                    f"{problem}\n\nThis may be a problem at GitHub rather than at the church.\n",
+                )
         else:
             print("Still offline; alert already sent.")
-        new_state = {"offline": True, "since": state.get("since")
-                     or now_utc().replace(microsecond=0).isoformat()}
+        since = ran_at or parse_iso(state.get("since")) or now_utc()
+        new_state = {"offline": True, "since": since.replace(microsecond=0).isoformat()}
+        if not ran_at:
+            new_state["unreadable"] = state.get("unreadable", not was_offline)
     else:
         if was_offline:
-            send_email(
-                "✅ Server monitoring is back online",
-                "The health poller on the Studio Mini is reporting again.\n\n"
-                f"Recovered at {now_utc().replace(microsecond=0).isoformat()} UTC.\n",
+            since = parse_iso(state.get("since"))
+            sent = send_email(
+                "🟢 Church status can be checked again" if state.get("unreadable")
+                else "🟢 Church is back online",
+                f"Studio Mini is reporting again (last report {local(ran_at)})."
+                + (f"\n\nIt had been quiet since {local(since)}."
+                   if since and not state.get("unreadable") else "") + "\n",
             )
         new_state = {"offline": False, "last_ok":
                      now_utc().replace(microsecond=0).isoformat()}
 
+    if not sent:
+        # Leave the state alone, so the next run tries the email again.
+        sys.exit(1)
     if not DRY_RUN:
         with open(STATE_FILE, "w") as f:
             json.dump(new_state, f, indent=2)
