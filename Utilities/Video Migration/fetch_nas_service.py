@@ -4,6 +4,8 @@ where the Monday sermon video (migrate_videos.py) picks it up.
 It runs from its own timer (org.fccla.nas-service-sound, Mondays 7:30 AM), not inside the
 GitHub job: macOS asks once per program before it may read a network volume, and the GitHub
 runner is a new program after each of its updates, so its jobs could hang on that question.
+For the same reason ffmpeg, whose path changes with its version, never touches the NAS here:
+each part is first copied to this Mac with /bin/cp, and that copy is deleted again.
 If this finds nothing, the sermon video uses YouTube as before.
 
 It writes, per service, the sound of each part and a service.json (see describe) to
@@ -33,6 +35,7 @@ RECORDER_LOG = os.path.expanduser('~/Library/Logs/fccla-sunday-recorder.log')
 RECORDING_NAME = os.environ.get('NAS_RECORDING_NAME', 'SUNDAY SERVICE - {date}')
 
 KEEP_SERVICES = 4
+KEEP_FREE_BYTES = 20 * 10**9  # left free on this Mac while a part is copied
 LIST_TIMEOUT_SECONDS = 120
 COPY_TIMEOUT_SECONDS = 40 * 60
 FFMPEG_DIRS = '/usr/local/bin:/opt/homebrew/bin'  # launchd's PATH has neither
@@ -53,7 +56,7 @@ def run(cmd, timeout):
     except subprocess.TimeoutExpired:
         process.kill()
         raise RuntimeError(f'{os.path.basename(cmd[0])} took over {timeout} seconds; is macOS asking '
-                           'on the screen whether Python may read the NAS?')
+                           'on the screen for permission to read the NAS?')
     if process.returncode:
         raise RuntimeError(f"{os.path.basename(cmd[0])} failed: {(err.strip().splitlines() or ['?'])[-1]}")
     return out
@@ -150,13 +153,22 @@ def fetch(date, out_dir=OUT_DIR, state_path=RECORDER_STATE, log_path=RECORDER_LO
     target, work = os.path.join(out_dir, date), os.path.join(out_dir, date + '.partial')
     shutil.rmtree(work, ignore_errors=True)
     os.makedirs(work)
+    room, needed = shutil.disk_usage(work).free, max(
+        os.path.getsize(os.path.join(folder, part)) for part in found[name])
+    if room < needed + KEEP_FREE_BYTES:
+        raise RuntimeError(f'this Mac has only {room / 1e9:.0f} GB free, and a part is {needed / 1e9:.0f} GB')
     parts = []
     for number, part in enumerate(found[name], 1):
         source, sound = os.path.join(folder, part), f'part-{number:02d}.m4a'
         began = time.time()
-        facts = describe(source, date)
-        run(['ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-i', source, '-map', '0:a:0', '-c', 'copy',
+        local = os.path.join(work, 'recording.mp4')
+        run(['/bin/cp', source, local], COPY_TIMEOUT_SECONDS)
+        if os.path.getsize(local) != os.path.getsize(source):
+            raise RuntimeError(f'the copy of {part} is not complete')
+        facts = describe(local, date)
+        run(['ffmpeg', '-nostdin', '-y', '-loglevel', 'error', '-i', local, '-map', '0:a:0', '-c', 'copy',
              os.path.join(work, sound)], COPY_TIMEOUT_SECONDS)
+        os.remove(local)
         copied = describe(os.path.join(work, sound))['duration']
         if abs(copied - facts['duration']) > 2:
             raise RuntimeError(f"the sound of {part} is {copied:.0f}s long, not {facts['duration']:.0f}s")
@@ -185,11 +197,13 @@ def last_sunday(today):
 def main(args):
     date = args[0] if args else last_sunday(datetime.date.today())
     datetime.date.fromisoformat(date)
+    partial = os.path.join(OUT_DIR, date + '.partial')
     try:
         log(f'ready: {fetch(date)}')
         tidy()
     except (RuntimeError, OSError, ValueError, KeyError) as e:
         log(f'FAILED for {date}: {e}. The sermon video will use YouTube.')
+        shutil.rmtree(partial, ignore_errors=True)  # may hold many gigabytes
         return 1
     return 0
 

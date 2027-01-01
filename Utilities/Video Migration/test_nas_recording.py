@@ -178,6 +178,38 @@ class FetchTests(unittest.TestCase):
             fetch.run(['sleep', '30'], 0.3)
         self.assertLess(time.time() - began, 5)
 
+    def test_no_room_and_a_failure_leaves_nothing_behind(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            folder, out = os.path.join(tmp, 'nas'), os.path.join(tmp, 'out')
+            os.mkdir(folder)
+            open(os.path.join(folder, NAME + ' 01.mp4'), 'w').close()
+            with mock.patch.object(fetch, 'archive_folder', return_value=(folder, os.listdir(folder))), \
+                    mock.patch.object(fetch, 'OUT_DIR', out), \
+                    mock.patch.object(fetch.fetch, '__defaults__', (out, '/none', '/none')):
+                with mock.patch.object(fetch.shutil, 'disk_usage', return_value=mock.Mock(free=10**9)), \
+                        self.assertRaisesRegex(RuntimeError, 'GB free'):
+                    fetch.fetch('2027-01-03')
+                self.assertEqual(fetch.main(['2027-01-03']), 1)     # an empty file is no recording
+            self.assertEqual(os.listdir(out), [])
+
+    def test_only_the_system_copier_reads_the_nas(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with open(os.path.join(tmp, NAME + ' 01.mp4'), 'w') as f:
+                f.write('x')
+            ran = []
+
+            def run(cmd, timeout):
+                ran.append(cmd)
+                if cmd[0] == '/bin/cp':
+                    shutil.copy(cmd[1], cmd[2])
+                return json.dumps({'format': {'duration': '60'}})
+            with mock.patch.object(fetch, 'archive_folder', return_value=(tmp, os.listdir(tmp))), \
+                    mock.patch.object(fetch, 'KEEP_FREE_BYTES', 0), mock.patch.object(fetch, 'run', side_effect=run):
+                target = fetch.fetch('2027-01-03', os.path.join(tmp, 'out'), '/none', '/none')
+            nas_file = os.path.join(tmp, NAME + ' 01.mp4')
+            self.assertEqual([cmd[0] for cmd in ran if nas_file in cmd], ['/bin/cp'])
+            self.assertEqual(os.listdir(target), ['service.json'])
+
     def test_tidy_keeps_the_newest(self):
         with tempfile.TemporaryDirectory() as tmp:
             for name in ('2027-01-03', '2027-01-10', '2027-01-17', 'Mine'):
@@ -260,7 +292,8 @@ class WholePathTests(unittest.TestCase):
 
         cls.sounds = os.path.join(cls.tmp.name, 'sounds')
         started = (LIVE - timedelta(seconds=63.7)).isoformat()      # so the offset by the clocks is 60
-        with mock.patch.object(fetch, 'archive_folder', return_value=(cls.nas, os.listdir(cls.nas))), \
+        with mock.patch.object(fetch, 'KEEP_FREE_BYTES', 0), \
+                mock.patch.object(fetch, 'archive_folder', return_value=(cls.nas, os.listdir(cls.nas))), \
                 mock.patch.object(fetch, 'started_times', return_value=[started]):
             fetch.fetch('2027-01-03', cls.sounds, '/none', '/none')
 
