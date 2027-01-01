@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Copies the sound of Sunday's ATEM recording from the NAS to this Mac, Mondays
+  at 7:30am, before the 9:00am sermon video needs it. Starts no workflow: see
+  fetch_nas_service.py for why it doesn't run inside the GitHub job.
+
+  Needs a copy of that script in ~/nas-service-sound. Install: see README.md.
+-->
+<plist version="1.0">
+<dict>
+    <key>Label</key>
+    <string>org.fccla.nas-service-sound</string>
+
+    <key>ProgramArguments</key>
+    <array>
+        <string>/usr/bin/python3</string>
+        <string>/Users/soundteam/nas-service-sound/fetch_nas_service.py</string>
+    </array>
+
+    <key>StartCalendarInterval</key>
+    <dict>
+        <key>Weekday</key><integer>1</integer>
+        <key>Hour</key><integer>7</integer>
+        <key>Minute</key><integer>30</integer>
+    </dict>
+
+    <key>RunAtLoad</key>
+    <false/>
+
+    <key>StandardOutPath</key>
+    <string>/Users/soundteam/Library/Logs/fccla-nas-service-sound.log</string>
+    <key>StandardErrorPath</key>
+    <string>/Users/soundteam/Library/Logs/fccla-nas-service-sound.log</string>
+</dict>
+</plist>

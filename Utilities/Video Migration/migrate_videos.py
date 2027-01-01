@@ -14,6 +14,7 @@ import subprocess
 import sys
 import tempfile
 
+import nas_recording
 import sermon_audio
 import sermon_playlist
 import sermon_recording
@@ -327,8 +328,9 @@ def build_sermon_video(service, folder_id, youtube_service, service_date, servic
     there is nothing to upload.
 
     The audio is the recording uploaded to the Sunday's Drive folder if there is
-    one, then the service saved from YouTube Studio on this Mac, otherwise downloaded
-    from YouTube. If YouTube refuses, the text asks for that upload."""
+    one, then the ATEM's recording from the NAS (nas_recording), then the service saved
+    from YouTube Studio on this Mac, otherwise downloaded from YouTube. If YouTube
+    refuses, the text asks for that upload."""
     def skip(missing, detail):
         msg = (f"Video migration: the {service_date_str} sermon upload was skipped - "
                f"{detail}. Fix that and re-run 'Video Migration'.")
@@ -354,8 +356,26 @@ def build_sermon_video(service, folder_id, youtube_service, service_date, servic
 
     work_dir = tempfile.mkdtemp()
     cookies_path = None
+    nas_problem = None
+    description = fetch_stream_description(youtube_service, stream_url)
+    within = sermon_in_another_item(service_date)
+    out_path = os.path.join('/tmp', f"sermon-{service_date_str}.mp4")
     try:
         recording = sermon_recording.find_recording(service, folder_id)
+        if not recording:
+            try:
+                audio_path, (nas_timings, nas_description) = nas_recording.prepare(
+                    service_date, youtube_service, stream_url, (timings_text, description), work_dir, within)
+                print("Using the ATEM's recording from the NAS. Cutting the sermon and rendering the video...")
+                sermon_audio.cut_sermon(nas_timings, audio_path, PODCAST_IMAGE, out_path,
+                                        description=nas_description, sermon_title=sermon_title,
+                                        within=within, slack=nas_recording.SLACK_SECONDS)
+                return out_path
+            except nas_recording.Unusable as e:
+                nas_problem = str(e)
+            except (ValueError, RuntimeError, subprocess.CalledProcessError) as e:
+                nas_problem = f"the sermon could not be cut from it ({e})"
+            print(f"The NAS recording wasn't used: {nas_problem}. Using YouTube's instead.")
         saved = os.path.join(SAVED_SERVICES_DIR, sermon_recording.video_id_of(stream_url) + '.mp4')
         if recording or os.path.exists(saved):
             if recording:
@@ -386,14 +406,16 @@ def build_sermon_video(service, folder_id, youtube_service, service_date, servic
             except (RuntimeError, subprocess.CalledProcessError) as e:
                 print(f"Download failed: {e}\n{getattr(e, 'stderr', '') or ''}")
                 notify_problem(service_date_str, sermon_recording.upload_needed_message(
-                    service_date_str, stream_url, sermon_recording.short_reason(e)))
+                    service_date_str, stream_url, sermon_recording.short_reason(e))
+                    + f"\n\n(The NAS recording wasn't used: {nas_problem}.)")
                 return None
-        out_path = os.path.join('/tmp', f"sermon-{service_date_str}.mp4")
         print("Cutting the sermon and rendering the video...")
         sermon_audio.cut_sermon(timings_text, audio_path, PODCAST_IMAGE, out_path,
-                                description=fetch_stream_description(youtube_service, stream_url),
+                                description=description,
                                 sermon_title=sermon_title,
-                                within=sermon_in_another_item(service_date))
+                                within=within)
+        if nas_problem:  # cut_sermon starts NOTES afresh
+            sermon_audio.NOTES.append(f"its sound came from YouTube, because the NAS recording wasn't used: {nas_problem}.")
         return out_path
     except (ValueError, RuntimeError, subprocess.CalledProcessError) as e:
         stderr = (getattr(e, 'stderr', '') or '').strip().splitlines()

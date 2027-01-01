@@ -85,6 +85,13 @@ START_EARLY_SECONDS = 30
 END_LATE_SECONDS = 30
 CLIPPED_SECONDS = 8
 SERMON_SHARE = 0.6
+
+# For a recording whose timestamps are only near the mark (see settle_edges): room left
+# around the words Gemini hears, and how early or late an edge may be before it is moved in.
+EDGE_PAD_SECONDS = 2
+EDGE_LOOSE_SECONDS = 15
+# An edge moved by more than this is mentioned in the text.
+MENTION_MOVE_SECONDS = 20
 GEMINI_BASE = 'https://generativelanguage.googleapis.com'
 
 _TIMING_LINE = re.compile(r'^\s*((?:\d+:)?\d{1,2}:\d{2})\s+(.*\S)\s*$')
@@ -524,19 +531,66 @@ def cut_problem(audio_path, start, end, sermon_title, api_key):
     return edge_problem(start, end, *heard)
 
 
-def confirm_cut(audio_path, start, end, sermon_title=''):
+def settle_start(audio_path, start, sermon_title, slack):
+    """start, moved to the preacher's first words if they are heard within slack of it."""
+    api_key = os.environ.get('GEMINI_API_KEY')
+    try:
+        first = ask_gemini_for_boundary(audio_path, start, probe_duration(audio_path),
+                                        START_PROMPT.format(hint=_hint(sermon_title)), api_key)
+    except (requests.RequestException, subprocess.CalledProcessError, ValueError, KeyError, IndexError) as e:
+        print(f"Could not settle the start by listening ({type(e).__name__}: {e}).")
+        return start
+    return max(first - EDGE_PAD_SECONDS, 0) if abs(first - start) <= slack else start
+
+
+def settle_edges(audio_path, start, end, sermon_title, slack):
+    """(start, end) moved to where the preacher is heard to start and stop, if both are within
+    slack of the timestamps. Otherwise unchanged, and confirm_cut decides what to do."""
+    api_key = os.environ.get('GEMINI_API_KEY')
+    if not api_key:
+        return start, end
+    hint, duration = _hint(sermon_title), probe_duration(audio_path)
+    try:
+        first = ask_gemini_for_boundary(audio_path, start, duration, START_PROMPT.format(hint=hint), api_key)
+        last = ask_gemini_for_boundary(audio_path, end, duration, END_PROMPT.format(hint=hint), api_key)
+    except (requests.RequestException, subprocess.CalledProcessError, ValueError, KeyError, IndexError) as e:
+        print(f"Could not settle the edges by listening ({type(e).__name__}: {e}).")
+        return start, end
+    print(f"Timestamps: {start:.0f}s-{end:.0f}s. The preacher is heard from {first:.0f}s to {last:.0f}s.")
+    if abs(first - start) > slack or abs(last - end) > slack:
+        return start, end
+    new_start, new_end = start, end
+    # Clipping a word is worse than a moment of quiet, so an edge that is only a little wide stays.
+    if first - EDGE_PAD_SECONDS < start or first - start > EDGE_LOOSE_SECONDS:
+        new_start = max(first - EDGE_PAD_SECONDS, 0)
+    if last + EDGE_PAD_SECONDS > end or end - last > EDGE_LOOSE_SECONDS:
+        new_end = min(last + EDGE_PAD_SECONDS, duration)
+    if (new_start, new_end) != (start, end):
+        print(f"Moved the cut to {new_start:.0f}s-{new_end:.0f}s.")
+    if abs(new_start - start) > MENTION_MOVE_SECONDS:
+        NOTES.append(f"its start was moved {abs(new_start - start):.0f}s "
+                     f"{'later' if new_start > start else 'earlier'} than the timestamps, to where the preacher begins.")
+    return new_start, new_end
+
+
+def confirm_cut(audio_path, start, end, sermon_title='', must_check=False):
     """(start, end, replaced): the timestamped cut if it is the sermon, otherwise the one
     found by listening to the whole service. Sets RESULT['private'] and adds to NOTES when
-    a person has to look at it."""
+    a person has to look at it. must_check makes it private if listening isn't possible."""
     api_key = os.environ.get('GEMINI_API_KEY')
     if not api_key:  # trim_after_speech has already said so in NOTES
         print("GEMINI_API_KEY not set; not checking the cut by listening.")
+        RESULT['private'] = RESULT['private'] or must_check
+        if must_check:
+            NOTES.append("it is PRIVATE: check where it starts and ends, then make it public in YouTube Studio.")
         return start, end, False
     try:
         problem = cut_problem(audio_path, start, end, sermon_title, api_key)
     except (requests.RequestException, subprocess.CalledProcessError, ValueError, KeyError, IndexError) as e:
         print(f"Could not check the cut by listening ({type(e).__name__}: {e}); keeping the timestamps.")
-        NOTES.append("it could not be checked by listening, so check that it is the sermon.")
+        RESULT['private'] = RESULT['private'] or must_check
+        NOTES.append("it could not be checked by listening, so check that it is the sermon."
+                     + (" It is PRIVATE until you make it public in YouTube Studio." if must_check else ""))
         return start, end, False
     if not problem:
         print("Listening agrees that the timestamped cut is the sermon.")
@@ -669,13 +723,16 @@ def find_end_within(audio_path, start, item_end, sermon_title):
     return end
 
 
-def find_cut(timings_text, audio_path, description='', sermon_title='', within=None):
+def find_cut(timings_text, audio_path, description='', sermon_title='', within=None, slack=0):
     """(start, end) of the sermon: from the timestamps if listening agrees with them,
     otherwise found by listening. Sets RESULT and NOTES. Raises ValueError if no source
     gives a plausible sermon.
 
     within (service_keys.read_sermon) says the sermon opens another item: it starts at
-    that item's timestamp, and its end is found by listening."""
+    that item's timestamp, and its end is found by listening.
+
+    slack: the timestamps may be this many seconds off, because the audio isn't the stream
+    they were made for (nas_recording). Both edges are then settled by listening."""
     NOTES.clear()
     RESULT.update(source=None, private=False)
     if within:
@@ -691,6 +748,8 @@ def find_cut(timings_text, audio_path, description='', sermon_title='', within=N
                      "then make it public in YouTube Studio.")
     elif within:
         RESULT['private'] = True
+        if slack:
+            start = settle_start(audio_path, start, sermon_title, slack)
         end = find_end_within(audio_path, start, end, sermon_title)
         NOTES.append(f"it is the first part of {within['starts_at']}, and its end was found by listening. "
                      "It is PRIVATE: check that it ends in the right place, "
@@ -699,17 +758,20 @@ def find_cut(timings_text, audio_path, description='', sermon_title='', within=N
     end = trim_after_speech(audio_path, start, end)
     end = trim_trailing_silence(audio_path, start, end)
     if RESULT['source'] != 'audio':
-        start, end, replaced = confirm_cut(audio_path, start, end, sermon_title)
+        if slack:
+            start, end = settle_edges(audio_path, start, end, sermon_title, slack)
+        start, end, replaced = confirm_cut(audio_path, start, end, sermon_title, must_check=bool(slack))
         if replaced:
             RESULT['source'] = 'audio'
             end = trim_trailing_silence(audio_path, start, end)
     return start, end
 
 
-def cut_sermon(timings_text, audio_path, image_path, out_path, description='', sermon_title='', within=None):
+def cut_sermon(timings_text, audio_path, image_path, out_path, description='', sermon_title='', within=None,
+               slack=0):
     """Find the sermon (see find_cut), cut it from audio_path, render to out_path.
 
     Raises ValueError if no source gives a plausible sermon.
     """
-    start, end = find_cut(timings_text, audio_path, description, sermon_title, within)
+    start, end = find_cut(timings_text, audio_path, description, sermon_title, within, slack)
     return render_sermon_video(audio_path, image_path, start, end, out_path)

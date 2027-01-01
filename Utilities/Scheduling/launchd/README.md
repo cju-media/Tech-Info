@@ -40,6 +40,12 @@ in Los Angeles year round. The cron entries had to list both `17:xx` and
 All of them call the same `dispatch_workflow.py`; they differ only in label,
 workflow name, log path and schedule.
 
+One is different: `org.fccla.nas-service-sound` (Mon 7:30am) starts no workflow. It runs
+`Utilities/Video Migration/fetch_nas_service.py`, which copies the sound of Sunday's recording
+from the NAS for the sermon video. Install: copy that script to `~/nas-service-sound/` on Studio
+Mini, then the plist as below. Try it with `launchctl start org.fccla.nas-service-sound`; its log is
+`~/Library/Logs/fccla-nas-service-sound.log`.
+
 ## Install from GitHub
 
 `install_launchd_agent.yml` (Actions → *Install launchd Agent (Studio Mini)*)
