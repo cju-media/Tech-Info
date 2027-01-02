@@ -1,0 +1,212 @@
+{
+ "check-failures": {
+  "workflow": "check_failures.yml",
+  "times": [
+   {
+    "Minute": 52
+   }
+  ]
+ },
+ "check-timestamps": {
+  "workflow": "check_timestamps.yml",
+  "times": [
+   {
+    "Hour": 6,
+    "Minute": 30
+   },
+   {
+    "Hour": 20,
+    "Minute": 0
+   }
+  ]
+ },
+ "events-card": {
+  "workflow": "generate_events_ad.yml",
+  "times": [
+   {
+    "Minute": 47
+   }
+  ]
+ },
+ "failure-digest": {
+  "workflow": "failure_digest.yml",
+  "times": [
+   {
+    "Hour": 7,
+    "Minute": 5
+   }
+  ]
+ },
+ "reminders": {
+  "workflow": "imessage_notifications.yml",
+  "times": [
+   {
+    "Hour": 7,
+    "Minute": 8
+   },
+   {
+    "Hour": 8,
+    "Minute": 38
+   },
+   {
+    "Hour": 10,
+    "Minute": 8
+   },
+   {
+    "Hour": 14,
+    "Minute": 8
+   },
+   {
+    "Hour": 15,
+    "Minute": 8
+   },
+   {
+    "Hour": 17,
+    "Minute": 8
+   },
+   {
+    "Hour": 20,
+    "Minute": 8
+   },
+   {
+    "Hour": 21,
+    "Minute": 38
+   }
+  ]
+ },
+ "rotation": {
+  "workflow": "renumber_rotation.yml",
+  "times": [
+   {
+    "Minute": 11
+   },
+   {
+    "Minute": 26
+   },
+   {
+    "Minute": 41
+   },
+   {
+    "Minute": 56
+   }
+  ]
+ },
+ "schedule-emails": {
+  "workflow": "schedule_notifications.yml",
+  "times": [
+   {
+    "Hour": 5,
+    "Minute": 21
+   },
+   {
+    "Hour": 7,
+    "Minute": 21
+   },
+   {
+    "Hour": 9,
+    "Minute": 21
+   },
+   {
+    "Hour": 12,
+    "Minute": 21
+   },
+   {
+    "Hour": 15,
+    "Minute": 21
+   },
+   {
+    "Hour": 18,
+    "Minute": 21
+   },
+   {
+    "Hour": 21,
+    "Minute": 21
+   }
+  ]
+ },
+ "sermon-video": {
+  "workflow": "video_migration.yml",
+  "times": [
+   {
+    "Weekday": 1,
+    "Hour": 9,
+    "Minute": 0
+   }
+  ]
+ },
+ "server-health": {
+  "workflow": "server_health.yml",
+  "times": [
+   {
+    "Minute": 4
+   },
+   {
+    "Minute": 14
+   },
+   {
+    "Minute": 24
+   },
+   {
+    "Minute": 34
+   },
+   {
+    "Minute": 44
+   },
+   {
+    "Minute": 54
+   }
+  ]
+ },
+ "service-card": {
+  "workflow": "generate_service_ad.yml",
+  "times": [
+   {
+    "Minute": 27
+   },
+   {
+    "Weekday": 0,
+    "Hour": 10,
+    "Minute": 42
+   },
+   {
+    "Weekday": 0,
+    "Hour": 10,
+    "Minute": 57
+   },
+   {
+    "Weekday": 0,
+    "Hour": 11,
+    "Minute": 12
+   }
+  ]
+ },
+ "service-titles": {
+  "workflow": "service_titles_checker.yml",
+  "times": [
+   {
+    "Minute": 2
+   },
+   {
+    "Minute": 32
+   }
+  ]
+ },
+ "stream-key": {
+  "workflow": "check_stream_key.yml",
+  "times": [
+   {
+    "Weekday": 0,
+    "Hour": 8,
+    "Minute": 0
+   }
+  ]
+ },
+ "weather-card": {
+  "workflow": "generate_weather_ad.yml",
+  "times": [
+   {
+    "Minute": 37
+   }
+  ]
+ }
+}

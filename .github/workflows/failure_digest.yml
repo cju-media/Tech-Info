@@ -2,7 +2,7 @@ name: Workflow Failure Digest
 
 # 7:05 AM Pacific: one email about the runs that failed since the last one
 # (Utilities/Alerts/failure_digest.py). Nothing is sent if none did.
-# Started by org.fccla.failure-digest on Studio Mini; the crons are backups, and after the
+# Started by failure-digest in Studio Mini's timer; the crons are backups, and after the
 # first of the morning the others do nothing.
 on:
   schedule:

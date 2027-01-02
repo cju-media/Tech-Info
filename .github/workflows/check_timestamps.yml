@@ -2,7 +2,7 @@ name: Check Service Timestamps
 
 # After each service: works out where every item really starts and corrects the
 # chapter times on YouTube that are off (see Youtube Processing/check_timestamps.py).
-# Fired at 6:30 AM and 8 PM every day by org.fccla.check-timestamps on the Studio Mini;
+# Fired at 6:30 AM and 8 PM every day by check-timestamps in Studio Mini's timer;
 # most runs find nothing to do. YouTube needs 2 to 14 hours to caption a service, and the
 # sermon video is cut Monday at 9 AM or later, from the corrected times.
 on:

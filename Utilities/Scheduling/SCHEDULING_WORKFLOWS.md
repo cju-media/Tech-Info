@@ -4,7 +4,7 @@ The scheduling and notification system has been consolidated into two main GitHu
 1. **Schedule and Notifications** (`.github/workflows/schedule_notifications.yml`): Runs general tasks and email notifications on a standard Ubuntu runner.
 2. **iMessage Notifications** (`.github/workflows/imessage_notifications.yml`): Runs tasks that strictly require sending native text messages via AppleScript on the self-hosted macOS runner.
 
-Both are started by timers on Studio Mini (`org.fccla.reminders`, `org.fccla.schedule-emails`; see `launchd/README.md`),
+Both are started by Studio Mini's timer (`reminders` and `schedule-emails` in `launchd/schedule.json`; see `launchd/README.md`),
 because GitHub's own hourly schedule drops most runs. That schedule is kept as a backup.
 
 The logic for determining which notifications and processes run is handled by the unified script `Utilities/Scheduling/Event Data/send_weekly_schedule.py`. The standard workflow runs in `RUN_MODE=auto`, and the iMessage workflow runs in `RUN_MODE=auto_imessage`. When executing, the script evaluates the current UTC time and triggers specific processing blocks.

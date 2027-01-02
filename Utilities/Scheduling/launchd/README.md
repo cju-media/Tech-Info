@@ -21,24 +21,35 @@ in Los Angeles year round. The cron entries had to list both `17:xx` and
 
 ## What's here
 
-| Plist | Workflow | Fires |
-| --- | --- | --- |
-| `org.fccla.service-card` | `generate_service_ad.yml` | hourly `:27`, plus Sun 10:42 / 10:57 / 11:12 |
-| `org.fccla.weather-card` | `generate_weather_ad.yml` | hourly `:37` |
-| `org.fccla.rotation` | `renumber_rotation.yml` | every 15 min |
-| `org.fccla.events-card` | `generate_events_ad.yml` | hourly `:47` |
-| `org.fccla.server-health` | `server_health.yml` | every 10 min (`:04 :14 :24 :34 :44 :54`) |
-| `org.fccla.service-titles` | `service_titles_checker.yml` | every 30 min (`:02 :32`) — moves the live titles/chapters/streams on to the next service; Christmas Eve switches at 7pm and 10pm |
-| `org.fccla.sermon-video` | `video_migration.yml` | Mon 9:00am — the sermon upload to YouTube |
-| `org.fccla.check-timestamps` | `check_timestamps.yml` | daily 6:30am and 8:00pm — corrects the chapter times of a service that just ended |
-| `org.fccla.reminders` | `imessage_notifications.yml` | 7:08, 8:38, 10:08am, 2:08, 3:08, 5:08, 8:08, 9:38pm — the team's reminder texts |
-| `org.fccla.schedule-emails` | `schedule_notifications.yml` | 5:21am to 9:21pm, 7 times a day — the team's schedule emails |
-| `org.fccla.check-failures` | `check_failures.yml` | hourly `:52` — texts if an automation keeps failing |
-| `org.fccla.failure-digest` | `failure_digest.yml` | daily 7:05am — emails what failed since the last digest, grouped by cause |
-| `org.fccla.stream-key` | `check_stream_key.yml` | Sun 8:00am — texts if the ATEM has the wrong stream key |
+One timer, `org.fccla.workflow-schedule`, starts all of these. It runs `run_schedule.py`, which reads
+the times in `schedule.json` and calls `dispatch_workflow.py`. (Until 2027-01-01 each had its own plist.)
 
-All of them call the same `dispatch_workflow.py`; they differ only in label,
-workflow name, log path and schedule.
+| Job | Workflow | Fires |
+| --- | --- | --- |
+| `service-card` | `generate_service_ad.yml` | hourly `:27`, plus Sun 10:42 / 10:57 / 11:12 |
+| `weather-card` | `generate_weather_ad.yml` | hourly `:37` |
+| `rotation` | `renumber_rotation.yml` | every 15 min |
+| `events-card` | `generate_events_ad.yml` | hourly `:47` |
+| `server-health` | `server_health.yml` | every 10 min (`:04 :14 :24 :34 :44 :54`) |
+| `service-titles` | `service_titles_checker.yml` | every 30 min (`:02 :32`) — moves the live titles/chapters/streams on to the next service; Christmas Eve switches at 7pm and 10pm |
+| `sermon-video` | `video_migration.yml` | Mon 9:00am — the sermon upload to YouTube |
+| `check-timestamps` | `check_timestamps.yml` | daily 6:30am and 8:00pm — corrects the chapter times of a service that just ended |
+| `reminders` | `imessage_notifications.yml` | 7:08, 8:38, 10:08am, 2:08, 3:08, 5:08, 8:08, 9:38pm — the team's reminder texts |
+| `schedule-emails` | `schedule_notifications.yml` | 5:21am to 9:21pm, 7 times a day — the team's schedule emails |
+| `check-failures` | `check_failures.yml` | hourly `:52` — texts if an automation keeps failing |
+| `failure-digest` | `failure_digest.yml` | daily 7:05am — emails what failed since the last digest, grouped by cause |
+| `stream-key` | `check_stream_key.yml` | Sun 8:00am — texts if the ATEM has the wrong stream key |
+
+Each job writes its own `~/Library/Logs/fccla-JOB.log`; `fccla-workflow-schedule.log` lists every start.
+On the Mac the scripts sit in `~/workflow-schedule`, not in this clone: macOS now and then refused a
+timer the script in `~/Documents`, about 70 starts in 32,000.
+
+**To change a time**, edit `schedule.json`, remake the plist, and install it from GitHub (below) once merged:
+
+```bash
+python3 run_schedule.py plist > org.fccla.workflow-schedule.plist
+python3 run_schedule.py due "2027-01-03 10:42"   # what starts at that minute
+```
 
 One is different: `org.fccla.nas-service-sound` (Mon 7:30am) starts no workflow. It runs
 `Utilities/Video Migration/fetch_nas_service.py`, which copies the sound of Sunday's recording
@@ -65,31 +76,26 @@ Christmas Eve's timers are made from its plan: see `Utilities/Christmas Eve/READ
    chmod 600 ~/.config/fccla/dispatch-token
    ```
 
-2. **Check the paths in the plist.** It assumes the repo is at
-   `/Users/soundteam/Documents/Tech-Info`. Edit `ProgramArguments` and the two
-   log paths if it lives somewhere else.
-
-3. **Install and load them.**
+2. **Install and load it** from this folder:
 
    ```bash
-   for f in org.fccla.*.plist; do
-     cp "$f" ~/Library/LaunchAgents/
-     launchctl unload ~/Library/LaunchAgents/"$f" 2>/dev/null
-     launchctl load ~/Library/LaunchAgents/"$f"
-   done
+   mkdir -p ~/workflow-schedule
+   cp run_schedule.py dispatch_workflow.py schedule.json ~/workflow-schedule/
+   cp org.fccla.workflow-schedule.plist ~/Library/LaunchAgents/
+   launchctl unload ~/Library/LaunchAgents/org.fccla.workflow-schedule.plist 2>/dev/null
+   launchctl load ~/Library/LaunchAgents/org.fccla.workflow-schedule.plist
    ```
 
-4. **Prove it works** without waiting for the clock:
+3. **Prove it works** at the next start (`server-health`, every 10 minutes):
 
    ```bash
-   launchctl start org.fccla.service-card
-   cat ~/Library/Logs/fccla-service-card.log
+   tail -3 ~/Library/Logs/fccla-workflow-schedule.log ~/Library/Logs/fccla-server-health.log
    ```
 
    You want a line like
-   `2026-09-20 11:09:08 PDT  dispatched generate_service_ad.yml (main)`,
+   `2026-09-20 11:04:08 PDT  dispatched server_health.yml (main)`,
    and a new run at
-   <https://github.com/cju-media/Tech-Info/actions/workflows/generate_service_ad.yml>.
+   <https://github.com/cju-media/Tech-Info/actions/workflows/server_health.yml>.
 
 ## Schedule
 
@@ -134,15 +140,17 @@ when they do fire and are a useful backstop if the Mac is off.
 
 ## Minutes in use
 
-Each timer sits on its own minute so they never fire together:
+The jobs that run most often each sit on their own minute, so they don't fire together:
 
-| Minute | Timer |
+| Minute | Job |
 | --- | --- |
 | `:00` (Mon 9am only) | sermon video |
 | `:11` `:26` `:41` `:56` | rotation |
 | `:27` | service card |
 | `:37` | weather card |
 | `:47` | events card |
+| `:02` `:32` | service titles |
+| `:52` | check failures |
 | `:04` `:14` `:24` `:34` `:44` `:54` | server health |
 
 The events card is hourly rather than daily because it also sends the "new

@@ -1,7 +1,7 @@
 name: Check Failures
 
 # Texts when an automation keeps failing (Utilities/Alerts/check_failures.py).
-# Started every hour by org.fccla.check-failures on Studio Mini; the cron is a backup.
+# Started every hour by check-failures in Studio Mini's timer (Utilities/Scheduling/launchd); the cron is a backup.
 on:
   schedule:
     - cron: '43 */3 * * *'
