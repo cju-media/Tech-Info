@@ -25,7 +25,7 @@ on:
 
 # Not cancel-in-progress: a run may be part way through generating several
 # OWs (Christmas Eve's three plus the Sunday after), and the launchd timer on
-# Studio Mini (Utilities/Scheduling/launchd/org.fccla.service-titles.plist)
+# Studio Mini (service-titles in Utilities/Scheduling/launchd/schedule.json)
 # dispatches this every half hour. A dispatch that arrives mid-run waits.
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}

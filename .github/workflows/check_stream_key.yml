@@ -1,7 +1,7 @@
 name: Check ATEM Stream Key
 
 # Sunday 8 AM: texts if the main ATEM is not set to the key today's service needs
-# (Utilities/Alerts/check_stream_key.py). Fired by org.fccla.stream-key on the Studio Mini.
+# (Utilities/Alerts/check_stream_key.py). Fired by stream-key in Studio Mini's timer.
 on:
   workflow_dispatch:
     inputs:

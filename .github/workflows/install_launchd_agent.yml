@@ -2,15 +2,15 @@ name: Install launchd Agent (Studio Mini)
 
 # Installs (or reinstalls) one of Utilities/Scheduling/launchd/*.plist on the
 # self-hosted Mac, so a timer can be added without going to it: copied into
-# ~/Library/LaunchAgents and loaded. The plists call that Mac's own clone of
-# this repo (/Users/soundteam/Documents/Tech-Info), whose dispatch_workflow.py
-# and token (~/.config/fccla/dispatch-token) are already there.
+# ~/Library/LaunchAgents and loaded. org.fccla.workflow-schedule also gets its scripts
+# and schedule.json, in ~/workflow-schedule. Its token (~/.config/fccla/dispatch-token) is
+# already there.
 # test_run fires it once now (launchctl start) and shows its log.
 on:
   workflow_dispatch:
     inputs:
       label:
-        description: 'Agent to install, e.g. org.fccla.events-card'
+        description: 'Agent to install, e.g. org.fccla.workflow-schedule'
         required: true
         type: string
       test_run:
@@ -38,6 +38,15 @@ jobs:
           SRC="Utilities/Scheduling/launchd/$LABEL.plist"
           [ -f "$SRC" ] || { echo "no $SRC"; exit 1; }
           plutil -lint "$SRC"
+          if [ "$LABEL" = org.fccla.workflow-schedule ]; then
+            DIR="Utilities/Scheduling/launchd"
+            /usr/bin/python3 "$DIR/run_schedule.py" plist | cmp - "$SRC" || { echo "$SRC does not match schedule.json: see the README"; exit 1; }
+            while pgrep -f "workflow-schedule/run_schedule.py run" >/dev/null; do sleep 1; done   # let a start in progress finish
+            mkdir -p "$HOME/workflow-schedule"
+            for f in run_schedule.py dispatch_workflow.py schedule.json; do
+              cp "$DIR/$f" "$HOME/workflow-schedule/$f.new"; mv "$HOME/workflow-schedule/$f.new" "$HOME/workflow-schedule/$f"
+            done
+          fi
           DISPATCHER=$(/usr/libexec/PlistBuddy -c 'Print :ProgramArguments:1' "$SRC")
           [ -f "$DISPATCHER" ] || { echo "missing $DISPATCHER on this Mac"; exit 1; }
           DST="$HOME/Library/LaunchAgents/$LABEL.plist"

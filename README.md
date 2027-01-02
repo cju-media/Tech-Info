@@ -219,7 +219,7 @@ YouTube OSC :3671).
   emails on up↔down transitions (after 2 consecutive fails). State:
   `server_status_state.json`. GitHub's `schedule:` trigger drops most of
   this workflow's firings (~1 in 18, measured), so a `launchd` timer on
-  Studio Mini (`org.fccla.server-health`, see
+  Studio Mini (`server-health` in `org.fccla.workflow-schedule`, see
   `Utilities/Scheduling/launchd/`) dispatches it on a real clock instead.
 - **`check_health_freshness.py`** (`server_health_watchdog.yml`, GitHub-hosted,
   every 30 min) — reads the Gist and emails once if the poller has gone silent
@@ -422,7 +422,7 @@ All under `.github/workflows/`. Most also expose `workflow_dispatch` with a
 | `update_youtube_stream.yml` | after *Generate YouTube Description*; push to `timings.txt` | ubuntu |
 | `create_pending_youtube_stream.yml` | after *Generate YouTube Description* | ubuntu |
 | `ow_spelling.yml` | `ow_proofread` dispatch (OW uploaded on the dashboard); manual | ubuntu |
-| `service_titles_checker.yml` | hourly (plus every 30 min from Studio Mini's launchd timer, `org.fccla.service-titles`); `ow_uploaded` dispatch | ubuntu |
+| `service_titles_checker.yml` | hourly (plus every 30 min from Studio Mini's launchd timer, `service-titles`); `ow_uploaded` dispatch | ubuntu |
 | `sync_service_titles.yml` | push to `service-titles/**` | ubuntu |
 | `sermon_series.yml` | push to `sermon-title.txt` / `sermon-minister.txt` | ubuntu |
 | `backfill_sermon_series_link.yml` | `youtube_stream_created` dispatch | ubuntu |
@@ -439,7 +439,7 @@ All under `.github/workflows/`. Most also expose `workflow_dispatch` with a
 | `dedupe_events_folder.yml` | manual | ubuntu |
 | `process_uploads.yml` | push to `Utilities/uploads_queue/**` | ubuntu |
 | `rf_coordination.yml` | Wed 17:00 UTC | ubuntu |
-| `video_migration.yml` | Mon 9:00am Pacific from Studio Mini's launchd timer (`org.fccla.sermon-video`); Mon 17:00 UTC cron as a backstop; push to `sermon-upload/**` | self-hosted macOS |
+| `video_migration.yml` | Mon 9:00am Pacific from Studio Mini's launchd timer (`sermon-video`); Mon 17:00 UTC cron as a backstop; push to `sermon-upload/**` | self-hosted macOS |
 | `collect_montage_photos.yml` | every 6 hours | ubuntu |
 | `montage_folder_reminder.yml` | daily in July (sends once a year) | ubuntu |
 | `refile_montage_photos.yml` | manual | ubuntu |
